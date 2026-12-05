@@ -114,7 +114,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     private ViewControlMenuBinding mControlSettingsBinding;
     private MenuSettingsInitListener mMenuSettingsInitListener;
     private GameRecordingController mRecordingController;
-    private GameRecordingController mRecordingController;
     boolean isInEditor;
 
     private SimpleTextWatcher mInputWatcher;
@@ -598,7 +597,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             this.binding.forceClose.setOnClickListener(this);
             this.binding.logOutput.setOnClickListener(this);
             this.binding.sendCustomKey.setOnClickListener(this);
-            this.binding.toggleRecording.setOnClickListener(this);
             this.binding.toggleRecording.setOnClickListener(this);
             this.binding.openMemoryInfo.setOnCheckedChangeListener(this);
             this.binding.openMemoryInfoLayout.setOnClickListener(this);
