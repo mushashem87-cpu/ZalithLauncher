@@ -552,17 +552,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         mRecordingController.toggle();
     }
 
-    private void onToggleRecording() {
-        if (mRecordingController == null) {
-            mRecordingController = new GameRecordingController(
-                    this,
-                    mGameMenuBinding.toggleRecording,
-                    () -> binding.mainGameRenderView.mSurface,
-                    () -> binding.mainDrawerOptions.closeDrawers()
-            );
-        }
-        mRecordingController.toggle();
-        }
     private class MenuSettingsInitListener implements View.OnClickListener, SeekBar.OnSeekBarChangeListener, CompoundButton.OnCheckedChangeListener, OnSpinnerItemSelectedListener<HotbarType>, DrawerLayout.DrawerListener {
         private final ViewGameMenuBinding binding;
 
