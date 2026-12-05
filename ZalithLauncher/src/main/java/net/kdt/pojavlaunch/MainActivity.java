@@ -50,6 +50,7 @@ import com.movtery.zalithlauncher.feature.background.BackgroundManager;
 import com.movtery.zalithlauncher.feature.background.BackgroundType;
 import com.movtery.zalithlauncher.feature.log.Logging;
 import com.movtery.zalithlauncher.feature.recorder.GameRecordingController;
+import com.movtery.zalithlauncher.feature.recorder.GameRecordingController;
 import com.movtery.zalithlauncher.feature.version.Version;
 import com.movtery.zalithlauncher.feature.version.VersionInfo;
 import com.movtery.zalithlauncher.launch.LaunchGame;
@@ -112,6 +113,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     private ViewGameMenuBinding mGameMenuBinding;
     private ViewControlMenuBinding mControlSettingsBinding;
     private MenuSettingsInitListener mMenuSettingsInitListener;
+    private GameRecordingController mRecordingController;
     private GameRecordingController mRecordingController;
     boolean isInEditor;
 
@@ -316,6 +318,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     protected void onDestroy() {
         super.onDestroy();
         mMenuSettingsInitListener.closeSpinner();
+        if (mRecordingController != null) mRecordingController.release();
         if (mRecordingController != null) mRecordingController.release();
         CallbackBridge.removeGrabListener(binding.mainTouchpad);
         CallbackBridge.removeGrabListener(binding.mainGameRenderView);
@@ -550,6 +553,17 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         mRecordingController.toggle();
     }
 
+    private void onToggleRecording() {
+        if (mRecordingController == null) {
+            mRecordingController = new GameRecordingController(
+                    this,
+                    mGameMenuBinding.toggleRecording,
+                    () -> binding.mainGameRenderView.mSurface,
+                    () -> binding.mainDrawerOptions.closeDrawers()
+            );
+        }
+        mRecordingController.toggle();
+        }
     private class MenuSettingsInitListener implements View.OnClickListener, SeekBar.OnSeekBarChangeListener, CompoundButton.OnCheckedChangeListener, OnSpinnerItemSelectedListener<HotbarType>, DrawerLayout.DrawerListener {
         private final ViewGameMenuBinding binding;
 
@@ -584,6 +598,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             this.binding.forceClose.setOnClickListener(this);
             this.binding.logOutput.setOnClickListener(this);
             this.binding.sendCustomKey.setOnClickListener(this);
+            this.binding.toggleRecording.setOnClickListener(this);
             this.binding.toggleRecording.setOnClickListener(this);
             this.binding.openMemoryInfo.setOnCheckedChangeListener(this);
             this.binding.openMemoryInfoLayout.setOnClickListener(this);
@@ -694,6 +709,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             if (v == binding.forceClose) ZHTools.dialogForceClose(MainActivity.this);
             else if (v == binding.logOutput) MainActivity.binding.mainLoggerView.toggleViewWithAnim();
             else if (v == binding.sendCustomKey) dialogSendCustomKey();
+            else if (v == binding.toggleRecording) onToggleRecording();
             else if (v == binding.toggleRecording) onToggleRecording();
             else if (v == binding.openMemoryInfoLayout) MenuUtils.toggleSwitchState(binding.openMemoryInfo);
             else if (v == binding.openFpsInfoLayout) MenuUtils.toggleSwitchState(binding.openFpsInfo);
