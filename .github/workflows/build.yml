@@ -13,7 +13,7 @@ jobs:
           java-version: 17
       - name: Accept SDK licenses
         run: yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --licenses || true
-      - run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - run: chmod +x gradlew && ./gradlew assembleDebug -Darch=arm64 --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: apk
