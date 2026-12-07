@@ -50,7 +50,6 @@ import com.movtery.zalithlauncher.feature.background.BackgroundManager;
 import com.movtery.zalithlauncher.feature.background.BackgroundType;
 import com.movtery.zalithlauncher.feature.log.Logging;
 import com.movtery.zalithlauncher.feature.recorder.GameRecordingController;
-import com.movtery.zalithlauncher.feature.recorder.GameRecordingController;
 import com.movtery.zalithlauncher.feature.version.Version;
 import com.movtery.zalithlauncher.feature.version.VersionInfo;
 import com.movtery.zalithlauncher.launch.LaunchGame;
@@ -318,7 +317,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         super.onDestroy();
         mMenuSettingsInitListener.closeSpinner();
         if (mRecordingController != null) mRecordingController.release();
-        if (mRecordingController != null) mRecordingController.release();
         CallbackBridge.removeGrabListener(binding.mainTouchpad);
         CallbackBridge.removeGrabListener(binding.mainGameRenderView);
         getWindow().getDecorView().getViewTreeObserver().removeOnGlobalLayoutListener(this);
@@ -540,16 +538,30 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         else return super.dispatchTrackballEvent(ev);
     }
 
-    private void onToggleRecording() {
+    private GameRecordingController getRecordingController() {
         if (mRecordingController == null) {
             mRecordingController = new GameRecordingController(
                     this,
                     mGameMenuBinding.toggleRecording,
+                    mGameMenuBinding.toggleReplayBuffer,
+                    mGameMenuBinding.saveReplay,
                     () -> binding.mainGameRenderView.mSurface,
                     () -> binding.mainDrawerOptions.closeDrawers()
             );
         }
-        mRecordingController.toggle();
+        return mRecordingController;
+    }
+
+    private void onToggleRecording() {
+        getRecordingController().toggle();
+    }
+
+    private void onToggleReplayBuffer() {
+        getRecordingController().toggleReplayBuffer();
+    }
+
+    private void onSaveReplay() {
+        getRecordingController().saveReplay();
     }
 
     private class MenuSettingsInitListener implements View.OnClickListener, SeekBar.OnSeekBarChangeListener, CompoundButton.OnCheckedChangeListener, OnSpinnerItemSelectedListener<HotbarType>, DrawerLayout.DrawerListener {
@@ -587,6 +599,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             this.binding.logOutput.setOnClickListener(this);
             this.binding.sendCustomKey.setOnClickListener(this);
             this.binding.toggleRecording.setOnClickListener(this);
+            this.binding.toggleReplayBuffer.setOnClickListener(this);
+            this.binding.saveReplay.setOnClickListener(this);
             this.binding.openMemoryInfo.setOnCheckedChangeListener(this);
             this.binding.openMemoryInfoLayout.setOnClickListener(this);
             this.binding.openFpsInfo.setOnCheckedChangeListener(this);
@@ -697,7 +711,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             else if (v == binding.logOutput) MainActivity.binding.mainLoggerView.toggleViewWithAnim();
             else if (v == binding.sendCustomKey) dialogSendCustomKey();
             else if (v == binding.toggleRecording) onToggleRecording();
-            else if (v == binding.toggleRecording) onToggleRecording();
+            else if (v == binding.toggleReplayBuffer) onToggleReplayBuffer();
+            else if (v == binding.saveReplay) onSaveReplay();
             else if (v == binding.openMemoryInfoLayout) MenuUtils.toggleSwitchState(binding.openMemoryInfo);
             else if (v == binding.openFpsInfoLayout) MenuUtils.toggleSwitchState(binding.openFpsInfo);
             else if (v == binding.resolutionScalerRemove) MenuUtils.adjustSeekbar(binding.resolutionScaler, -1);
