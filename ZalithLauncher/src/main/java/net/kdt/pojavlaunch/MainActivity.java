@@ -112,7 +112,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     private ViewGameMenuBinding mGameMenuBinding;
     private ViewControlMenuBinding mControlSettingsBinding;
     private MenuSettingsInitListener mMenuSettingsInitListener;
-    private GameRecordingController mRecordingController;
+    private com.movtery.zalithlauncher.feature.cloudmenu.CloudMenu mCloudMenu;
     boolean isInEditor;
 
     private SimpleTextWatcher mInputWatcher;
@@ -125,6 +125,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         minecraftVersion = getIntent().getParcelableExtra(INTENT_VERSION);
         if (minecraftVersion == null) throw new RuntimeException("The game version is not selected!");
 
+        // FPS Boost: rewrite options.txt BEFORE the game starts (Minecraft would overwrite it while running)
+        com.movtery.zalithlauncher.feature.fpsboost.FpsBoost.applyForLaunch(
+                minecraftVersion.getGameDir(), AllSettings.getFpsBoostPreset().getValue());
         MCOptions.INSTANCE.setup(this, () -> minecraftVersion);
         if (AllSettings.getAutoSetGameLanguage().getValue()) {
             ProfileLanguageSelector.setGameLanguage(minecraftVersion, AllSettings.getGameLanguageOverridden().getValue());
@@ -316,7 +319,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     protected void onDestroy() {
         super.onDestroy();
         mMenuSettingsInitListener.closeSpinner();
-        if (mRecordingController != null) mRecordingController.release();
+        if (mCloudMenu != null) mCloudMenu.release();
         CallbackBridge.removeGrabListener(binding.mainTouchpad);
         CallbackBridge.removeGrabListener(binding.mainGameRenderView);
         getWindow().getDecorView().getViewTreeObserver().removeOnGlobalLayoutListener(this);
@@ -538,35 +541,21 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         else return super.dispatchTrackballEvent(ev);
     }
 
-    private GameRecordingController getRecordingController() {
-        if (mRecordingController == null) {
-            mRecordingController = new GameRecordingController(
+    private com.movtery.zalithlauncher.feature.cloudmenu.CloudMenu getCloudMenu() {
+        if (mCloudMenu == null) {
+            mCloudMenu = new com.movtery.zalithlauncher.feature.cloudmenu.CloudMenu(
                     this,
-                    mGameMenuBinding.toggleRecording,
-                    mGameMenuBinding.toggleReplayBuffer,
-                    mGameMenuBinding.saveReplay,
-                    mGameMenuBinding.replayHeader,
-                    mGameMenuBinding.replayOptions,
-                    mGameMenuBinding.replayLen15,
-                    mGameMenuBinding.replayLen30,
-                    mGameMenuBinding.replayLen60,
                     () -> binding.mainGameRenderView.mSurface,
-                    () -> binding.mainDrawerOptions.closeDrawers()
+                    () -> mGameMenuWrapper.refreshSettingsState(),
+                    () -> binding.mainControlLayout
             );
         }
-        return mRecordingController;
+        return mCloudMenu;
     }
 
-    private void onToggleRecording() {
-        getRecordingController().toggle();
-    }
-
-    private void onToggleReplayBuffer() {
-        getRecordingController().toggleReplayBuffer();
-    }
-
-    private void onSaveReplay() {
-        getRecordingController().saveReplay();
+    private void onOpenCloudMenu() {
+        binding.mainDrawerOptions.closeDrawers();
+        getCloudMenu().show();
     }
 
     private class MenuSettingsInitListener implements View.OnClickListener, SeekBar.OnSeekBarChangeListener, CompoundButton.OnCheckedChangeListener, OnSpinnerItemSelectedListener<HotbarType>, DrawerLayout.DrawerListener {
@@ -583,7 +572,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             binding.resolutionScalerPreview.setText(VideoSettingsFragment.getResolutionRatioPreview(getResources(), AllSettings.getResolutionRatio().getValue()));
             MenuUtils.initSeekBarValue(this.binding.timeLongPressTrigger, AllSettings.getTimeLongPressTrigger().getValue(), this.binding.timeLongPressTriggerValue, "ms");
             MenuUtils.initSeekBarValue(this.binding.mouseSpeed, AllSettings.getMouseSpeed().getValue(), this.binding.mouseSpeedValue, "%");
-            MenuUtils.initSeekBarValue(this.binding.buttonOpacity, AllSettings.getButtonGlobalOpacity().getValue(), this.binding.buttonOpacityValue, "%");
             MenuUtils.initSeekBarValue(this.binding.gyroSensitivity, AllSettings.getGyroSensitivity().getValue(), this.binding.gyroSensitivityValue, "%");
             MenuUtils.initSeekBarValue(this.binding.hotbarHeight, AllSettings.getHotbarHeight().getValue().getValue(), this.binding.hotbarHeightValue, "px");
             MenuUtils.initSeekBarValue(this.binding.hotbarWidth, AllSettings.getHotbarWidth().getValue().getValue(), this.binding.hotbarWidthValue, "px");
@@ -604,9 +592,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             this.binding.forceClose.setOnClickListener(this);
             this.binding.logOutput.setOnClickListener(this);
             this.binding.sendCustomKey.setOnClickListener(this);
-            this.binding.toggleRecording.setOnClickListener(this);
-            this.binding.toggleReplayBuffer.setOnClickListener(this);
-            this.binding.saveReplay.setOnClickListener(this);
+            this.binding.cloudMenuButton.setOnClickListener(this);
             this.binding.openMemoryInfo.setOnCheckedChangeListener(this);
             this.binding.openMemoryInfoLayout.setOnClickListener(this);
             this.binding.openFpsInfo.setOnCheckedChangeListener(this);
@@ -626,9 +612,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             this.binding.timeLongPressTriggerRemove.setOnClickListener(this);
             this.binding.timeLongPressTriggerAdd.setOnClickListener(this);
 
-            this.binding.buttonOpacity.setOnSeekBarChangeListener(this);
-            this.binding.buttonOpacityRemove.setOnClickListener(this);
-            this.binding.buttonOpacityAdd.setOnClickListener(this);
             this.binding.mouseSpeed.setOnSeekBarChangeListener(this);
             this.binding.mouseSpeedRemove.setOnClickListener(this);
             this.binding.mouseSpeedAdd.setOnClickListener(this);
@@ -719,9 +702,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             if (v == binding.forceClose) ZHTools.dialogForceClose(MainActivity.this);
             else if (v == binding.logOutput) MainActivity.binding.mainLoggerView.toggleViewWithAnim();
             else if (v == binding.sendCustomKey) dialogSendCustomKey();
-            else if (v == binding.toggleRecording) onToggleRecording();
-            else if (v == binding.toggleReplayBuffer) onToggleReplayBuffer();
-            else if (v == binding.saveReplay) onSaveReplay();
+            else if (v == binding.cloudMenuButton) onOpenCloudMenu();
             else if (v == binding.openMemoryInfoLayout) MenuUtils.toggleSwitchState(binding.openMemoryInfo);
             else if (v == binding.openFpsInfoLayout) MenuUtils.toggleSwitchState(binding.openFpsInfo);
             else if (v == binding.resolutionScalerRemove) MenuUtils.adjustSeekbar(binding.resolutionScaler, -1);
@@ -730,8 +711,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             else if (v == binding.disableDoubleTapLayout) MenuUtils.toggleSwitchState(binding.disableDoubleTap);
             else if (v == binding.timeLongPressTriggerRemove) MenuUtils.adjustSeekbar(binding.timeLongPressTrigger, -1);
             else if (v == binding.timeLongPressTriggerAdd) MenuUtils.adjustSeekbar(binding.timeLongPressTrigger, 1);
-            else if (v == binding.buttonOpacityRemove) MenuUtils.adjustSeekbar(binding.buttonOpacity, -1);
-            else if (v == binding.buttonOpacityAdd) MenuUtils.adjustSeekbar(binding.buttonOpacity, 1);
             else if (v == binding.mouseSpeedRemove) MenuUtils.adjustSeekbar(binding.mouseSpeed, -1);
             else if (v == binding.mouseSpeedAdd) MenuUtils.adjustSeekbar(binding.mouseSpeed, 1);
             else if (v == binding.customMouse) new SelectMouseDialog(MainActivity.this, () -> MainActivity.binding.mainTouchpad.updateMouseDrawable()).show();
@@ -774,12 +753,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
                 MenuUtils.updateSeekbarValue(progress, binding.timeLongPressTriggerValue, "ms");
                 AllStaticSettings.timeLongPressTrigger = progress;
-            } else if (seekbar == binding.buttonOpacity) {
-                if (saveValue) AllSettings.getButtonGlobalOpacity().put(progress).save();
-
-                MenuUtils.updateSeekbarValue(progress, binding.buttonOpacityValue, "%");
-                // Apply live to every button while the slider moves
-                MainActivity.binding.mainControlLayout.refreshGlobalOpacity(progress);
             } else if (seekbar == binding.mouseSpeed) {
                 if (saveValue) AllSettings.getMouseSpeed().put(progress).save();
 

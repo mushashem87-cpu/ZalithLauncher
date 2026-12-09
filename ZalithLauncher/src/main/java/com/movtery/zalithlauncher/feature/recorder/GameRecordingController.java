@@ -11,6 +11,7 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 
+import com.movtery.zalithlauncher.R;
 import com.movtery.zalithlauncher.utils.path.PathManager;
 
 import org.lwjgl.glfw.CallbackBridge;
@@ -31,7 +32,6 @@ public class GameRecordingController {
     private static final String TEXT_STOP = "Stop Recording";
     private static final String TEXT_REPLAY_OFF = "Replay Buffer: OFF";
     private static final String TEXT_REPLAY_ON = "Replay Buffer: ON";
-    private static final int RECORD_FPS = 30;
     /** The buffer always keeps the last 60 s; the chosen length only decides how much is SAVED (look-back). */
     private static final int BUFFER_SECONDS = 60;
     private static final String PREFS = "cloud_replay";
@@ -41,11 +41,11 @@ public class GameRecordingController {
     private final TextView recordButton;
     private final TextView replayToggleButton;
     private final TextView replaySaveButton;
-    private final TextView replayHeader;
-    private final View replayOptions;
     private final TextView[] lengthButtons;
     private static final int[] LENGTHS = {15, 30, 60};
     private int replayLengthSec = 30;
+    private final View menuRoot;
+    private RecordingSettings settings;
     private final Supplier<View> surfaceSupplier;
     private final Runnable closeMenu;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -67,17 +67,17 @@ public class GameRecordingController {
         }
     };
 
-    public GameRecordingController(Activity activity, TextView recordButton, TextView replayToggleButton,
-                                   TextView replaySaveButton, TextView replayHeader, View replayOptions,
-                                   TextView len15, TextView len30, TextView len60,
+    public GameRecordingController(Activity activity, View menuRoot,
                                    Supplier<View> surfaceSupplier, Runnable closeMenu) {
         this.activity = activity;
-        this.recordButton = recordButton;
-        this.replayToggleButton = replayToggleButton;
-        this.replaySaveButton = replaySaveButton;
-        this.replayHeader = replayHeader;
-        this.replayOptions = replayOptions;
-        this.lengthButtons = new TextView[]{len15, len30, len60};
+        this.menuRoot = menuRoot;
+        this.recordButton = menuRoot.findViewById(R.id.toggle_recording);
+        this.replayToggleButton = menuRoot.findViewById(R.id.toggle_replay_buffer);
+        this.replaySaveButton = menuRoot.findViewById(R.id.save_replay);
+        this.lengthButtons = new TextView[]{
+                menuRoot.findViewById(R.id.replay_len_15),
+                menuRoot.findViewById(R.id.replay_len_30),
+                menuRoot.findViewById(R.id.replay_len_60)};
         this.surfaceSupplier = surfaceSupplier;
         this.closeMenu = closeMenu;
         this.recordButton.setText(TEXT_START);
@@ -92,23 +92,93 @@ public class GameRecordingController {
             final int sec = LENGTHS[i];
             lengthButtons[i].setOnClickListener(v -> setReplayLength(sec));
         }
-        this.replayHeader.setOnClickListener(v -> toggleReplayOptions());
-        updateReplayHeader();
+        this.recordButton.setOnClickListener(v -> toggle());
+        this.replayToggleButton.setOnClickListener(v -> toggleReplayBuffer());
+        this.replaySaveButton.setOnClickListener(v -> saveReplay());
         applyLengthUi();
+        initRecSettingsPanel();
     }
 
-    // ---------------------------------------------------------------- collapsible replay options
+    // ---------------------------------------------------------------- recording settings panel
 
-    private void toggleReplayOptions() {
-        boolean show = replayOptions.getVisibility() != View.VISIBLE;
-        replayOptions.setVisibility(show ? View.VISIBLE : View.GONE);
-        updateReplayHeader();
+    private static final int[] PRESET_IDS = {R.id.rec_preset_1, R.id.rec_preset_2, R.id.rec_preset_3, R.id.rec_preset_4};
+    private static final int[] PRESET_VALUES = {RecordingSettings.PRESET_MAX_FPS, RecordingSettings.PRESET_BALANCED,
+            RecordingSettings.PRESET_QUALITY, RecordingSettings.PRESET_TIKTOK};
+    private static final int[] FPS_IDS = {R.id.rec_fps_30, R.id.rec_fps_60};
+    private static final int[] FPS_VALUES = {30, 60};
+    private static final int[] SCALE_IDS = {R.id.rec_scale_35, R.id.rec_scale_50, R.id.rec_scale_75, R.id.rec_scale_100};
+    private static final int[] SCALE_VALUES = {35, 50, 75, 100};
+    private static final int[] BR_IDS = {R.id.rec_br_0, R.id.rec_br_6, R.id.rec_br_12, R.id.rec_br_20};
+    private static final int[] BR_VALUES = {0, 6, 12, 20};
+    private static final int[] SHAPE_IDS = {R.id.rec_shape_land, R.id.rec_shape_vert};
+    private static final int[] SHAPE_VALUES = {0, 1};
+
+    private void initRecSettingsPanel() {
+        settings = RecordingSettings.load(activity);
+        bindChoices(PRESET_IDS, PRESET_VALUES, value -> settings.applyPreset(value));
+        bindChoices(FPS_IDS, FPS_VALUES, value -> {
+            settings.fps = value;
+            settings.preset = RecordingSettings.PRESET_CUSTOM;
+        });
+        bindChoices(SCALE_IDS, SCALE_VALUES, value -> {
+            settings.scalePercent = value;
+            settings.preset = RecordingSettings.PRESET_CUSTOM;
+        });
+        bindChoices(BR_IDS, BR_VALUES, value -> {
+            settings.bitrateMbps = value;
+            settings.preset = RecordingSettings.PRESET_CUSTOM;
+        });
+        bindChoices(SHAPE_IDS, SHAPE_VALUES, value -> {
+            settings.vertical = value == 1;
+            settings.preset = RecordingSettings.PRESET_CUSTOM;
+        });
+        refreshRecChoices();
     }
 
-    private void updateReplayHeader() {
-        boolean open = replayOptions.getVisibility() == View.VISIBLE;
-        String state = replay != null ? "  (ON)" : "";
-        replayHeader.setText("Replay" + state + (open ? "  -" : "  +"));
+    private interface IntChoice {
+        void pick(int value);
+    }
+
+    private void bindChoices(int[] ids, int[] values, IntChoice onPick) {
+        for (int i = 0; i < ids.length; i++) {
+            final int value = values[i];
+            menuRoot.findViewById(ids[i]).setOnClickListener(v -> {
+                onPick.pick(value);
+                settings.save(activity);
+                refreshRecChoices();
+                toast("Saved. Applies to the next recording / replay start");
+            });
+        }
+    }
+
+    private void highlight(int[] ids, int[] values, int current) {
+        for (int i = 0; i < ids.length; i++) {
+            TextView tv = menuRoot.findViewById(ids[i]);
+            boolean selected = values[i] == current;
+            tv.setAlpha(selected ? 1f : 0.5f);
+            tv.setTypeface(null, selected ? Typeface.BOLD : Typeface.NORMAL);
+        }
+    }
+
+    private void refreshRecChoices() {
+        highlight(PRESET_IDS, PRESET_VALUES, settings.preset);
+        highlight(FPS_IDS, FPS_VALUES, settings.fps);
+        highlight(SCALE_IDS, SCALE_VALUES, settings.scalePercent);
+        highlight(BR_IDS, BR_VALUES, settings.bitrateMbps);
+        highlight(SHAPE_IDS, SHAPE_VALUES, settings.vertical ? 1 : 0);
+    }
+
+    /** Builds a recorder for the current settings; size follows the game window. */
+    private GameRecorder buildRecorder(View src, File out, long replayWindowMs) {
+        settings = RecordingSettings.load(activity);
+        int[] window = sourceSize(src);
+        int[] size = settings.targetSize(window[0], window[1]);
+        GameRecorder r = replayWindowMs > 0
+                ? GameRecorder.forReplay(src, size[0], size[1], settings.fps, replayWindowMs)
+                : new GameRecorder(src, out, size[0], size[1], settings.fps);
+        r.setBitrate(settings.bitrateMbps * 1_000_000);
+        r.setVerticalCrop(settings.vertical);
+        return r;
     }
 
     private static String lengthLabel(int sec) {
@@ -166,10 +236,9 @@ public class GameRecordingController {
             toast("Game surface is not ready yet");
             return;
         }
-        int[] size = sourceSize(src);
         File tmp = new File(recordingsDir(), ".recording_tmp.mp4");
         try {
-            GameRecorder r = new GameRecorder(src, tmp, size[0], size[1], RECORD_FPS);
+            GameRecorder r = buildRecorder(src, tmp, 0);
             r.start();
             recorder = r;
             startedAt = System.currentTimeMillis();
@@ -244,13 +313,11 @@ public class GameRecordingController {
                 toast("Game surface is not ready yet");
                 return;
             }
-            int[] size = sourceSize(src);
             try {
-                GameRecorder r = GameRecorder.forReplay(src, size[0], size[1], RECORD_FPS, BUFFER_SECONDS * 1000L);
+                GameRecorder r = buildRecorder(src, null, BUFFER_SECONDS * 1000L);
                 r.start();
                 replay = r;
                 replayToggleButton.setText(TEXT_REPLAY_ON);
-                updateReplayHeader();
                 toast("Replay Buffer is ON");
                 if (closeMenu != null) closeMenu.run();
             } catch (Exception e) {
@@ -261,7 +328,6 @@ public class GameRecordingController {
             replay.stop(null);
             replay = null;
             replayToggleButton.setText(TEXT_REPLAY_OFF);
-            updateReplayHeader();
             toast("Replay Buffer is OFF");
         }
     }

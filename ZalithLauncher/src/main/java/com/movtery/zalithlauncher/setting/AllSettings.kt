@@ -56,6 +56,23 @@ class AllSettings {
         @JvmStatic
         val buttonScale = IntSettingUnit("buttonscale", 100)
 
+        /** FPS Boost level: 0 off, 1 battery, 2 balanced, 3 max fps (applied to options.txt at game launch) */
+        @JvmStatic
+        val fpsBoostPreset = IntSettingUnit("fpsBoostPreset", 3)
+
+        /** HUD (floating info box) lines, each with its own switch in the Cloud Menu */
+        @JvmStatic
+        val hudShowFrameTime = BooleanSettingUnit("hudShowFrameTime", false)
+
+        @JvmStatic
+        val hudShowTemp = BooleanSettingUnit("hudShowTemp", false)
+
+        @JvmStatic
+        val hudShowPing = BooleanSettingUnit("hudShowPing", false)
+
+        @JvmStatic
+        val hudShowNet = BooleanSettingUnit("hudShowNet", false)
+
         /** Global transparency of ALL control buttons, in percent (100 = as designed per button) */
         @JvmStatic
         val buttonGlobalOpacity = IntSettingUnit("buttonGlobalOpacity", 100)

@@ -15,28 +15,74 @@
         android:clickable="false"
         tools:ignore="ContentDescription" />
 
-    <TextView
-        android:id="@+id/fps_text"
+    <LinearLayout
+        android:id="@+id/hud_lines"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_centerVertical="true"
-        android:layout_marginHorizontal="@dimen/_8sdp"
         android:layout_toEndOf="@id/settings_button"
-        android:visibility="gone"
-        android:text="FPS: 114514"
-        android:textColor="@android:color/white"
-        tools:ignore="HardcodedText" />
+        android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/memory_text"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_centerVertical="true"
-        android:layout_marginHorizontal="@dimen/_8sdp"
-        android:layout_toEndOf="@id/fps_text"
-        android:visibility="gone"
-        android:text="M: 0MB/0MB"
-        android:textColor="@android:color/white"
-        tools:ignore="HardcodedText" />
+        <TextView
+            android:id="@+id/fps_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/_8sdp"
+            android:visibility="gone"
+            android:text="FPS: 114514"
+            android:textColor="@android:color/white"
+            tools:ignore="HardcodedText" />
+
+        <TextView
+            android:id="@+id/frametime_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/_8sdp"
+            android:visibility="gone"
+            android:text="Frame: 0.0 ms"
+            android:textColor="@android:color/white"
+            tools:ignore="HardcodedText" />
+
+        <TextView
+            android:id="@+id/temp_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/_8sdp"
+            android:visibility="gone"
+            android:text="Temp: 0.0 C"
+            android:textColor="@android:color/white"
+            tools:ignore="HardcodedText" />
+
+        <TextView
+            android:id="@+id/memory_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/_8sdp"
+            android:visibility="gone"
+            android:text="M: 0MB/0MB"
+            android:textColor="@android:color/white"
+            tools:ignore="HardcodedText" />
+
+        <TextView
+            android:id="@+id/ping_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/_8sdp"
+            android:visibility="gone"
+            android:text="Ping: -- ms"
+            android:textColor="@android:color/white"
+            tools:ignore="HardcodedText" />
+
+        <TextView
+            android:id="@+id/net_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/_8sdp"
+            android:visibility="gone"
+            android:text="Net: 0 KB/s"
+            android:textColor="@android:color/white"
+            tools:ignore="HardcodedText" />
+
+    </LinearLayout>
 
 </RelativeLayout>

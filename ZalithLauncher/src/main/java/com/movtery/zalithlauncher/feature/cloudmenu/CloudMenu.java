@@ -1,0 +1,183 @@
+package com.movtery.zalithlauncher.feature.cloudmenu;
+
+import android.app.Activity;
+import android.app.Dialog;
+import android.graphics.Typeface;
+import android.util.DisplayMetrics;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.widget.SeekBar;
+import android.widget.Switch;
+import android.widget.TextView;
+
+import com.movtery.zalithlauncher.R;
+import com.movtery.zalithlauncher.feature.fpsboost.FpsBoostPanel;
+import com.movtery.zalithlauncher.feature.recorder.GameRecordingController;
+import com.movtery.zalithlauncher.setting.AllSettings;
+import com.movtery.zalithlauncher.setting.unit.BooleanSettingUnit;
+import com.movtery.zalithlauncher.ui.subassembly.menu.MenuUtils;
+
+import net.kdt.pojavlaunch.customcontrols.ControlLayout;
+
+import java.util.function.Supplier;
+
+/**
+ * The "Cloud Menu": ONE button in the in-game side menu opens this tabbed window.
+ * Tabs: Recording | Replay | FPS Boost | HUD | Controls
+ */
+public class CloudMenu {
+    private static final int[] TAB_IDS = {R.id.tab_rec, R.id.tab_replay, R.id.tab_boost, R.id.tab_hud, R.id.tab_ctrl};
+    private static final int[] PAGE_IDS = {R.id.page_rec, R.id.page_replay, R.id.page_boost, R.id.page_hud, R.id.page_ctrl};
+
+    private final Activity activity;
+    private final View root;
+    private final Dialog dialog;
+    private final GameRecordingController recording;
+    private final FpsBoostPanel boostPanel;
+    private final Runnable hudRefresh;
+    private final Supplier<ControlLayout> controlLayout;
+
+    private final Switch[] hudSwitches = new Switch[6];
+    private final BooleanSettingUnit[] hudUnits = new BooleanSettingUnit[6];
+    private boolean syncing = false;
+    private int currentTab = 0;
+
+    /**
+     * @param surfaceSupplier the game surface (for recording)
+     * @param hudRefresh      re-reads the HUD settings and updates the floating info box
+     * @param controlLayout   the layout holding the control buttons (for the opacity slider)
+     */
+    public CloudMenu(Activity activity, Supplier<View> surfaceSupplier, Runnable hudRefresh,
+                     Supplier<ControlLayout> controlLayout) {
+        this.activity = activity;
+        this.hudRefresh = hudRefresh;
+        this.controlLayout = controlLayout;
+        this.root = LayoutInflater.from(activity).inflate(R.layout.view_cloud_menu, null, false);
+
+        this.dialog = new Dialog(activity, R.style.CustomDialogStyle);
+        this.dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        this.dialog.setContentView(root);
+
+        this.recording = new GameRecordingController(activity, root, surfaceSupplier, this::hide);
+        this.boostPanel = new FpsBoostPanel(activity, root);
+
+        initTabs();
+        initHud();
+        initOpacity();
+        showTab(0);
+    }
+
+    public void show() {
+        syncHudFromSettings();
+        boostPanel.refresh();
+        dialog.show();
+        Window w = dialog.getWindow();
+        if (w != null) {
+            DisplayMetrics dm = activity.getResources().getDisplayMetrics();
+            w.setLayout((int) (dm.widthPixels * 0.9f), (int) (dm.heightPixels * 0.92f));
+        }
+    }
+
+    public void hide() {
+        if (dialog.isShowing()) dialog.dismiss();
+    }
+
+    public boolean isShowing() {
+        return dialog.isShowing();
+    }
+
+    /** Must be called when the game activity is destroyed. */
+    public void release() {
+        hide();
+        recording.release();
+    }
+
+    // ---------------------------------------------------------------- tabs
+
+    private void initTabs() {
+        for (int i = 0; i < TAB_IDS.length; i++) {
+            final int index = i;
+            root.findViewById(TAB_IDS[i]).setOnClickListener(v -> showTab(index));
+        }
+        root.findViewById(R.id.cloud_close).setOnClickListener(v -> hide());
+    }
+
+    private void showTab(int index) {
+        currentTab = index;
+        for (int i = 0; i < PAGE_IDS.length; i++) {
+            root.findViewById(PAGE_IDS[i]).setVisibility(i == index ? View.VISIBLE : View.GONE);
+            TextView tab = root.findViewById(TAB_IDS[i]);
+            tab.setAlpha(i == index ? 1f : 0.55f);
+            tab.setTypeface(null, i == index ? Typeface.BOLD : Typeface.NORMAL);
+        }
+    }
+
+    // ---------------------------------------------------------------- HUD switches
+
+    private void initHud() {
+        int[] switchIds = {R.id.hud_fps, R.id.hud_frametime, R.id.hud_temp, R.id.hud_ram, R.id.hud_ping, R.id.hud_net};
+        int[] layoutIds = {R.id.hud_fps_layout, R.id.hud_frametime_layout, R.id.hud_temp_layout,
+                R.id.hud_ram_layout, R.id.hud_ping_layout, R.id.hud_net_layout};
+        hudUnits[0] = AllSettings.getGameMenuShowFPS();
+        hudUnits[1] = AllSettings.getHudShowFrameTime();
+        hudUnits[2] = AllSettings.getHudShowTemp();
+        hudUnits[3] = AllSettings.getGameMenuShowMemory();
+        hudUnits[4] = AllSettings.getHudShowPing();
+        hudUnits[5] = AllSettings.getHudShowNet();
+
+        for (int i = 0; i < switchIds.length; i++) {
+            final int index = i;
+            final Switch sw = root.findViewById(switchIds[i]);
+            hudSwitches[i] = sw;
+            sw.setChecked(hudUnits[i].getValue());
+            sw.setOnCheckedChangeListener((button, checked) -> {
+                if (syncing) return;
+                hudUnits[index].put(checked).save();
+                hudRefresh.run();
+            });
+            root.findViewById(layoutIds[i]).setOnClickListener(v -> sw.toggle());
+        }
+    }
+
+    /** The side menu may have changed FPS / RAM since the last time. */
+    private void syncHudFromSettings() {
+        syncing = true;
+        try {
+            for (int i = 0; i < hudSwitches.length; i++) {
+                hudSwitches[i].setChecked(hudUnits[i].getValue());
+            }
+        } finally {
+            syncing = false;
+        }
+    }
+
+    // ---------------------------------------------------------------- opacity slider
+
+    private void initOpacity() {
+        final SeekBar seek = root.findViewById(R.id.button_opacity);
+        final TextView value = root.findViewById(R.id.button_opacity_value);
+        MenuUtils.initSeekBarValue(seek, AllSettings.getButtonGlobalOpacity().getValue(), value, "%");
+        seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar s, int progress, boolean fromUser) {
+                MenuUtils.updateSeekbarValue(progress, value, "%");
+                ControlLayout layout = controlLayout.get();
+                if (layout != null) layout.refreshGlobalOpacity(progress); // live preview
+                if (!fromUser) AllSettings.getButtonGlobalOpacity().put(progress).save(); // + / - buttons
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar s) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar s) {
+                AllSettings.getButtonGlobalOpacity().put(s.getProgress()).save();
+            }
+        });
+        root.findViewById(R.id.button_opacity_remove).setOnClickListener(v -> MenuUtils.adjustSeekbar(seek, -1));
+        root.findViewById(R.id.button_opacity_add).setOnClickListener(v -> MenuUtils.adjustSeekbar(seek, 1));
+    }
+}

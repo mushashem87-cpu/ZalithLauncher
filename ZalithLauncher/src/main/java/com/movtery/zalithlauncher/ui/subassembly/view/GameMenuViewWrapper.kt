@@ -1,10 +1,14 @@
 package com.movtery.zalithlauncher.ui.subassembly.view
 
 import android.app.Activity
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.BatteryManager
 import android.view.View
 import android.widget.TextView
 import com.getkeepsafe.taptargetview.TapTargetView
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.feature.hud.NetStats
 import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.task.TaskExecutors
 import com.movtery.zalithlauncher.utils.NewbieGuideUtils
@@ -32,6 +36,11 @@ class GameMenuViewWrapper(
     private val memoryText: String = AllSettings.gameMenuMemoryText.getValue()
     private var showMemory: Boolean = false
     private var showFPS: Boolean = false
+    private var showFrameTime: Boolean = false
+    private var showTemp: Boolean = false
+    private var showPing: Boolean = false
+    private var showNet: Boolean = false
+    private val netStats = NetStats()
     private var visible: Boolean = false
 
     private var scopeFx: IFxScopeControl? = null
@@ -85,7 +94,7 @@ class GameMenuViewWrapper(
      * 根据三个条件判断是否显示悬浮窗（是否想要显示、是否展示内存信息、是否展示FPS）
      */
     private fun thinkForVisibility() {
-        val v1 = visible || showMemory || showFPS
+        val v1 = visible || showMemory || showFPS || anyExtraHud()
         if (v1) {
             if (scopeFx != null) {
                 updateInfoText()
@@ -106,7 +115,13 @@ class GameMenuViewWrapper(
     private fun refreshState() {
         showMemory = AllSettings.gameMenuShowMemory.getValue()
         showFPS = AllSettings.gameMenuShowFPS.getValue()
+        showFrameTime = AllSettings.hudShowFrameTime.getValue()
+        showTemp = AllSettings.hudShowTemp.getValue()
+        showPing = AllSettings.hudShowPing.getValue()
+        showNet = AllSettings.hudShowNet.getValue()
     }
+
+    private fun anyExtraHud() = showFrameTime || showTemp || showPing || showNet
 
     private fun updateInfoText() {
         scopeFx?.getView()?.apply {
@@ -119,6 +134,10 @@ class GameMenuViewWrapper(
 
         val memoryText: TextView = view.findViewById(R.id.memory_text)
         val fpsText: TextView = view.findViewById(R.id.fps_text)
+        val frameTimeText: TextView = view.findViewById(R.id.frametime_text)
+        val tempText: TextView = view.findViewById(R.id.temp_text)
+        val pingText: TextView = view.findViewById(R.id.ping_text)
+        val netText: TextView = view.findViewById(R.id.net_text)
 
         fun updateInfoText() {
             if (showMemory) {
@@ -128,9 +147,26 @@ class GameMenuViewWrapper(
                 }
                 TaskExecutors.runInUIThread { memoryText.text = memoryString }
             }
-            if (showFPS) {
-                val fpsString = "FPS: ${CallbackBridge.getCurrentFps()}"
-                TaskExecutors.runInUIThread { fpsText.text = fpsString }
+            if (showFPS || showFrameTime) {
+                val fps = CallbackBridge.getCurrentFps()
+                val fpsString = "FPS: $fps"
+                val frameString = "Frame: " + (if (fps > 0) String.format(java.util.Locale.US, "%.1f", 1000f / fps) else "-") + " ms"
+                TaskExecutors.runInUIThread {
+                    fpsText.text = fpsString
+                    frameTimeText.text = frameString
+                }
+            }
+            if (showTemp) {
+                val tempString = getBatteryTempText()
+                TaskExecutors.runInUIThread { tempText.text = tempString }
+            }
+            if (showPing) {
+                val pingString = netStats.pingText()
+                TaskExecutors.runInUIThread { pingText.text = pingString }
+            }
+            if (showNet) {
+                val netString = netStats.speedText()
+                TaskExecutors.runInUIThread { netText.text = netString }
             }
         }
 
@@ -139,8 +175,14 @@ class GameMenuViewWrapper(
         if (showInfo) {
             memoryText.visibility = if (showMemory) View.VISIBLE else View.GONE
             fpsText.visibility = if (showFPS) View.VISIBLE else View.GONE
+            frameTimeText.visibility = if (showFrameTime) View.VISIBLE else View.GONE
+            tempText.visibility = if (showTemp) View.VISIBLE else View.GONE
+            pingText.visibility = if (showPing) View.VISIBLE else View.GONE
+            netText.visibility = if (showNet) View.VISIBLE else View.GONE
 
-            if (showMemory || showFPS) {
+            if (showPing) netStats.startPing()
+
+            if (showMemory || showFPS || anyExtraHud()) {
                 timer = Timer().apply {
                     schedule(object : TimerTask() {
                         override fun run() {
@@ -152,11 +194,23 @@ class GameMenuViewWrapper(
         }
     }
 
+    /** Battery temperature (a good sign of phone heat). Empty when the phone does not report it. */
+    private fun getBatteryTempText(): String {
+        return try {
+            val intent: Intent? = activity.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            val tenths = intent?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, -1) ?: -1
+            if (tenths > 0) "Temp: " + String.format(java.util.Locale.US, "%.1f", tenths / 10f) + " C" else "Temp: n/a"
+        } catch (e: Exception) {
+            "Temp: n/a"
+        }
+    }
+
     private fun getUsedDeviceMemory(): String = formatFileSize(MemoryUtils.getUsedDeviceMemory(activity))
 
     private fun getTotalDeviceMemory(): String = formatFileSize(MemoryUtils.getTotalDeviceMemory(activity))
 
     private fun cancelInfoTimer() {
+        netStats.stopPing()
         timer?.cancel()
         timer = null
     }

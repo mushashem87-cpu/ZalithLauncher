@@ -120,6 +120,37 @@ public class GameRecorder {
         return new GameRecorder(source, null, srcWidth, srcHeight, fps, windowMs, 18_000_000);
     }
 
+    private int customBitrate = 0;       // bits per second, 0 = automatic
+    private boolean verticalCrop = false;
+    private Bitmap fullBitmap;           // only used for TextureView + vertical crop
+
+    /** Wanted bitrate in bits per second (0 = automatic). Must be called before start(). */
+    public void setBitrate(int bitsPerSecond) {
+        this.customBitrate = Math.max(0, bitsPerSecond);
+    }
+
+    /** Record only the centre 9:16 area of the screen. Must be called before start(). */
+    public void setVerticalCrop(boolean vertical) {
+        this.verticalCrop = vertical;
+    }
+
+    /** Centre crop with 9:16 aspect inside a w x h source, or null when no crop is wanted. */
+    private Rect computeCrop(int w, int h) {
+        if (!verticalCrop || w < 2 || h < 2) return null;
+        int cw;
+        int ch;
+        if (w * 16L >= h * 9L) {
+            cw = h * 9 / 16;
+            ch = h;
+        } else {
+            cw = w;
+            ch = w * 16 / 9;
+        }
+        int left = (w - cw) / 2;
+        int top = (h - ch) / 2;
+        return new Rect(left, top, left + cw, top + ch);
+    }
+
     public int getEncodedWidth() {
         return encWidth;
     }
@@ -175,7 +206,7 @@ public class GameRecorder {
                     continue;
                 }
 
-                long wanted = (long) (w * (long) h * fps * 0.25);
+                long wanted = customBitrate > 0 ? customBitrate : (long) (w * (long) h * fps * 0.25);
                 Range<Integer> br = vc.getBitrateRange();
                 long clamped = Math.min(Math.max(wanted, br.getLower()), Math.min(br.getUpper(), maxBitrate));
                 int bitrate = (int) clamped;
@@ -240,10 +271,14 @@ public class GameRecorder {
             SurfaceView sv = (SurfaceView) source;
             if (sv.getHolder().getSurface().isValid()) {
                 try {
-                    PixelCopy.request(sv, bitmap, result -> {
+                    android.graphics.Rect frame = sv.getHolder().getSurfaceFrame();
+                    Rect crop = computeCrop(frame.width(), frame.height());
+                    PixelCopy.OnPixelCopyFinishedListener done = result -> {
                         if (result == PixelCopy.SUCCESS) drawFrame();
                         scheduleNext(t0);
-                    }, captureHandler);
+                    };
+                    if (crop != null) PixelCopy.request(sv, crop, bitmap, done, captureHandler);
+                    else PixelCopy.request(sv, bitmap, done, captureHandler);
                     return;
                 } catch (IllegalArgumentException ignored) {
                 }
@@ -255,7 +290,17 @@ public class GameRecorder {
                 try {
                     TextureView tv = (TextureView) source;
                     if (tv.isAvailable()) {
-                        tv.getBitmap(bitmap);
+                        Rect crop = computeCrop(tv.getWidth(), tv.getHeight());
+                        if (crop == null) {
+                            tv.getBitmap(bitmap);
+                        } else {
+                            if (fullBitmap == null || fullBitmap.getWidth() != tv.getWidth() || fullBitmap.getHeight() != tv.getHeight()) {
+                                fullBitmap = Bitmap.createBitmap(tv.getWidth(), tv.getHeight(), Bitmap.Config.ARGB_8888);
+                            }
+                            tv.getBitmap(fullBitmap);
+                            Canvas c = new Canvas(bitmap);
+                            c.drawBitmap(fullBitmap, crop, dstRect, null);
+                        }
                         ok = true;
                     }
                 } catch (Exception ignored) {

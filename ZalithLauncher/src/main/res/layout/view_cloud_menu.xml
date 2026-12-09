@@ -1,0 +1,932 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:padding="@dimen/_8sdp">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/_8sdp"
+            android:gravity="center"
+            android:text="Cloud Menu"
+            android:textStyle="bold"
+            android:textSize="@dimen/_12sdp"/>
+
+        <com.movtery.zalithlauncher.ui.view.AnimTextView
+            android:id="@+id/tab_rec"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/_6sdp"
+            android:background="@drawable/background_item"
+            android:text="Recording"
+            android:gravity="center"
+            android:singleLine="true"
+            android:paddingVertical="@dimen/_10sdp"
+            android:paddingHorizontal="@dimen/_4sdp"
+            app:ripple_for_text="true"/>
+
+        <com.movtery.zalithlauncher.ui.view.AnimTextView
+            android:id="@+id/tab_replay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/_6sdp"
+            android:background="@drawable/background_item"
+            android:text="Replay"
+            android:gravity="center"
+            android:singleLine="true"
+            android:paddingVertical="@dimen/_10sdp"
+            android:paddingHorizontal="@dimen/_4sdp"
+            app:ripple_for_text="true"/>
+
+        <com.movtery.zalithlauncher.ui.view.AnimTextView
+            android:id="@+id/tab_boost"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/_6sdp"
+            android:background="@drawable/background_item"
+            android:text="FPS Boost"
+            android:gravity="center"
+            android:singleLine="true"
+            android:paddingVertical="@dimen/_10sdp"
+            android:paddingHorizontal="@dimen/_4sdp"
+            app:ripple_for_text="true"/>
+
+        <com.movtery.zalithlauncher.ui.view.AnimTextView
+            android:id="@+id/tab_hud"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/_6sdp"
+            android:background="@drawable/background_item"
+            android:text="HUD"
+            android:gravity="center"
+            android:singleLine="true"
+            android:paddingVertical="@dimen/_10sdp"
+            android:paddingHorizontal="@dimen/_4sdp"
+            app:ripple_for_text="true"/>
+
+        <com.movtery.zalithlauncher.ui.view.AnimTextView
+            android:id="@+id/tab_ctrl"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/_6sdp"
+            android:background="@drawable/background_item"
+            android:text="Controls"
+            android:gravity="center"
+            android:singleLine="true"
+            android:paddingVertical="@dimen/_10sdp"
+            android:paddingHorizontal="@dimen/_4sdp"
+            app:ripple_for_text="true"/>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"/>
+
+        <com.movtery.zalithlauncher.ui.view.AnimTextView
+            android:id="@+id/cloud_close"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/_6sdp"
+            android:background="@drawable/background_item"
+            android:text="Close"
+            android:gravity="center"
+            android:singleLine="true"
+            android:paddingVertical="@dimen/_10sdp"
+            android:paddingHorizontal="@dimen/_4sdp"
+            app:ripple_for_text="true"/>
+
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="3"
+        android:layout_marginStart="@dimen/_8sdp"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/page_rec"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="visible">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Recording"
+                android:textStyle="bold"
+                android:textSize="@dimen/_12sdp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_4sdp"
+                android:alpha="0.7"
+                android:text="Records the game without the launcher buttons. Changes below apply to the NEXT recording."/>
+
+            <com.movtery.zalithlauncher.ui.view.AnimTextView
+                android:id="@+id/toggle_recording"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_8sdp"
+                android:background="@drawable/background_item"
+                android:text="Start Recording"
+                android:gravity="center_horizontal"
+                android:paddingVertical="@dimen/_10sdp"
+                android:paddingHorizontal="@dimen/_8sdp"
+                app:ripple_for_text="true"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_10sdp"
+                android:text="Preset (one tap sets everything)"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_4sdp"
+                android:orientation="horizontal">
+
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/rec_preset_1"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="0dp"
+                    android:background="@drawable/background_item"
+                    android:text="Max FPS"
+                    android:gravity="center_horizontal"
+                    android:singleLine="true"
+                    android:textSize="@dimen/_8sdp"
+                    android:paddingVertical="@dimen/_10sdp"
+                    android:paddingHorizontal="@dimen/_2sdp"
+                    app:ripple_for_text="true"/>
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/rec_preset_2"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="@dimen/_4sdp"
+                    android:background="@drawable/background_item"
+                    android:text="Balanced"
+                    android:gravity="center_horizontal"
+                    android:singleLine="true"
+                    android:textSize="@dimen/_8sdp"
+                    android:paddingVertical="@dimen/_10sdp"
+                    android:paddingHorizontal="@dimen/_2sdp"
+                    app:ripple_for_text="true"/>
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/rec_preset_3"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="@dimen/_4sdp"
+                    android:background="@drawable/background_item"
+                    android:text="Quality"
+                    android:gravity="center_horizontal"
+                    android:singleLine="true"
+                    android:textSize="@dimen/_8sdp"
+                    android:paddingVertical="@dimen/_10sdp"
+                    android:paddingHorizontal="@dimen/_2sdp"
+                    app:ripple_for_text="true"/>
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/rec_preset_4"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="@dimen/_4sdp"
+                    android:background="@drawable/background_item"
+                    android:text="TikTok"
+                    android:gravity="center_horizontal"
+                    android:singleLine="true"
+                    android:textSize="@dimen/_8sdp"
+                    android:paddingVertical="@dimen/_10sdp"
+                    android:paddingHorizontal="@dimen/_2sdp"
+                    app:ripple_for_text="true"/>
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_10sdp"
+                android:text="Frame rate"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_4sdp"
+                android:orientation="horizontal">
+
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/rec_fps_30"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="0dp"
+                    android:background="@drawable/background_item"
+                    android:text="30 fps"
+                    android:gravity="center_horizontal"
+                    android:singleLine="true"
+                    android:textSize="@dimen/_8sdp"
+                    android:paddingVertical="@dimen/_10sdp"
+                    android:paddingHorizontal="@dimen/_2sdp"
+                    app:ripple_for_text="true"/>
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/rec_fps_60"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="@dimen/_4sdp"
+                    android:background="@drawable/background_item"
+                    android:text="60 fps"
+                    android:gravity="center_horizontal"
+                    android:singleLine="true"
+                    android:textSize="@dimen/_8sdp"
+                    android:paddingVertical="@dimen/_10sdp"
+                    android:paddingHorizontal="@dimen/_2sdp"
+                    app:ripple_for_text="true"/>
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_10sdp"
+                android:text="Resolution (of the game window)"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_4sdp"
+                android:orientation="horizontal">
+
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/rec_scale_35"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="0dp"
+                    android:background="@drawable/background_item"
+                    android:text="35%"
+                    android:gravity="center_horizontal"
+                    android:singleLine="true"
+                    android:textSize="@dimen/_8sdp"
+                    android:paddingVertical="@dimen/_10sdp"
+                    android:paddingHorizontal="@dimen/_2sdp"
+                    app:ripple_for_text="true"/>
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/rec_scale_50"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="@dimen/_4sdp"
+                    android:background="@drawable/background_item"
+                    android:text="50%"
+                    android:gravity="center_horizontal"
+                    android:singleLine="true"
+                    android:textSize="@dimen/_8sdp"
+                    android:paddingVertical="@dimen/_10sdp"
+                    android:paddingHorizontal="@dimen/_2sdp"
+                    app:ripple_for_text="true"/>
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/rec_scale_75"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="@dimen/_4sdp"
+                    android:background="@drawable/background_item"
+                    android:text="75%"
+                    android:gravity="center_horizontal"
+                    android:singleLine="true"
+                    android:textSize="@dimen/_8sdp"
+                    android:paddingVertical="@dimen/_10sdp"
+                    android:paddingHorizontal="@dimen/_2sdp"
+                    app:ripple_for_text="true"/>
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/rec_scale_100"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="@dimen/_4sdp"
+                    android:background="@drawable/background_item"
+                    android:text="100%"
+                    android:gravity="center_horizontal"
+                    android:singleLine="true"
+                    android:textSize="@dimen/_8sdp"
+                    android:paddingVertical="@dimen/_10sdp"
+                    android:paddingHorizontal="@dimen/_2sdp"
+                    app:ripple_for_text="true"/>
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_10sdp"
+                android:text="Bitrate"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_4sdp"
+                android:orientation="horizontal">
+
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/rec_br_0"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="0dp"
+                    android:background="@drawable/background_item"
+                    android:text="Auto"
+                    android:gravity="center_horizontal"
+                    android:singleLine="true"
+                    android:textSize="@dimen/_8sdp"
+                    android:paddingVertical="@dimen/_10sdp"
+                    android:paddingHorizontal="@dimen/_2sdp"
+                    app:ripple_for_text="true"/>
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/rec_br_6"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="@dimen/_4sdp"
+                    android:background="@drawable/background_item"
+                    android:text="6 Mbps"
+                    android:gravity="center_horizontal"
+                    android:singleLine="true"
+                    android:textSize="@dimen/_8sdp"
+                    android:paddingVertical="@dimen/_10sdp"
+                    android:paddingHorizontal="@dimen/_2sdp"
+                    app:ripple_for_text="true"/>
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/rec_br_12"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="@dimen/_4sdp"
+                    android:background="@drawable/background_item"
+                    android:text="12 Mbps"
+                    android:gravity="center_horizontal"
+                    android:singleLine="true"
+                    android:textSize="@dimen/_8sdp"
+                    android:paddingVertical="@dimen/_10sdp"
+                    android:paddingHorizontal="@dimen/_2sdp"
+                    app:ripple_for_text="true"/>
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/rec_br_20"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="@dimen/_4sdp"
+                    android:background="@drawable/background_item"
+                    android:text="20 Mbps"
+                    android:gravity="center_horizontal"
+                    android:singleLine="true"
+                    android:textSize="@dimen/_8sdp"
+                    android:paddingVertical="@dimen/_10sdp"
+                    android:paddingHorizontal="@dimen/_2sdp"
+                    app:ripple_for_text="true"/>
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_10sdp"
+                android:text="Shape"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_4sdp"
+                android:orientation="horizontal">
+
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/rec_shape_land"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="0dp"
+                    android:background="@drawable/background_item"
+                    android:text="Landscape"
+                    android:gravity="center_horizontal"
+                    android:singleLine="true"
+                    android:textSize="@dimen/_8sdp"
+                    android:paddingVertical="@dimen/_10sdp"
+                    android:paddingHorizontal="@dimen/_2sdp"
+                    app:ripple_for_text="true"/>
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/rec_shape_vert"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="@dimen/_4sdp"
+                    android:background="@drawable/background_item"
+                    android:text="Vertical 9:16"
+                    android:gravity="center_horizontal"
+                    android:singleLine="true"
+                    android:textSize="@dimen/_8sdp"
+                    android:paddingVertical="@dimen/_10sdp"
+                    android:paddingHorizontal="@dimen/_2sdp"
+                    app:ripple_for_text="true"/>
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/page_replay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Instant Replay (Clip that)"
+                android:textStyle="bold"
+                android:textSize="@dimen/_12sdp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_4sdp"
+                android:alpha="0.7"
+                android:text="The buffer keeps the last 60 seconds in the background. Save Last X writes the PREVIOUS X seconds to a file."/>
+
+            <com.movtery.zalithlauncher.ui.view.AnimTextView
+                android:id="@+id/toggle_replay_buffer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_8sdp"
+                android:background="@drawable/background_item"
+                android:text="Replay Buffer: OFF"
+                android:gravity="center_horizontal"
+                android:paddingVertical="@dimen/_10sdp"
+                android:paddingHorizontal="@dimen/_8sdp"
+                app:ripple_for_text="true"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_10sdp"
+                android:text="Clip length"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_4sdp"
+                android:orientation="horizontal">
+
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/replay_len_15"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="0dp"
+                    android:background="@drawable/background_item"
+                    android:text="15 s"
+                    android:gravity="center_horizontal"
+                    android:singleLine="true"
+                    android:textSize="@dimen/_8sdp"
+                    android:paddingVertical="@dimen/_10sdp"
+                    android:paddingHorizontal="@dimen/_2sdp"
+                    app:ripple_for_text="true"/>
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/replay_len_30"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="@dimen/_4sdp"
+                    android:background="@drawable/background_item"
+                    android:text="30 s"
+                    android:gravity="center_horizontal"
+                    android:singleLine="true"
+                    android:textSize="@dimen/_8sdp"
+                    android:paddingVertical="@dimen/_10sdp"
+                    android:paddingHorizontal="@dimen/_2sdp"
+                    app:ripple_for_text="true"/>
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/replay_len_60"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="@dimen/_4sdp"
+                    android:background="@drawable/background_item"
+                    android:text="1 min"
+                    android:gravity="center_horizontal"
+                    android:singleLine="true"
+                    android:textSize="@dimen/_8sdp"
+                    android:paddingVertical="@dimen/_10sdp"
+                    android:paddingHorizontal="@dimen/_2sdp"
+                    app:ripple_for_text="true"/>
+            </LinearLayout>
+
+            <com.movtery.zalithlauncher.ui.view.AnimTextView
+                android:id="@+id/save_replay"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_10sdp"
+                android:background="@drawable/background_item"
+                android:text="Save Last 30s"
+                android:gravity="center_horizontal"
+                android:paddingVertical="@dimen/_10sdp"
+                android:paddingHorizontal="@dimen/_8sdp"
+                app:ripple_for_text="true"/>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/page_boost"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="FPS Boost"
+                android:textStyle="bold"
+                android:textSize="@dimen/_12sdp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_4sdp"
+                android:alpha="0.7"
+                android:text="ON by default. Lowers render distance, particles, clouds, shadows... in options.txt. Applied on every game launch. Off puts your original values back."/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_10sdp"
+                android:text="Level"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_4sdp"
+                android:orientation="horizontal">
+
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/boost_off"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="0dp"
+                    android:background="@drawable/background_item"
+                    android:text="Off"
+                    android:gravity="center_horizontal"
+                    android:singleLine="true"
+                    android:textSize="@dimen/_8sdp"
+                    android:paddingVertical="@dimen/_10sdp"
+                    android:paddingHorizontal="@dimen/_2sdp"
+                    app:ripple_for_text="true"/>
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/boost_battery"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="@dimen/_4sdp"
+                    android:background="@drawable/background_item"
+                    android:text="Battery"
+                    android:gravity="center_horizontal"
+                    android:singleLine="true"
+                    android:textSize="@dimen/_8sdp"
+                    android:paddingVertical="@dimen/_10sdp"
+                    android:paddingHorizontal="@dimen/_2sdp"
+                    app:ripple_for_text="true"/>
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/boost_balanced"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="@dimen/_4sdp"
+                    android:background="@drawable/background_item"
+                    android:text="Balanced"
+                    android:gravity="center_horizontal"
+                    android:singleLine="true"
+                    android:textSize="@dimen/_8sdp"
+                    android:paddingVertical="@dimen/_10sdp"
+                    android:paddingHorizontal="@dimen/_2sdp"
+                    app:ripple_for_text="true"/>
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/boost_max"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="@dimen/_4sdp"
+                    android:background="@drawable/background_item"
+                    android:text="Max FPS"
+                    android:gravity="center_horizontal"
+                    android:singleLine="true"
+                    android:textSize="@dimen/_8sdp"
+                    android:paddingVertical="@dimen/_10sdp"
+                    android:paddingHorizontal="@dimen/_2sdp"
+                    app:ripple_for_text="true"/>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/boost_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_10sdp"
+                android:text=""/>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/page_hud"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="On-screen info (HUD)"
+                android:textStyle="bold"
+                android:textSize="@dimen/_12sdp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_4sdp"
+                android:alpha="0.7"
+                android:text="Each line has its own switch. They show in the floating info box (drag it where you want)."/>
+
+            <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
+                android:id="@+id/hud_fps_layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_8sdp"
+                android:background="@drawable/background_item"
+                android:padding="@dimen/_8sdp"
+                app:ripple_for_relative="true">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerVertical="true"
+                    android:layout_marginEnd="@dimen/_8sdp"
+                    android:layout_toStartOf="@+id/hud_fps"
+                    android:text="FPS"
+                    android:textColor="@color/black_or_white" />
+
+                <Switch
+                    android:id="@+id/hud_fps"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true" />
+            </com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout>
+
+            <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
+                android:id="@+id/hud_frametime_layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_8sdp"
+                android:background="@drawable/background_item"
+                android:padding="@dimen/_8sdp"
+                app:ripple_for_relative="true">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerVertical="true"
+                    android:layout_marginEnd="@dimen/_8sdp"
+                    android:layout_toStartOf="@+id/hud_frametime"
+                    android:text="Frame time (ms)"
+                    android:textColor="@color/black_or_white" />
+
+                <Switch
+                    android:id="@+id/hud_frametime"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true" />
+            </com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout>
+
+            <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
+                android:id="@+id/hud_temp_layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_8sdp"
+                android:background="@drawable/background_item"
+                android:padding="@dimen/_8sdp"
+                app:ripple_for_relative="true">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerVertical="true"
+                    android:layout_marginEnd="@dimen/_8sdp"
+                    android:layout_toStartOf="@+id/hud_temp"
+                    android:text="Temperature"
+                    android:textColor="@color/black_or_white" />
+
+                <Switch
+                    android:id="@+id/hud_temp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true" />
+            </com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout>
+
+            <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
+                android:id="@+id/hud_ram_layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_8sdp"
+                android:background="@drawable/background_item"
+                android:padding="@dimen/_8sdp"
+                app:ripple_for_relative="true">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerVertical="true"
+                    android:layout_marginEnd="@dimen/_8sdp"
+                    android:layout_toStartOf="@+id/hud_ram"
+                    android:text="RAM usage"
+                    android:textColor="@color/black_or_white" />
+
+                <Switch
+                    android:id="@+id/hud_ram"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true" />
+            </com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout>
+
+            <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
+                android:id="@+id/hud_ping_layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_8sdp"
+                android:background="@drawable/background_item"
+                android:padding="@dimen/_8sdp"
+                app:ripple_for_relative="true">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerVertical="true"
+                    android:layout_marginEnd="@dimen/_8sdp"
+                    android:layout_toStartOf="@+id/hud_ping"
+                    android:text="Ping (internet)"
+                    android:textColor="@color/black_or_white" />
+
+                <Switch
+                    android:id="@+id/hud_ping"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true" />
+            </com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout>
+
+            <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
+                android:id="@+id/hud_net_layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_8sdp"
+                android:background="@drawable/background_item"
+                android:padding="@dimen/_8sdp"
+                app:ripple_for_relative="true">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerVertical="true"
+                    android:layout_marginEnd="@dimen/_8sdp"
+                    android:layout_toStartOf="@+id/hud_net"
+                    android:text="Network speed"
+                    android:textColor="@color/black_or_white" />
+
+                <Switch
+                    android:id="@+id/hud_net"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true" />
+            </com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/page_ctrl"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Controls"
+                android:textStyle="bold"
+                android:textSize="@dimen/_12sdp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_4sdp"
+                android:alpha="0.7"
+                android:text="Macro buttons: edit any button to get 6 actions and an Action speed (ms) for fast multi-hit / multi-build."/>
+
+            <LinearLayout
+                android:id="@+id/button_opacity_layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_10sdp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Button opacity (all control buttons)"/>
+
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <TextView
+                        android:id="@+id/button_opacity_remove"
+                        android:layout_width="@dimen/_16sdp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/_8sdp"
+                        android:layout_marginEnd="@dimen/_4sdp"
+                        android:layout_alignParentStart="true"
+                        android:layout_centerVertical="true"
+                        android:gravity="center_horizontal"
+                        android:background="?android:attr/selectableItemBackgroundBorderless"
+                        android:text="-"
+                        android:textSize="@dimen/_16sdp"
+                        tools:ignore="HardcodedText" />
+
+                    <SeekBar
+                        android:id="@+id/button_opacity"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/_8sdp"
+                        android:layout_centerVertical="true"
+                        android:layout_toEndOf="@id/button_opacity_remove"
+                        android:layout_toStartOf="@id/button_opacity_add"
+                        android:max="100"
+                        android:min="10"/>
+
+                    <TextView
+                        android:id="@+id/button_opacity_add"
+                        android:layout_width="@dimen/_16sdp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="@dimen/_4sdp"
+                        android:layout_centerVertical="true"
+                        android:layout_toStartOf="@id/button_opacity_value"
+                        android:gravity="center_horizontal"
+                        android:background="?android:attr/selectableItemBackgroundBorderless"
+                        android:text="+"
+                        android:textSize="@dimen/_16sdp"
+                        tools:ignore="HardcodedText" />
+
+                    <TextView
+                        android:id="@+id/button_opacity_value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="@dimen/_8sdp"
+                        android:layout_centerVertical="true"
+                        android:layout_alignParentEnd="true"
+                        android:background="@drawable/background_text"
+                        tools:text="100"/>
+
+                </RelativeLayout>
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
