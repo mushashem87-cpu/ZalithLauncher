@@ -39,6 +39,13 @@ public class ControlData {
     public static final int SPECIALBTN_SCROLLDOWN = -8;
     public static final int SPECIALBTN_MENU = -9;
 
+    /** Number of action slots a button can hold (was 4 before the macro update). */
+    public static final int KEYCODE_SLOTS = 6;
+    /** Default gap (ms) between consecutive attack/attack or place/place actions in a macro. */
+    public static final int DEFAULT_ACTION_SPEED_MS = 40;
+    public static final int MIN_ACTION_SPEED_MS = 5;
+    public static final int MAX_ACTION_SPEED_MS = 500;
+
     private static ControlData[] SPECIAL_BUTTONS;
     private static List<String> SPECIAL_BUTTON_NAME_ARRAY;
     private static WeakReference<ExpressionBuilder> builder = new WeakReference<>(null);
@@ -61,7 +68,8 @@ public class ControlData {
     public String dynamicX, dynamicY;
     public boolean isToggle, passThruEnabled;
     public String name;
-    public int[] keycodes;      //Should store up to 4 keys
+    public int[] keycodes;      //Should store up to KEYCODE_SLOTS (6) keys
+    public int actionSpeedMs;   //Macro gap between same-type attack/place actions, 0 = default
     public float opacity;       //Alpha value from 0 to 1;
     public int bgColor;
     public int strokeColor;
@@ -120,6 +128,7 @@ public class ControlData {
     public ControlData(String name, int[] keycodes, String dynamicX, String dynamicY, float width, float height, boolean isToggle, float opacity, int bgColor, int strokeColor, float strokeWidth, float cornerRadius, boolean displayInGame, boolean displayInMenu, boolean isSwipable, boolean mousePassthrough) {
         this.name = name;
         this.keycodes = inflateKeycodeArray(keycodes);
+        this.actionSpeedMs = 0;
         this.dynamicX = dynamicX;
         this.dynamicY = dynamicY;
         this.width = width;
@@ -156,6 +165,7 @@ public class ControlData {
                 controlData.isSwipeable,
                 controlData.passThruEnabled
         );
+        this.actionSpeedMs = controlData.actionSpeedMs;
     }
 
     public static ControlData[] getSpecialButtons(Context context) {
@@ -196,9 +206,43 @@ public class ControlData {
     }
 
     private static int[] inflateKeycodeArray(int[] keycodes) {
-        int[] inflatedArray = new int[]{GLFW_KEY_UNKNOWN, GLFW_KEY_UNKNOWN, GLFW_KEY_UNKNOWN, GLFW_KEY_UNKNOWN};
-        System.arraycopy(keycodes, 0, inflatedArray, 0, keycodes.length);
+        int[] inflatedArray = new int[KEYCODE_SLOTS];
+        for (int i = 0; i < KEYCODE_SLOTS; i++) inflatedArray[i] = GLFW_KEY_UNKNOWN;
+        if (keycodes != null) {
+            System.arraycopy(keycodes, 0, inflatedArray, 0, Math.min(keycodes.length, KEYCODE_SLOTS));
+        }
         return inflatedArray;
+    }
+
+    /**
+     * Layouts saved by older versions have only 4 slots (or none). Pad them to KEYCODE_SLOTS.
+     * Safe to call many times.
+     */
+    public void ensureKeycodeSlots() {
+        if (keycodes != null && keycodes.length == KEYCODE_SLOTS) return;
+        keycodes = inflateKeycodeArray(keycodes);
+    }
+
+    /** @return the macro gap in ms, with default and limits applied */
+    public int getActionSpeed() {
+        if (actionSpeedMs <= 0) return DEFAULT_ACTION_SPEED_MS;
+        return Math.max(MIN_ACTION_SPEED_MS, Math.min(MAX_ACTION_SPEED_MS, actionSpeedMs));
+    }
+
+    /** Count how many slots hold exactly this keycode. */
+    public int countKeycode(int keycodeToCount) {
+        if (keycodes == null) return 0;
+        int count = 0;
+        for (int keycode : keycodes) if (keycode == keycodeToCount) count++;
+        return count;
+    }
+
+    /**
+     * Macro (sequence) mode: only when the button has 2 or more ATTACK actions or 2 or more
+     * PLACE/USE actions. In every other case the button keeps the normal behaviour.
+     */
+    public boolean isSequenceMode() {
+        return countKeycode(SPECIALBTN_MOUSEPRI) >= 2 || countKeycode(SPECIALBTN_MOUSESEC) >= 2;
     }
 
     /**
@@ -262,6 +306,7 @@ public class ControlData {
 
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
     public boolean containsKeycode(int keycodeToCheck) {
+        if (keycodes == null) return false;
         for (int keycode : keycodes)
             if (keycodeToCheck == keycode)
                 return true;

@@ -46,7 +46,7 @@ import java.util.List;
  */
 public class EditControlPopup {
     private final Context context;
-    protected final Spinner[] mKeycodeSpinners = new Spinner[4];
+    protected final Spinner[] mKeycodeSpinners = new Spinner[ControlData.KEYCODE_SLOTS];
     private KeyboardDialog keyboardDialog;
     private final DefocusableScrollView mScrollView;
     private final ColorSelector mColorSelector;
@@ -78,7 +78,10 @@ public class EditControlPopup {
     @SuppressLint("UseSwitchCompatOrMaterialCode")
     protected Switch mToggleSwitch, mPassthroughSwitch, mSwipeableSwitch, mForwardLockSwitch, mAbsoluteTrackingSwitch;
     protected Spinner mOrientationSpinner;
-    protected TextView[] mKeycodeTextviews = new TextView[4];
+    protected TextView[] mKeycodeTextviews = new TextView[ControlData.KEYCODE_SLOTS];
+    private final View[] mMappingPlusViews = new View[3];
+    private TextView mActionSpeedTextView;
+    private EditText mActionSpeedEditText;
     protected SeekBar mStrokeWidthSeekbar, mCornerRadiusSeekbar, mAlphaSeekbar;
     protected TextView mStrokePercentTextView, mCornerRadiusPercentTextView, mAlphaPercentTextView;
     protected TextView mSelectBackgroundColor, mSelectStrokeColor;
@@ -273,6 +276,7 @@ public class EditControlPopup {
      * Load values for basic control data
      */
     public void loadValues(ControlData data) {
+        data.ensureKeycodeSlots();
         setDefaultVisibilitySetting();
         mOrientationTextView.setVisibility(GONE);
         mOrientationSpinner.setVisibility(GONE);
@@ -298,6 +302,8 @@ public class EditControlPopup {
         mDisplayInGameCheckbox.setChecked(data.displayInGame);
         mDisplayInMenuCheckbox.setChecked(data.displayInMenu);
 
+        mActionSpeedEditText.setText(data.actionSpeedMs > 0 ? String.valueOf(data.actionSpeedMs) : "");
+
         for (int i = 0; i < data.keycodes.length; i++) {
             if (data.keycodes[i] < 0) {
                 mKeycodeSpinners[i].setSelection(data.keycodes[i] + mSpecialArray.size());
@@ -305,6 +311,12 @@ public class EditControlPopup {
                 mKeycodeSpinners[i].setSelection(EfficientAndroidLWJGLKeycode.getIndexByValue(data.keycodes[i]) + mSpecialArray.size());
             }
         }
+    }
+
+    private void hideMacroViews() {
+        for (View plus : mMappingPlusViews) plus.setVisibility(GONE);
+        mActionSpeedTextView.setVisibility(GONE);
+        mActionSpeedEditText.setVisibility(GONE);
     }
 
     /**
@@ -321,6 +333,7 @@ public class EditControlPopup {
             mKeycodeSpinners[i].setVisibility(GONE);
             mKeycodeTextviews[i].setVisibility(GONE);
         }
+        hideMacroViews();
 
         mOrientationTextView.setVisibility(VISIBLE);
         mOrientationSpinner.setVisibility(VISIBLE);
@@ -341,6 +354,7 @@ public class EditControlPopup {
             mKeycodeSpinners[i].setVisibility(GONE);
             mKeycodeTextviews[i].setVisibility(GONE);
         }
+        hideMacroViews();
 
         mNameTextView.setVisibility(GONE);
         mNameEditText.setVisibility(GONE);
@@ -395,10 +409,19 @@ public class EditControlPopup {
         mKeycodeSpinners[1] = mScrollView.findViewById(R.id.editMapping_spinner_2);
         mKeycodeSpinners[2] = mScrollView.findViewById(R.id.editMapping_spinner_3);
         mKeycodeSpinners[3] = mScrollView.findViewById(R.id.editMapping_spinner_4);
+        mKeycodeSpinners[4] = mScrollView.findViewById(R.id.editMapping_spinner_5);
+        mKeycodeSpinners[5] = mScrollView.findViewById(R.id.editMapping_spinner_6);
         mKeycodeTextviews[0] = mScrollView.findViewById(R.id.mapping_1_textview);
         mKeycodeTextviews[1] = mScrollView.findViewById(R.id.mapping_2_textview);
         mKeycodeTextviews[2] = mScrollView.findViewById(R.id.mapping_3_textview);
         mKeycodeTextviews[3] = mScrollView.findViewById(R.id.mapping_4_textview);
+        mKeycodeTextviews[4] = mScrollView.findViewById(R.id.mapping_5_textview);
+        mKeycodeTextviews[5] = mScrollView.findViewById(R.id.mapping_6_textview);
+        mMappingPlusViews[0] = mScrollView.findViewById(R.id.editMapping_plus_1);
+        mMappingPlusViews[1] = mScrollView.findViewById(R.id.editMapping_plus_3);
+        mMappingPlusViews[2] = mScrollView.findViewById(R.id.editMapping_plus_5);
+        mActionSpeedTextView = mScrollView.findViewById(R.id.editActionSpeed_textView);
+        mActionSpeedEditText = mScrollView.findViewById(R.id.editActionSpeed_editText);
         mOrientationSpinner = mScrollView.findViewById(R.id.editOrientation_spinner);
         mStrokeWidthSeekbar = mScrollView.findViewById(R.id.editStrokeWidth_seekbar);
         mCornerRadiusSeekbar = mScrollView.findViewById(R.id.editCornerRadius_seekbar);
@@ -464,6 +487,17 @@ public class EditControlPopup {
                 }
                 mCurrentlyEditedButton.updateProperties();
             }
+        });
+
+        mActionSpeedEditText.addTextChangedListener((SimpleTextWatcher) s -> {
+            if (internalChanges) return;
+            int speed = 0; // 0 = default
+            try {
+                speed = Integer.parseInt(s.toString().trim());
+            } catch (NumberFormatException ignored) {
+            }
+            mCurrentlyEditedButton.getProperties().actionSpeedMs =
+                    speed <= 0 ? 0 : Math.max(ControlData.MIN_ACTION_SPEED_MS, Math.min(ControlData.MAX_ACTION_SPEED_MS, speed));
         });
 
         mSwipeableSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {

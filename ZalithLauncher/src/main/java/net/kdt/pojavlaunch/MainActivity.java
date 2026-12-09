@@ -545,6 +545,11 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     mGameMenuBinding.toggleRecording,
                     mGameMenuBinding.toggleReplayBuffer,
                     mGameMenuBinding.saveReplay,
+                    mGameMenuBinding.replayHeader,
+                    mGameMenuBinding.replayOptions,
+                    mGameMenuBinding.replayLen15,
+                    mGameMenuBinding.replayLen30,
+                    mGameMenuBinding.replayLen60,
                     () -> binding.mainGameRenderView.mSurface,
                     () -> binding.mainDrawerOptions.closeDrawers()
             );
@@ -578,6 +583,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             binding.resolutionScalerPreview.setText(VideoSettingsFragment.getResolutionRatioPreview(getResources(), AllSettings.getResolutionRatio().getValue()));
             MenuUtils.initSeekBarValue(this.binding.timeLongPressTrigger, AllSettings.getTimeLongPressTrigger().getValue(), this.binding.timeLongPressTriggerValue, "ms");
             MenuUtils.initSeekBarValue(this.binding.mouseSpeed, AllSettings.getMouseSpeed().getValue(), this.binding.mouseSpeedValue, "%");
+            MenuUtils.initSeekBarValue(this.binding.buttonOpacity, AllSettings.getButtonGlobalOpacity().getValue(), this.binding.buttonOpacityValue, "%");
             MenuUtils.initSeekBarValue(this.binding.gyroSensitivity, AllSettings.getGyroSensitivity().getValue(), this.binding.gyroSensitivityValue, "%");
             MenuUtils.initSeekBarValue(this.binding.hotbarHeight, AllSettings.getHotbarHeight().getValue().getValue(), this.binding.hotbarHeightValue, "px");
             MenuUtils.initSeekBarValue(this.binding.hotbarWidth, AllSettings.getHotbarWidth().getValue().getValue(), this.binding.hotbarWidthValue, "px");
@@ -620,6 +626,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             this.binding.timeLongPressTriggerRemove.setOnClickListener(this);
             this.binding.timeLongPressTriggerAdd.setOnClickListener(this);
 
+            this.binding.buttonOpacity.setOnSeekBarChangeListener(this);
+            this.binding.buttonOpacityRemove.setOnClickListener(this);
+            this.binding.buttonOpacityAdd.setOnClickListener(this);
             this.binding.mouseSpeed.setOnSeekBarChangeListener(this);
             this.binding.mouseSpeedRemove.setOnClickListener(this);
             this.binding.mouseSpeedAdd.setOnClickListener(this);
@@ -721,6 +730,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             else if (v == binding.disableDoubleTapLayout) MenuUtils.toggleSwitchState(binding.disableDoubleTap);
             else if (v == binding.timeLongPressTriggerRemove) MenuUtils.adjustSeekbar(binding.timeLongPressTrigger, -1);
             else if (v == binding.timeLongPressTriggerAdd) MenuUtils.adjustSeekbar(binding.timeLongPressTrigger, 1);
+            else if (v == binding.buttonOpacityRemove) MenuUtils.adjustSeekbar(binding.buttonOpacity, -1);
+            else if (v == binding.buttonOpacityAdd) MenuUtils.adjustSeekbar(binding.buttonOpacity, 1);
             else if (v == binding.mouseSpeedRemove) MenuUtils.adjustSeekbar(binding.mouseSpeed, -1);
             else if (v == binding.mouseSpeedAdd) MenuUtils.adjustSeekbar(binding.mouseSpeed, 1);
             else if (v == binding.customMouse) new SelectMouseDialog(MainActivity.this, () -> MainActivity.binding.mainTouchpad.updateMouseDrawable()).show();
@@ -763,6 +774,12 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
                 MenuUtils.updateSeekbarValue(progress, binding.timeLongPressTriggerValue, "ms");
                 AllStaticSettings.timeLongPressTrigger = progress;
+            } else if (seekbar == binding.buttonOpacity) {
+                if (saveValue) AllSettings.getButtonGlobalOpacity().put(progress).save();
+
+                MenuUtils.updateSeekbarValue(progress, binding.buttonOpacityValue, "%");
+                // Apply live to every button while the slider moves
+                MainActivity.binding.mainControlLayout.refreshGlobalOpacity(progress);
             } else if (seekbar == binding.mouseSpeed) {
                 if (saveValue) AllSettings.getMouseSpeed().put(progress).save();
 

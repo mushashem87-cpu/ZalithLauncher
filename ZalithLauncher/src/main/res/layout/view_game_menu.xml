@@ -51,28 +51,92 @@
                 app:ripple_for_text="true"/>
 
             <com.movtery.zalithlauncher.ui.view.AnimTextView
-                android:id="@+id/toggle_replay_buffer"
+                android:id="@+id/replay_header"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_8sdp"
                 android:background="@drawable/background_item"
-                android:text="Replay Buffer: OFF"
+                android:text="Replay  +"
                 android:gravity="center_horizontal"
                 android:paddingVertical="@dimen/_12sdp"
                 android:paddingHorizontal="@dimen/_8sdp"
                 app:ripple_for_text="true"/>
 
-            <com.movtery.zalithlauncher.ui.view.AnimTextView
-                android:id="@+id/save_replay"
+            <LinearLayout
+                android:id="@+id/replay_options"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_8sdp"
-                android:background="@drawable/background_item"
-                android:text="Save Last 30s"
-                android:gravity="center_horizontal"
-                android:paddingVertical="@dimen/_12sdp"
-                android:paddingHorizontal="@dimen/_8sdp"
-                app:ripple_for_text="true"/>
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/toggle_replay_buffer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_8sdp"
+                    android:background="@drawable/background_item"
+                    android:text="Replay Buffer: OFF"
+                    android:gravity="center_horizontal"
+                    android:paddingVertical="@dimen/_12sdp"
+                    android:paddingHorizontal="@dimen/_8sdp"
+                    app:ripple_for_text="true"/>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_8sdp"
+                    android:orientation="horizontal">
+
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/replay_len_15"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="0dp"
+                    android:background="@drawable/background_item"
+                    android:text="15 s"
+                    android:gravity="center_horizontal"
+                    android:paddingVertical="@dimen/_10sdp"
+                    android:paddingHorizontal="@dimen/_4sdp"
+                    app:ripple_for_text="true"/>
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/replay_len_30"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="@dimen/_6sdp"
+                    android:background="@drawable/background_item"
+                    android:text="30 s"
+                    android:gravity="center_horizontal"
+                    android:paddingVertical="@dimen/_10sdp"
+                    android:paddingHorizontal="@dimen/_4sdp"
+                    app:ripple_for_text="true"/>
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/replay_len_60"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="@dimen/_6sdp"
+                    android:background="@drawable/background_item"
+                    android:text="1 min"
+                    android:gravity="center_horizontal"
+                    android:paddingVertical="@dimen/_10sdp"
+                    android:paddingHorizontal="@dimen/_4sdp"
+                    app:ripple_for_text="true"/>
+                </LinearLayout>
+
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/save_replay"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_8sdp"
+                    android:background="@drawable/background_item"
+                    android:text="Save Last 30s"
+                    android:gravity="center_horizontal"
+                    android:paddingVertical="@dimen/_12sdp"
+                    android:paddingHorizontal="@dimen/_8sdp"
+                    app:ripple_for_text="true"/>
+            </LinearLayout>
 
             <com.movtery.zalithlauncher.ui.view.AnimTextView
                 android:id="@+id/force_close"
@@ -455,6 +519,74 @@
                         android:layout_alignParentEnd="true"
                         android:background="@drawable/background_text"
                         tools:text="0"/>
+
+                </RelativeLayout>
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/button_opacity_layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_8sdp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Button opacity (all buttons)"/>
+
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <TextView
+                        android:id="@+id/button_opacity_remove"
+                        android:layout_width="@dimen/_16sdp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/_8sdp"
+                        android:layout_marginEnd="@dimen/_4sdp"
+                        android:layout_alignParentStart="true"
+                        android:layout_centerVertical="true"
+                        android:gravity="center_horizontal"
+                        android:background="?android:attr/selectableItemBackgroundBorderless"
+                        android:text="-"
+                        android:textSize="@dimen/_16sdp"
+                        tools:ignore="HardcodedText" />
+
+                    <SeekBar
+                        android:id="@+id/button_opacity"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/_8sdp"
+                        android:layout_centerVertical="true"
+                        android:layout_toEndOf="@id/button_opacity_remove"
+                        android:layout_toStartOf="@id/button_opacity_add"
+                        android:max="100"
+                        android:min="10"/>
+
+                    <TextView
+                        android:id="@+id/button_opacity_add"
+                        android:layout_width="@dimen/_16sdp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="@dimen/_4sdp"
+                        android:layout_centerVertical="true"
+                        android:layout_toStartOf="@id/button_opacity_value"
+                        android:gravity="center_horizontal"
+                        android:background="?android:attr/selectableItemBackgroundBorderless"
+                        android:text="+"
+                        android:textSize="@dimen/_16sdp"
+                        tools:ignore="HardcodedText" />
+
+                    <TextView
+                        android:id="@+id/button_opacity_value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="@dimen/_8sdp"
+                        android:layout_centerVertical="true"
+                        android:layout_alignParentEnd="true"
+                        android:background="@drawable/background_text"
+                        tools:text="100"/>
 
                 </RelativeLayout>
 

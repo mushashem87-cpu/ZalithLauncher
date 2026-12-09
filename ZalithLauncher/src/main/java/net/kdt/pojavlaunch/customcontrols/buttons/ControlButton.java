@@ -63,6 +63,7 @@ public class ControlButton extends TextView implements ControlInterface {
     }
 
     public void setProperties(ControlData properties, boolean changePos) {
+        properties.ensureKeycodeSlots(); // old layouts only have 4 slots
         mProperties = properties;
         ControlInterface.super.setProperties(properties, changePos);
         mComputedRadius = ControlInterface.super.computeCornerRadius(mProperties.cornerRadius);
@@ -189,6 +190,10 @@ public class ControlButton extends TextView implements ControlInterface {
 
     public void sendKeyPresses(boolean isDown){
         setActivated(isDown);
+        if (!mProperties.isToggle && mProperties.isSequenceMode()) {
+            handleSequencePress(isDown);
+            return;
+        }
         for(int keycode : mProperties.keycodes){
             if(keycode >= GLFW_KEY_UNKNOWN){
                 sendKeyPress(keycode, CallbackBridge.getCurrentMods(), isDown);
@@ -235,6 +240,159 @@ public class ControlButton extends TextView implements ControlInterface {
             case ControlData.SPECIALBTN_MENU:
                 mControlLayout.notifyAppMenu();
                 break;
+        }
+    }
+
+    /* ---------------------------------------------------------------------------------
+     * MACRO / SEQUENCE MODE
+     * Used only when the button has 2+ attack actions or 2+ place actions.
+     * Every attack/place fires as its own click (down, short hold, up) so the server counts each one.
+     * --------------------------------------------------------------------------------- */
+    private static final int SEQ_TICK_MS = 55;      // ~1 game tick, keeps the order of slot switch -> click
+    private static final int SEQ_TAP_HOLD_MS = 20;  // hold time of a tapped key
+
+    private static final int SEQ_SKIP = 0;
+    private static final int SEQ_HELD = 1;
+    private static final int SEQ_TAP_KEY = 2;
+    private static final int SEQ_CLICK_PRI = 3;
+    private static final int SEQ_CLICK_SEC = 4;
+    private static final int SEQ_SPECIAL_TAP = 5;
+
+    private final Object mSeqLock = new Object();
+    private SequenceRun mSequenceRun;
+    private boolean mIgnoreNextRelease = false;
+
+    private static int classifyAction(int keycode) {
+        if (keycode == GLFW_KEY_UNKNOWN) return SEQ_SKIP;
+        if (keycode == ControlData.SPECIALBTN_MOUSEPRI) return SEQ_CLICK_PRI;
+        if (keycode == ControlData.SPECIALBTN_MOUSESEC) return SEQ_CLICK_SEC;
+        if (keycode < GLFW_KEY_UNKNOWN) return SEQ_SPECIAL_TAP;
+        // Hotbar slots 1-9
+        if (keycode >= LwjglGlfwKeycode.GLFW_KEY_1 && keycode <= LwjglGlfwKeycode.GLFW_KEY_9) return SEQ_TAP_KEY;
+        // Everything else (Shift, Ctrl, W, Q...) behaves like before: held while the finger is down
+        return SEQ_HELD;
+    }
+
+    private void handleSequencePress(boolean isDown) {
+        synchronized (mSeqLock) {
+            if (isDown) {
+                if (mSequenceRun != null && !mSequenceRun.mFinished) {
+                    // Previous macro still running: ignore this press (and its release)
+                    mIgnoreNextRelease = true;
+                    return;
+                }
+                mIgnoreNextRelease = false;
+                SequenceRun run = new SequenceRun(mProperties.keycodes.clone(), mProperties.getActionSpeed());
+                mSequenceRun = run;
+                run.pressHeldKeys();
+                Thread thread = new Thread(run, "CloudLauncher-ControlMacro");
+                thread.setDaemon(true);
+                thread.start();
+            } else {
+                if (mIgnoreNextRelease) {
+                    mIgnoreNextRelease = false;
+                    return;
+                }
+                if (mSequenceRun != null) mSequenceRun.fingerUp();
+            }
+        }
+    }
+
+    private class SequenceRun implements Runnable {
+        private final int[] mKeys;
+        private final int mSpeedMs;
+        // guarded by mSeqLock
+        boolean mFinished = false;
+        private boolean mFingerUp = false;
+        private boolean mHeldReleased = false;
+
+        SequenceRun(int[] keys, int speedMs) {
+            mKeys = keys;
+            mSpeedMs = speedMs;
+        }
+
+        void pressHeldKeys() {
+            for (int keycode : mKeys) {
+                if (classifyAction(keycode) == SEQ_HELD) {
+                    sendKeyPress(keycode, CallbackBridge.getCurrentMods(), true);
+                    CallbackBridge.setModifiers(keycode, true);
+                }
+            }
+        }
+
+        private void releaseHeldKeys() {
+            if (mHeldReleased) return;
+            mHeldReleased = true;
+            for (int keycode : mKeys) {
+                if (classifyAction(keycode) == SEQ_HELD) {
+                    sendKeyPress(keycode, CallbackBridge.getCurrentMods(), false);
+                    CallbackBridge.setModifiers(keycode, false);
+                }
+            }
+        }
+
+        /** Called (with mSeqLock held) when the finger leaves the button */
+        void fingerUp() {
+            mFingerUp = true;
+            if (mFinished) releaseHeldKeys();
+        }
+
+        @Override
+        public void run() {
+            try {
+                int prevType = SEQ_SKIP;
+                int prevHold = 0;
+                for (int keycode : mKeys) {
+                    int type = classifyAction(keycode);
+                    if (type == SEQ_SKIP || type == SEQ_HELD) continue;
+
+                    if (prevType != SEQ_SKIP) {
+                        boolean sameClickType = type == prevType && (type == SEQ_CLICK_PRI || type == SEQ_CLICK_SEC);
+                        // Fast speed ONLY between two attacks or two places; everything else = normal speed
+                        long gap = sameClickType ? Math.max(0, mSpeedMs - prevHold) : SEQ_TICK_MS;
+                        if (gap > 0) Thread.sleep(gap);
+                    }
+
+                    switch (type) {
+                        case SEQ_CLICK_PRI:
+                        case SEQ_CLICK_SEC: {
+                            int button = type == SEQ_CLICK_PRI ? LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT : LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_RIGHT;
+                            int hold = Math.max(3, Math.min(25, mSpeedMs / 2));
+                            sendMouseButton(button, true);
+                            Thread.sleep(hold);
+                            sendMouseButton(button, false);
+                            prevHold = hold;
+                            break;
+                        }
+                        case SEQ_TAP_KEY:
+                            sendKeyPress(keycode, CallbackBridge.getCurrentMods(), true);
+                            CallbackBridge.setModifiers(keycode, true);
+                            Thread.sleep(SEQ_TAP_HOLD_MS);
+                            sendKeyPress(keycode, CallbackBridge.getCurrentMods(), false);
+                            CallbackBridge.setModifiers(keycode, false);
+                            prevHold = SEQ_TAP_HOLD_MS;
+                            break;
+                        case SEQ_SPECIAL_TAP: {
+                            final int special = keycode;
+                            // Some specials touch views, so they must run on the UI thread
+                            ControlButton.this.post(() -> {
+                                sendSpecialKey(special, true);
+                                sendSpecialKey(special, false);
+                            });
+                            prevHold = 0;
+                            break;
+                        }
+                    }
+                    prevType = type;
+                }
+            } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
+            } finally {
+                synchronized (mSeqLock) {
+                    mFinished = true;
+                    if (mFingerUp) releaseHeldKeys();
+                }
+            }
         }
     }
 

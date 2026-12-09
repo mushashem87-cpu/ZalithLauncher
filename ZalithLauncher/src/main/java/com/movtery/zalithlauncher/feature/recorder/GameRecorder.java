@@ -117,7 +117,7 @@ public class GameRecorder {
      * Instant Replay mode: keeps only the last windowMs milliseconds in RAM.
      */
     public static GameRecorder forReplay(View source, int srcWidth, int srcHeight, int fps, long windowMs) {
-        return new GameRecorder(source, null, srcWidth, srcHeight, fps, windowMs, 25_000_000);
+        return new GameRecorder(source, null, srcWidth, srcHeight, fps, windowMs, 18_000_000);
     }
 
     public int getEncodedWidth() {
@@ -372,9 +372,20 @@ public class GameRecorder {
      * The callback runs on the main thread.
      */
     public void saveReplay(final File out, final SaveCallback callback) {
+        saveReplay(out, replayWindowMs, (file, ok, durationMs) -> {
+            if (callback != null) callback.onSaved(file, ok);
+        });
+    }
+
+    /** Same as above but with the look-back length chosen by the caller, and the real saved length reported. */
+    public interface SaveLengthCallback {
+        void onSaved(File file, boolean ok, long durationMs);
+    }
+
+    public void saveReplay(final File out, final long lookBackMs, final SaveLengthCallback callback) {
         if (!isReplayMode() || !running) {
             mainHandler.post(() -> {
-                if (callback != null) callback.onSaved(out, false);
+                if (callback != null) callback.onSaved(out, false, 0);
             });
             return;
         }
@@ -386,12 +397,13 @@ public class GameRecorder {
 
         new Thread(() -> {
             boolean ok = false;
+            long savedMs = 0;
             MediaMuxer m = null;
             try {
                 if (fmt == null || snapshot.isEmpty()) throw new IOException("Nothing buffered yet");
 
                 long lastPts = snapshot.get(snapshot.size() - 1).ptsUs;
-                long minPts = lastPts - replayWindowMs * 1000L;
+                long minPts = lastPts - lookBackMs * 1000L;
                 int start = -1;
                 for (int i = 0; i < snapshot.size(); i++) {
                     Sample s = snapshot.get(i);
@@ -430,6 +442,7 @@ public class GameRecorder {
                 }
                 m.stop();
                 ok = written > 0;
+                savedMs = Math.max(0, (lastPts - base) / 1000L);
             } catch (Exception e) {
                 ok = false;
             } finally {
@@ -442,8 +455,9 @@ public class GameRecorder {
             }
             if (!ok && out.exists()) out.delete();
             final boolean finalOk = ok;
+            final long finalMs = savedMs;
             mainHandler.post(() -> {
-                if (callback != null) callback.onSaved(out, finalOk);
+                if (callback != null) callback.onSaved(out, finalOk, finalMs);
             });
         }, "CloudRec-SaveReplay").start();
     }

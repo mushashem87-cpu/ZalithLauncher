@@ -1,6 +1,8 @@
 package com.movtery.zalithlauncher.feature.recorder;
 
 import android.app.Activity;
+import android.content.SharedPreferences;
+import android.graphics.Typeface;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
@@ -29,14 +31,21 @@ public class GameRecordingController {
     private static final String TEXT_STOP = "Stop Recording";
     private static final String TEXT_REPLAY_OFF = "Replay Buffer: OFF";
     private static final String TEXT_REPLAY_ON = "Replay Buffer: ON";
-    private static final String TEXT_SAVE_REPLAY = "Save Last 30s";
     private static final int RECORD_FPS = 30;
-    private static final int REPLAY_SECONDS = 30;
+    /** The buffer always keeps the last 60 s; the chosen length only decides how much is SAVED (look-back). */
+    private static final int BUFFER_SECONDS = 60;
+    private static final String PREFS = "cloud_replay";
+    private static final String KEY_LENGTH = "length_sec";
 
     private final Activity activity;
     private final TextView recordButton;
     private final TextView replayToggleButton;
     private final TextView replaySaveButton;
+    private final TextView replayHeader;
+    private final View replayOptions;
+    private final TextView[] lengthButtons;
+    private static final int[] LENGTHS = {15, 30, 60};
+    private int replayLengthSec = 30;
     private final Supplier<View> surfaceSupplier;
     private final Runnable closeMenu;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -59,16 +68,70 @@ public class GameRecordingController {
     };
 
     public GameRecordingController(Activity activity, TextView recordButton, TextView replayToggleButton,
-                                   TextView replaySaveButton, Supplier<View> surfaceSupplier, Runnable closeMenu) {
+                                   TextView replaySaveButton, TextView replayHeader, View replayOptions,
+                                   TextView len15, TextView len30, TextView len60,
+                                   Supplier<View> surfaceSupplier, Runnable closeMenu) {
         this.activity = activity;
         this.recordButton = recordButton;
         this.replayToggleButton = replayToggleButton;
         this.replaySaveButton = replaySaveButton;
+        this.replayHeader = replayHeader;
+        this.replayOptions = replayOptions;
+        this.lengthButtons = new TextView[]{len15, len30, len60};
         this.surfaceSupplier = surfaceSupplier;
         this.closeMenu = closeMenu;
         this.recordButton.setText(TEXT_START);
         this.replayToggleButton.setText(TEXT_REPLAY_OFF);
-        this.replaySaveButton.setText(TEXT_SAVE_REPLAY);
+        try {
+            SharedPreferences sp = activity.getSharedPreferences(PREFS, Activity.MODE_PRIVATE);
+            int saved = sp.getInt(KEY_LENGTH, 30);
+            if (saved == 15 || saved == 30 || saved == 60) replayLengthSec = saved;
+        } catch (Exception ignored) {
+        }
+        for (int i = 0; i < lengthButtons.length; i++) {
+            final int sec = LENGTHS[i];
+            lengthButtons[i].setOnClickListener(v -> setReplayLength(sec));
+        }
+        this.replayHeader.setOnClickListener(v -> toggleReplayOptions());
+        updateReplayHeader();
+        applyLengthUi();
+    }
+
+    // ---------------------------------------------------------------- collapsible replay options
+
+    private void toggleReplayOptions() {
+        boolean show = replayOptions.getVisibility() != View.VISIBLE;
+        replayOptions.setVisibility(show ? View.VISIBLE : View.GONE);
+        updateReplayHeader();
+    }
+
+    private void updateReplayHeader() {
+        boolean open = replayOptions.getVisibility() == View.VISIBLE;
+        String state = replay != null ? "  (ON)" : "";
+        replayHeader.setText("Replay" + state + (open ? "  -" : "  +"));
+    }
+
+    private static String lengthLabel(int sec) {
+        return sec >= 60 ? "1 min" : sec + "s";
+    }
+
+    private void applyLengthUi() {
+        replaySaveButton.setText("Save Last " + lengthLabel(replayLengthSec));
+        for (int i = 0; i < lengthButtons.length; i++) {
+            boolean selected = LENGTHS[i] == replayLengthSec;
+            lengthButtons[i].setAlpha(selected ? 1f : 0.5f);
+            lengthButtons[i].setTypeface(null, selected ? Typeface.BOLD : Typeface.NORMAL);
+        }
+    }
+
+    private void setReplayLength(int sec) {
+        replayLengthSec = sec;
+        try {
+            activity.getSharedPreferences(PREFS, Activity.MODE_PRIVATE).edit().putInt(KEY_LENGTH, sec).apply();
+        } catch (Exception ignored) {
+        }
+        applyLengthUi();
+        toast("Replay length: " + lengthLabel(sec));
     }
 
     private File recordingsDir() {
@@ -183,11 +246,12 @@ public class GameRecordingController {
             }
             int[] size = sourceSize(src);
             try {
-                GameRecorder r = GameRecorder.forReplay(src, size[0], size[1], RECORD_FPS, REPLAY_SECONDS * 1000L);
+                GameRecorder r = GameRecorder.forReplay(src, size[0], size[1], RECORD_FPS, BUFFER_SECONDS * 1000L);
                 r.start();
                 replay = r;
                 replayToggleButton.setText(TEXT_REPLAY_ON);
-                toast("Replay Buffer is ON (last " + REPLAY_SECONDS + "s)");
+                updateReplayHeader();
+                toast("Replay Buffer is ON");
                 if (closeMenu != null) closeMenu.run();
             } catch (Exception e) {
                 replay = null;
@@ -197,6 +261,7 @@ public class GameRecordingController {
             replay.stop(null);
             replay = null;
             replayToggleButton.setText(TEXT_REPLAY_OFF);
+            updateReplayHeader();
             toast("Replay Buffer is OFF");
         }
     }
@@ -208,9 +273,13 @@ public class GameRecordingController {
         }
         String name = "Replay_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date()) + ".mp4";
         File out = new File(recordingsDir(), name);
-        replay.saveReplay(out, (file, ok) -> {
-            if (ok) toast("Saved replay: recordings/" + file.getName());
-            else toast("Nothing to save yet, play a few more seconds");
+        final long wantedMs = replayLengthSec * 1000L;
+        replay.saveReplay(out, wantedMs, (file, ok, durationMs) -> {
+            if (ok) {
+                // If less than the chosen length exists, the real (shorter) length is shown
+                long sec = Math.max(1, Math.round(Math.min(durationMs, wantedMs + 2000L) / 1000.0));
+                toast("Clip saved (" + sec + "s)  -  recordings/" + file.getName());
+            } else toast("Nothing to save yet, play a few more seconds");
         });
         if (closeMenu != null) closeMenu.run();
     }

@@ -155,6 +155,31 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="@+id/mapping_3_textview" />
 
+        <Spinner
+            android:id="@+id/editMapping_spinner_5"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/_30sdp"
+            android:background="@android:color/transparent"
+            android:dropDownWidth="match_parent"
+            android:dropDownVerticalOffset="@dimen/_30sdp"
+            android:gravity="center"
+            android:visibility="invisible"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@+id/mapping_5_textview" />
+
+        <Spinner
+            android:id="@+id/editMapping_spinner_6"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/_30sdp"
+            android:background="@android:color/transparent"
+            android:dropDownWidth="match_parent"
+            android:dropDownVerticalOffset="@dimen/_30sdp"
+            android:visibility="invisible"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@+id/mapping_5_textview" />
+
         <!-- Clickable textview linked to the spinners
             Spinners are hidden at the same place because the dropdown offset doesn't work
             Do those textview acts as the spinner idle state
@@ -239,6 +264,71 @@
             tools:text="HELLO" />
 
 
+        <TextView
+            android:id="@+id/mapping_5_textview"
+            style="?android:attr/spinnerItemStyle"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/_30sdp"
+            android:ellipsize="marquee"
+            android:gravity="center"
+            android:singleLine="true"
+            android:textAlignment="inherit"
+            app:layout_constraintEnd_toStartOf="@id/mapping_6_textview"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/mapping_3_textview"
+            tools:text="HELLO" />
+
+        <TextView
+            android:id="@+id/editMapping_plus_5"
+            android:layout_width="wrap_content"
+            android:layout_height="0dp"
+            android:gravity="center"
+            android:text="+"
+            app:layout_constraintBottom_toBottomOf="@+id/mapping_5_textview"
+            app:layout_constraintEnd_toEndOf="@+id/mapping_5_textview"
+            app:layout_constraintStart_toEndOf="@id/mapping_5_textview"
+            app:layout_constraintTop_toTopOf="@+id/mapping_5_textview" />
+
+        <TextView
+            android:id="@+id/mapping_6_textview"
+            style="?android:attr/spinnerItemStyle"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/_30sdp"
+            android:ellipsize="marquee"
+            android:gravity="center"
+            android:singleLine="true"
+            android:textAlignment="inherit"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/mapping_5_textview"
+            app:layout_constraintTop_toTopOf="@id/mapping_5_textview"
+            tools:text="HELLO" />
+
+        <!-- MACRO ACTION SPEED (only used when the button has 2+ attacks or 2+ places) -->
+        <TextView
+            android:id="@+id/editActionSpeed_textView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_2sdp"
+            android:gravity="center"
+            android:text="Action speed (ms) - 2+ attacks or 2+ builds"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/mapping_5_textview" />
+
+        <com.movtery.zalithlauncher.ui.view.AnimEditText
+            android:id="@+id/editActionSpeed_editText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:background="@drawable/background_edit_box"
+            android:gravity="center"
+            android:hint="40"
+            android:imeOptions="flagNoExtractUi"
+            android:inputType="number"
+            android:maxLength="3"
+            android:maxLines="1"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/editActionSpeed_textView" />
+
         <!-- ORIENTATION SECTION -->
         <TextView
             android:id="@+id/editOrientation_textView"
@@ -248,7 +338,7 @@
             android:gravity="center"
             android:text="@string/customctrl_orientation"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/mapping_3_textview" />
+            app:layout_constraintTop_toBottomOf="@+id/editActionSpeed_editText" />
 
         <Spinner
             android:id="@+id/editOrientation_spinner"

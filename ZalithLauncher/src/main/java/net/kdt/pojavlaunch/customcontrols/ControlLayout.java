@@ -152,7 +152,7 @@ public class ControlLayout extends FrameLayout {
 		final ControlButton view = new ControlButton(this, controlButton);
 
 		if (!mModifiable) {
-			view.setAlpha(view.getProperties().opacity);
+			view.setAlpha(view.getProperties().opacity * getGlobalOpacity());
 			view.setFocusable(false);
 			view.setFocusableInTouchMode(false);
 		}
@@ -176,7 +176,7 @@ public class ControlLayout extends FrameLayout {
 		final ControlDrawer view = new ControlDrawer(this,drawerData == null ? mLayout.mDrawerDataList.get(mLayout.mDrawerDataList.size()-1) : drawerData);
 
 		if (!mModifiable) {
-			view.setAlpha(view.getProperties().opacity);
+			view.setAlpha(view.getProperties().opacity * getGlobalOpacity());
 			view.setFocusable(false);
 			view.setFocusableInTouchMode(false);
 		}
@@ -201,7 +201,7 @@ public class ControlLayout extends FrameLayout {
 		final ControlSubButton view = new ControlSubButton(this, controlButton, drawer);
 
 		if (!mModifiable) {
-			view.setAlpha(view.getProperties().opacity);
+			view.setAlpha(view.getProperties().opacity * getGlobalOpacity());
 			view.setFocusable(false);
 			view.setFocusableInTouchMode(false);
 		}else{
@@ -225,7 +225,7 @@ public class ControlLayout extends FrameLayout {
 		ControlJoystick view = new ControlJoystick(this, data);
 
 		if (!mModifiable) {
-			view.setAlpha(view.getProperties().opacity);
+			view.setAlpha(view.getProperties().opacity * getGlobalOpacity());
 			view.setFocusable(false);
 			view.setFocusableInTouchMode(false);
 		}
@@ -268,6 +268,34 @@ public class ControlLayout extends FrameLayout {
 		mControlVisible = isVisible;
 		for(ControlInterface button : getButtonChildren()){
 			button.setVisible(((button.getProperties().displayInGame && isGrabbing()) || (button.getProperties().displayInMenu && !isGrabbing())) && isVisible);
+		}
+	}
+
+	/** Global button transparency from the in-game menu (0.1 - 1.0) */
+	private static float getGlobalOpacity() {
+		return percentToOpacity(AllSettings.getButtonGlobalOpacity().getValue());
+	}
+
+	private static float percentToOpacity(int percent) {
+		return Math.max(0.1f, Math.min(1f, percent / 100f));
+	}
+
+	/** Re-apply per-button opacity multiplied by the global opacity slider. Not used in edit mode. */
+	public void refreshGlobalOpacity() {
+		refreshGlobalOpacity(AllSettings.getButtonGlobalOpacity().getValue());
+	}
+
+	/** Live preview while the slider moves (the value is saved when the finger lifts). */
+	public void refreshGlobalOpacity(int percent) {
+		if (mModifiable) return;
+		float global = percentToOpacity(percent);
+		for (ControlInterface button : getButtonChildren()) {
+			button.getControlView().setAlpha(button.getProperties().opacity * global);
+			if (button instanceof net.kdt.pojavlaunch.customcontrols.buttons.ControlDrawer) {
+				for (net.kdt.pojavlaunch.customcontrols.buttons.ControlSubButton sub : ((net.kdt.pojavlaunch.customcontrols.buttons.ControlDrawer) button).buttons) {
+					sub.setAlpha(sub.getProperties().opacity * global);
+				}
+			}
 		}
 	}
 

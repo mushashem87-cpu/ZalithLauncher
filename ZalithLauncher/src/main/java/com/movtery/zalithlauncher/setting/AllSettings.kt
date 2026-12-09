@@ -56,6 +56,10 @@ class AllSettings {
         @JvmStatic
         val buttonScale = IntSettingUnit("buttonscale", 100)
 
+        /** Global transparency of ALL control buttons, in percent (100 = as designed per button) */
+        @JvmStatic
+        val buttonGlobalOpacity = IntSettingUnit("buttonGlobalOpacity", 100)
+
         @JvmStatic
         val buttonAllCaps = BooleanSettingUnit("buttonAllCaps", false)
 
