@@ -360,6 +360,33 @@ public final class JREUtils {
         }
     }
 
+    /**
+     * Cloud Launcher JVM tuning (switch in Cloud Menu > FPS Boost).
+     * IgnoreUnrecognizedVMOptions goes first, so a flag that a given JRE does not know can never stop the game from starting.
+     * If the user already chose a garbage collector in his own Java arguments, we leave the GC alone.
+     */
+    private static void addSmoothJvmArgs(List<String> args) {
+        boolean userPickedGc = false;
+        for (String a : args) {
+            if (a.startsWith("-XX:+Use") && a.endsWith("GC")) {
+                userPickedGc = true;
+                break;
+            }
+        }
+        args.add("-XX:+IgnoreUnrecognizedVMOptions");
+        args.add("-XX:+UnlockExperimentalVMOptions");
+        // faster class loading (mods + game); the game is local, so bytecode verification of its own classes is not needed
+        args.add("-XX:-BytecodeVerificationRemote");
+        if (userPickedGc) return;
+        args.add("-XX:+UseG1GC");
+        args.add("-XX:MaxGCPauseMillis=40");
+        args.add("-XX:G1NewSizePercent=30");
+        args.add("-XX:G1MaxNewSizePercent=50");
+        args.add("-XX:G1ReservePercent=15");
+        args.add("-XX:InitiatingHeapOccupancyPercent=30");
+        args.add("-XX:+ParallelRefProcEnabled");
+    }
+
     private static void launchJavaVM(
             final AppCompatActivity activity,
             String runtimeHome,
@@ -396,6 +423,8 @@ public final class JREUtils {
 
         // Some phones are not using the right number of cores, fix that
         userArgs.add("-XX:ActiveProcessorCount=" + java.lang.Runtime.getRuntime().availableProcessors());
+
+        if (AllSettings.getJvmTuning().getValue()) addSmoothJvmArgs(userArgs);
 
         userArgs.addAll(JVMArgs);
         activity.runOnUiThread(() -> Toast.makeText(activity, activity.getString(R.string.autoram_info_msg, AllSettings.getRamAllocation().getValue().getValue()), Toast.LENGTH_SHORT).show());

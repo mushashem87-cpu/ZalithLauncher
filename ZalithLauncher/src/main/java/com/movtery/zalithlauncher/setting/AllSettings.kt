@@ -56,6 +56,18 @@ class AllSettings {
         @JvmStatic
         val buttonScale = IntSettingUnit("buttonscale", 100)
 
+        /** Smooth Mode: highest refresh rate + stable clocks + unbuffered touch (default ON) */
+        @JvmStatic
+        val smoothMode = BooleanSettingUnit("smoothMode", true)
+
+        /** JVM tuning (GC pause + faster class loading), applied at game launch (default ON) */
+        @JvmStatic
+        val jvmTuning = BooleanSettingUnit("jvmTuning", true)
+
+        /** Fast Launch: existing libraries/assets are trusted, no SHA1 re-hash at every launch (default ON) */
+        @JvmStatic
+        val fastLaunch = BooleanSettingUnit("fastLaunch", true)
+
         /** FPS Boost level: 0 off, 1 battery, 2 balanced, 3 max fps (applied to options.txt at game launch) */
         @JvmStatic
         val fpsBoostPreset = IntSettingUnit("fpsBoostPreset", 3)

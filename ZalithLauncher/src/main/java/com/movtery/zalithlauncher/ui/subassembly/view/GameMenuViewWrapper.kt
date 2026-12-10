@@ -139,34 +139,51 @@ class GameMenuViewWrapper(
         val pingText: TextView = view.findViewById(R.id.ping_text)
         val netText: TextView = view.findViewById(R.id.net_text)
 
+        // Only touch the UI when a text really changed, and read slow things (RAM, battery) at most every 2 s.
+        var lastMem = ""
+        var lastFps = ""
+        var lastFrame = ""
+        var lastTemp = ""
+        var lastPing = ""
+        var lastNet = ""
+        var memCache = ""
+        var tempCache = ""
+        var heavyAt = 0L
+
+        fun setIfChanged(view: TextView, text: String, last: String): String {
+            if (text != last) TaskExecutors.runInUIThread { view.text = text }
+            return text
+        }
+
         fun updateInfoText() {
+            val now = System.currentTimeMillis()
+            val heavyDue = now - heavyAt >= 2000L
+            if (heavyDue) heavyAt = now
             if (showMemory) {
-                val memoryString = "${this@GameMenuViewWrapper.memoryText} ${getUsedDeviceMemory()}/${getTotalDeviceMemory()}".let { string ->
-                    if (string.length > 40) return@let string.take(40)
-                    string
+                if (heavyDue || memCache.isEmpty()) {
+                    memCache = "${this@GameMenuViewWrapper.memoryText} ${getUsedDeviceMemory()}/${getTotalDeviceMemory()}".let { string ->
+                        if (string.length > 40) return@let string.take(40)
+                        string
+                    }
                 }
-                TaskExecutors.runInUIThread { memoryText.text = memoryString }
+                lastMem = setIfChanged(memoryText, memCache, lastMem)
             }
             if (showFPS || showFrameTime) {
                 val fps = CallbackBridge.getCurrentFps()
                 val fpsString = "FPS: $fps"
                 val frameString = "Frame: " + (if (fps > 0) String.format(java.util.Locale.US, "%.1f", 1000f / fps) else "-") + " ms"
-                TaskExecutors.runInUIThread {
-                    fpsText.text = fpsString
-                    frameTimeText.text = frameString
-                }
+                lastFps = setIfChanged(fpsText, fpsString, lastFps)
+                lastFrame = setIfChanged(frameTimeText, frameString, lastFrame)
             }
             if (showTemp) {
-                val tempString = getBatteryTempText()
-                TaskExecutors.runInUIThread { tempText.text = tempString }
+                if (heavyDue || tempCache.isEmpty()) tempCache = getBatteryTempText()
+                lastTemp = setIfChanged(tempText, tempCache, lastTemp)
             }
             if (showPing) {
-                val pingString = netStats.pingText()
-                TaskExecutors.runInUIThread { pingText.text = pingString }
+                lastPing = setIfChanged(pingText, netStats.pingText(), lastPing)
             }
             if (showNet) {
-                val netString = netStats.speedText()
-                TaskExecutors.runInUIThread { netText.text = netString }
+                lastNet = setIfChanged(netText, netStats.speedText(), lastNet)
             }
         }
 
@@ -188,7 +205,7 @@ class GameMenuViewWrapper(
                         override fun run() {
                             updateInfoText()
                         }
-                    }, 0, AllSettings.gameMenuInfoRefreshRate.getValue().toLong())
+                    }, 0, maxOf(500L, AllSettings.gameMenuInfoRefreshRate.getValue().toLong()))
                 }
             }
         }

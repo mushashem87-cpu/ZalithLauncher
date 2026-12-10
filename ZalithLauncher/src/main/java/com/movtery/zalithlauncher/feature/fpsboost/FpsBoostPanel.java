@@ -1,12 +1,18 @@
 package com.movtery.zalithlauncher.feature.fpsboost;
 
 import android.app.Activity;
+import java.io.File;
+import java.util.function.Supplier;
+import com.movtery.zalithlauncher.feature.perfmods.PerfMods;
+import com.movtery.zalithlauncher.setting.unit.BooleanSettingUnit;
 import android.graphics.Typeface;
 import android.view.View;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import com.movtery.zalithlauncher.R;
+import com.movtery.zalithlauncher.feature.perf.PerfBoost;
 import com.movtery.zalithlauncher.setting.AllSettings;
 
 /**
@@ -37,7 +43,41 @@ public class FpsBoostPanel {
                         : "FPS Boost saved. It is applied on next game launch", Toast.LENGTH_LONG).show();
             });
         }
+        final Switch smooth = root.findViewById(R.id.smooth_switch);
+        smooth.setChecked(AllSettings.getSmoothMode().getValue());
+        smooth.setOnCheckedChangeListener((button, checked) -> {
+            AllSettings.getSmoothMode().put(checked).save();
+            PerfBoost.apply(activity);
+        });
+        root.findViewById(R.id.smooth_layout).setOnClickListener(v -> smooth.toggle());
+        bindSwitch(R.id.jvm_switch, R.id.jvm_layout, AllSettings.getJvmTuning());
+        bindSwitch(R.id.fast_switch, R.id.fast_layout, AllSettings.getFastLaunch());
         refresh();
+    }
+
+    private void bindSwitch(int switchId, int layoutId, final BooleanSettingUnit unit) {
+        final Switch sw = root.findViewById(switchId);
+        sw.setChecked(unit.getValue());
+        sw.setOnCheckedChangeListener((button, checked) -> unit.put(checked).save());
+        root.findViewById(layoutId).setOnClickListener(v -> sw.toggle());
+    }
+
+    /** Performance mods buttons (Modrinth, Fabric). Called once by the Cloud Menu. */
+    public void bindMods(final Supplier<File> gameDir, final Supplier<String> versionName) {
+        final TextView modsStatus = root.findViewById(R.id.mods_status);
+        final PerfMods.Callback cb = (message, finished) -> modsStatus.setText(message);
+        root.findViewById(R.id.mods_safe).setOnClickListener(v -> {
+            modsStatus.setText("Starting...");
+            PerfMods.install(activity, gameDir.get(), versionName.get(), PerfMods.SAFE_PACK, cb);
+        });
+        root.findViewById(R.id.mods_sodium).setOnClickListener(v -> {
+            modsStatus.setText("Starting...");
+            PerfMods.install(activity, gameDir.get(), versionName.get(), PerfMods.SODIUM, cb);
+        });
+        root.findViewById(R.id.mods_remove).setOnClickListener(v -> {
+            modsStatus.setText("Removing...");
+            PerfMods.remove(activity, gameDir.get(), cb);
+        });
     }
 
     public void refresh() {

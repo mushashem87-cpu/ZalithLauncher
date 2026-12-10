@@ -21,6 +21,7 @@ import com.movtery.zalithlauncher.ui.subassembly.menu.MenuUtils;
 
 import net.kdt.pojavlaunch.customcontrols.ControlLayout;
 
+import java.io.File;
 import java.util.function.Supplier;
 
 /**
@@ -50,7 +51,8 @@ public class CloudMenu {
      * @param controlLayout   the layout holding the control buttons (for the opacity slider)
      */
     public CloudMenu(Activity activity, Supplier<View> surfaceSupplier, Runnable hudRefresh,
-                     Supplier<ControlLayout> controlLayout) {
+                     Supplier<ControlLayout> controlLayout,
+                     Supplier<File> gameDir, Supplier<String> versionName) {
         this.activity = activity;
         this.hudRefresh = hudRefresh;
         this.controlLayout = controlLayout;
@@ -62,11 +64,39 @@ public class CloudMenu {
 
         this.recording = new GameRecordingController(activity, root, surfaceSupplier, this::hide);
         this.boostPanel = new FpsBoostPanel(activity, root);
+        this.boostPanel.bindMods(gameDir, versionName);
+
+        // The Cloud Menu is for SETTINGS only: the action buttons live in the gear menu
+        hideAction(R.id.toggle_recording);
+        hideAction(R.id.toggle_replay_buffer);
+        hideAction(R.id.save_replay);
 
         initTabs();
         initHud();
         initOpacity();
         showTab(0);
+    }
+
+    private void hideAction(int id) {
+        View v = root.findViewById(id);
+        if (v != null) v.setVisibility(View.GONE);
+    }
+
+    /** Gear-menu quick buttons (Record / Replay Buffer / Save Clip) follow the recorder state. */
+    public void attachQuickButtons(TextView rec, TextView toggle, TextView clip) {
+        recording.attachQuickButtons(rec, toggle, clip);
+    }
+
+    public void quickToggleRecording() {
+        recording.toggle();
+    }
+
+    public void quickToggleReplayBuffer() {
+        recording.toggleReplayBuffer();
+    }
+
+    public void quickSaveClip() {
+        recording.saveReplay();
     }
 
     public void show() {

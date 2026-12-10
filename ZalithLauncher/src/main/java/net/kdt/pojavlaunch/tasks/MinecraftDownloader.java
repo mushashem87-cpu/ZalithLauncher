@@ -485,7 +485,8 @@ public class MinecraftDownloader {
         }
         
         private void verifyFileSha1() throws Exception {
-            if(mTargetPath.isFile() && mTargetPath.canRead() && Tools.compareSHA1(mTargetPath, mTargetSha1)) {
+            boolean trusted = AllSettings.getFastLaunch().getValue() && mTargetPath.isFile() && mTargetPath.length() > 0;
+            if(mTargetPath.isFile() && mTargetPath.canRead() && (trusted || Tools.compareSHA1(mTargetPath, mTargetSha1))) {
                 finishWithoutDownloading();
             } else {
                 // Rely on the download function to throw an IOE in case if the file is not

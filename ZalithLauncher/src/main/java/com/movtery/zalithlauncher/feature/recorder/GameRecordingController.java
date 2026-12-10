@@ -12,6 +12,7 @@ import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 
 import com.movtery.zalithlauncher.R;
+import com.movtery.zalithlauncher.feature.notify.ClipNotice;
 import com.movtery.zalithlauncher.utils.path.PathManager;
 
 import org.lwjgl.glfw.CallbackBridge;
@@ -62,7 +63,7 @@ public class GameRecordingController {
         public void run() {
             if (recorder == null) return;
             long sec = (System.currentTimeMillis() - startedAt) / 1000;
-            recordButton.setText(TEXT_STOP + "  " + formatTime(sec));
+            setRecordText(TEXT_STOP + "  " + formatTime(sec));
             ui.postDelayed(this, 1000);
         }
     };
@@ -80,8 +81,8 @@ public class GameRecordingController {
                 menuRoot.findViewById(R.id.replay_len_60)};
         this.surfaceSupplier = surfaceSupplier;
         this.closeMenu = closeMenu;
-        this.recordButton.setText(TEXT_START);
-        this.replayToggleButton.setText(TEXT_REPLAY_OFF);
+        setRecordText(TEXT_START);
+        setToggleText(TEXT_REPLAY_OFF);
         try {
             SharedPreferences sp = activity.getSharedPreferences(PREFS, Activity.MODE_PRIVATE);
             int saved = sp.getInt(KEY_LENGTH, 30);
@@ -97,6 +98,35 @@ public class GameRecordingController {
         this.replaySaveButton.setOnClickListener(v -> saveReplay());
         applyLengthUi();
         initRecSettingsPanel();
+    }
+
+    // ---------------------------------------------------------------- quick buttons (gear menu)
+
+    private TextView quickRecord, quickToggle, quickClip;
+
+    /** The gear menu holds the quick action buttons; their labels follow the real state. */
+    public void attachQuickButtons(TextView rec, TextView toggle, TextView clip) {
+        quickRecord = rec;
+        quickToggle = toggle;
+        quickClip = clip;
+        if (rec != null) rec.setText(recordButton.getText());
+        if (toggle != null) toggle.setText(replayToggleButton.getText());
+        if (clip != null) clip.setText(replaySaveButton.getText());
+    }
+
+    private void setRecordText(CharSequence text) {
+        recordButton.setText(text);
+        if (quickRecord != null) quickRecord.setText(text);
+    }
+
+    private void setToggleText(CharSequence text) {
+        replayToggleButton.setText(text);
+        if (quickToggle != null) quickToggle.setText(text);
+    }
+
+    private void setClipText(CharSequence text) {
+        replaySaveButton.setText(text);
+        if (quickClip != null) quickClip.setText(text);
     }
 
     // ---------------------------------------------------------------- recording settings panel
@@ -186,7 +216,7 @@ public class GameRecordingController {
     }
 
     private void applyLengthUi() {
-        replaySaveButton.setText("Save Last " + lengthLabel(replayLengthSec));
+        setClipText("Save Last " + lengthLabel(replayLengthSec));
         for (int i = 0; i < lengthButtons.length; i++) {
             boolean selected = LENGTHS[i] == replayLengthSec;
             lengthButtons[i].setAlpha(selected ? 1f : 0.5f);
@@ -242,9 +272,9 @@ public class GameRecordingController {
             r.start();
             recorder = r;
             startedAt = System.currentTimeMillis();
-            recordButton.setText(TEXT_STOP + "  00:00");
+            setRecordText(TEXT_STOP + "  00:00");
             ui.postDelayed(tick, 1000);
-            toast("Recording started (" + r.getEncodedWidth() + "x" + r.getEncodedHeight() + ")");
+            ClipNotice.show(activity, "Recording started", r.getEncodedWidth() + "x" + r.getEncodedHeight());
             if (closeMenu != null) closeMenu.run();
         } catch (Exception e) {
             recorder = null;
@@ -256,12 +286,12 @@ public class GameRecordingController {
         if (recorder == null) return;
         stopping = true;
         ui.removeCallbacks(tick);
-        recordButton.setText("Finishing video...");
+        setRecordText("Finishing video...");
         final GameRecorder r = recorder;
         r.stop((file, durationMs, ok) -> {
             recorder = null;
             stopping = false;
-            recordButton.setText(TEXT_START);
+            setRecordText(TEXT_START);
             if (!ok || file == null || !file.exists() || file.length() == 0) {
                 if (file != null) file.delete();
                 toast("No frames were recorded, please try again");
@@ -283,7 +313,7 @@ public class GameRecordingController {
                 .setPositiveButton("Save", (d, which) -> {
                     File saved = finalizeFile(file, "Cloud_");
                     pendingFile = null;
-                    if (saved != null) toast("Saved: recordings/" + saved.getName());
+                    if (saved != null) ClipNotice.show(activity, "Video saved", "recordings/" + saved.getName());
                     else toast("Could not save the video");
                 })
                 .setNegativeButton("Delete", (d, which) -> {
@@ -317,8 +347,8 @@ public class GameRecordingController {
                 GameRecorder r = buildRecorder(src, null, BUFFER_SECONDS * 1000L);
                 r.start();
                 replay = r;
-                replayToggleButton.setText(TEXT_REPLAY_ON);
-                toast("Replay Buffer is ON");
+                setToggleText(TEXT_REPLAY_ON);
+                ClipNotice.show(activity, "Replay Buffer is ON", "Save Clip keeps the last " + lengthLabel(replayLengthSec));
                 if (closeMenu != null) closeMenu.run();
             } catch (Exception e) {
                 replay = null;
@@ -327,7 +357,7 @@ public class GameRecordingController {
         } else {
             replay.stop(null);
             replay = null;
-            replayToggleButton.setText(TEXT_REPLAY_OFF);
+            setToggleText(TEXT_REPLAY_OFF);
             toast("Replay Buffer is OFF");
         }
     }
@@ -344,7 +374,7 @@ public class GameRecordingController {
             if (ok) {
                 // If less than the chosen length exists, the real (shorter) length is shown
                 long sec = Math.max(1, Math.round(Math.min(durationMs, wantedMs + 2000L) / 1000.0));
-                toast("Clip saved (" + sec + "s)  -  recordings/" + file.getName());
+                ClipNotice.show(activity, "Clip saved (" + sec + "s)", "recordings/" + file.getName());
             } else toast("Nothing to save yet, play a few more seconds");
         });
         if (closeMenu != null) closeMenu.run();

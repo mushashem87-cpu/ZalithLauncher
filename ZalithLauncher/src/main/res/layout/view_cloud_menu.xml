@@ -649,6 +649,176 @@
                 android:layout_marginTop="@dimen/_10sdp"
                 android:text=""/>
 
+            <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
+                android:id="@+id/smooth_layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_10sdp"
+                android:background="@drawable/background_item"
+                android:padding="@dimen/_8sdp"
+                app:ripple_for_relative="true">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerVertical="true"
+                    android:layout_marginEnd="@dimen/_8sdp"
+                    android:layout_toStartOf="@+id/smooth_switch"
+                    android:text="Smooth Mode"
+                    android:textColor="@color/black_or_white" />
+
+                <Switch
+                    android:id="@+id/smooth_switch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true" />
+            </com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_4sdp"
+                android:alpha="0.7"
+                android:text="ON by default. Uses the highest screen refresh rate, keeps CPU/GPU speed steady (less throttling) and reads touch at full speed for a smoother camera. Can warm the phone a little more. Applies right away."/>
+
+            <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
+                android:id="@+id/jvm_layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_10sdp"
+                android:background="@drawable/background_item"
+                android:padding="@dimen/_8sdp"
+                app:ripple_for_relative="true">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerVertical="true"
+                    android:layout_marginEnd="@dimen/_8sdp"
+                    android:layout_toStartOf="@+id/jvm_switch"
+                    android:text="JVM tuning"
+                    android:textColor="@color/black_or_white" />
+
+                <Switch
+                    android:id="@+id/jvm_switch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true" />
+            </com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_4sdp"
+                android:alpha="0.7"
+                android:text="ON by default. Smoother garbage collection (fewer micro-freezes) and faster class loading. Applies at the next game launch. If the game ever fails to start, switch it OFF."/>
+
+            <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
+                android:id="@+id/fast_layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_10sdp"
+                android:background="@drawable/background_item"
+                android:padding="@dimen/_8sdp"
+                app:ripple_for_relative="true">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerVertical="true"
+                    android:layout_marginEnd="@dimen/_8sdp"
+                    android:layout_toStartOf="@+id/fast_switch"
+                    android:text="Fast Launch"
+                    android:textColor="@color/black_or_white" />
+
+                <Switch
+                    android:id="@+id/fast_switch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true" />
+            </com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_4sdp"
+                android:alpha="0.7"
+                android:text="ON by default. Does not re-check every game file at each launch (saves seconds). New downloads are still verified. Switch OFF once to repair a broken file."/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_14sdp"
+                android:text="Performance mods (Fabric)"
+                android:textStyle="bold"
+                android:textSize="@dimen/_12sdp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_4sdp"
+                android:alpha="0.7"
+                android:text="Downloads from Modrinth into the mods folder of the version you are playing. Needs internet and a Fabric version. Safe pack = Lithium, FerriteCore, ModernFix, EntityCulling. Sodium only works well with a strong renderer (for example Zink); if the game crashes, press Remove."/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_6sdp"
+                android:orientation="horizontal">
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/mods_safe"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="0dp"
+                    android:background="@drawable/background_item"
+                    android:text="Install safe pack"
+                    android:gravity="center_horizontal"
+                    android:textSize="@dimen/_8sdp"
+                    android:paddingVertical="@dimen/_10sdp"
+                    android:paddingHorizontal="@dimen/_2sdp"
+                    app:ripple_for_text="true"/>
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/mods_sodium"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="@dimen/_4sdp"
+                    android:background="@drawable/background_item"
+                    android:text="Install Sodium"
+                    android:gravity="center_horizontal"
+                    android:textSize="@dimen/_8sdp"
+                    android:paddingVertical="@dimen/_10sdp"
+                    android:paddingHorizontal="@dimen/_2sdp"
+                    app:ripple_for_text="true"/>
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/mods_remove"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="@dimen/_4sdp"
+                    android:background="@drawable/background_item"
+                    android:text="Remove"
+                    android:gravity="center_horizontal"
+                    android:textSize="@dimen/_8sdp"
+                    android:paddingVertical="@dimen/_10sdp"
+                    android:paddingHorizontal="@dimen/_2sdp"
+                    app:ripple_for_text="true"/>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/mods_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_6sdp"
+                android:text=""/>
+
         </LinearLayout>
 
         <LinearLayout

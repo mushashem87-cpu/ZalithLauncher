@@ -28,6 +28,7 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.widget.CompoundButton;
 import android.widget.SeekBar;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -148,6 +149,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
         // Set the sustained performance mode for available APIs
         window.setSustainedPerformanceMode(AllSettings.getSustainedPerformance().getValue());
+        // Smooth Mode: highest refresh rate + stable clocks (default ON, can be switched off in the Cloud Menu)
+        com.movtery.zalithlauncher.feature.perf.PerfBoost.apply(this);
 
         // 防止系统息屏
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -289,6 +292,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     @Override
     public void onResume() {
         super.onResume();
+        com.movtery.zalithlauncher.feature.perf.PerfBoost.apply(this);
         if (AllStaticSettings.enableGyro) mGyroControl.enable();
         CallbackBridge.nativeSetWindowAttrib(LwjglGlfwKeycode.GLFW_HOVERED, 1);
     }
@@ -541,14 +545,28 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         else return super.dispatchTrackballEvent(ev);
     }
 
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (ev.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            com.movtery.zalithlauncher.feature.perf.PerfBoost.onTouchDown(getWindow(), ev);
+        }
+        return super.dispatchTouchEvent(ev);
+    }
+
+    // quick action buttons that live in the gear (side) menu
+    private TextView mQuickRecord, mQuickReplay, mQuickClip;
+
     private com.movtery.zalithlauncher.feature.cloudmenu.CloudMenu getCloudMenu() {
         if (mCloudMenu == null) {
             mCloudMenu = new com.movtery.zalithlauncher.feature.cloudmenu.CloudMenu(
                     this,
                     () -> binding.mainGameRenderView.mSurface,
                     () -> mGameMenuWrapper.refreshSettingsState(),
-                    () -> binding.mainControlLayout
+                    () -> binding.mainControlLayout,
+                    () -> minecraftVersion.getGameDir(),
+                    () -> minecraftVersion.getVersionName()
             );
+            mCloudMenu.attachQuickButtons(mQuickRecord, mQuickReplay, mQuickClip);
         }
         return mCloudMenu;
     }
@@ -593,6 +611,13 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             this.binding.logOutput.setOnClickListener(this);
             this.binding.sendCustomKey.setOnClickListener(this);
             this.binding.cloudMenuButton.setOnClickListener(this);
+            mQuickRecord = this.binding.quickRecord;
+            mQuickReplay = this.binding.quickReplayToggle;
+            mQuickClip = this.binding.quickSaveClip;
+            this.binding.quickRecord.setOnClickListener(this);
+            this.binding.quickReplayToggle.setOnClickListener(this);
+            this.binding.quickSaveClip.setOnClickListener(this);
+            this.binding.quickClips.setOnClickListener(this);
             this.binding.openMemoryInfo.setOnCheckedChangeListener(this);
             this.binding.openMemoryInfoLayout.setOnClickListener(this);
             this.binding.openFpsInfo.setOnCheckedChangeListener(this);
@@ -703,6 +728,10 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             else if (v == binding.logOutput) MainActivity.binding.mainLoggerView.toggleViewWithAnim();
             else if (v == binding.sendCustomKey) dialogSendCustomKey();
             else if (v == binding.cloudMenuButton) onOpenCloudMenu();
+            else if (v == binding.quickRecord) { MainActivity.binding.mainDrawerOptions.closeDrawers(); getCloudMenu().quickToggleRecording(); }
+            else if (v == binding.quickReplayToggle) { MainActivity.binding.mainDrawerOptions.closeDrawers(); getCloudMenu().quickToggleReplayBuffer(); }
+            else if (v == binding.quickClips) { MainActivity.binding.mainDrawerOptions.closeDrawers(); new com.movtery.zalithlauncher.feature.recorder.ClipsDialog(MainActivity.this).show(); }
+            else if (v == binding.quickSaveClip) { MainActivity.binding.mainDrawerOptions.closeDrawers(); getCloudMenu().quickSaveClip(); }
             else if (v == binding.openMemoryInfoLayout) MenuUtils.toggleSwitchState(binding.openMemoryInfo);
             else if (v == binding.openFpsInfoLayout) MenuUtils.toggleSwitchState(binding.openFpsInfo);
             else if (v == binding.resolutionScalerRemove) MenuUtils.adjustSeekbar(binding.resolutionScaler, -1);
