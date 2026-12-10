@@ -84,18 +84,8 @@ public class PojavApplication extends Application {
 			startActivity(ferrorIntent);
 		}
 
-		//设置主题
-		String launcherTheme = AllSettings.getLauncherTheme().getValue();
-		if (!Objects.equals(launcherTheme, "system")) {
-			switch (launcherTheme) {
-				case "light" :
-					AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
-					break;
-				case "dark" :
-					AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
-					break;
-			}
-		}
+		// Cloud Launcher: black + maroon design, always the dark theme (the light theme has no maroon palette)
+		AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
 	}
 
 	@Override

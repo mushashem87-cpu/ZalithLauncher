@@ -1,6 +1,10 @@
 package com.movtery.zalithlauncher.feature.fpsboost;
 
+import android.Manifest;
 import android.app.Activity;
+import android.content.pm.PackageManager;
+import android.widget.EditText;
+import androidx.core.app.ActivityCompat;
 import java.io.File;
 import java.util.function.Supplier;
 import com.movtery.zalithlauncher.feature.perfmods.PerfMods;
@@ -52,7 +56,47 @@ public class FpsBoostPanel {
         root.findViewById(R.id.smooth_layout).setOnClickListener(v -> smooth.toggle());
         bindSwitch(R.id.jvm_switch, R.id.jvm_layout, AllSettings.getJvmTuning());
         bindSwitch(R.id.fast_switch, R.id.fast_layout, AllSettings.getFastLaunch());
+        bindSwitch(R.id.mic_switch, R.id.mic_layout, AllSettings.getMicCleanup());
+        bindDistance(R.id.render_input, R.id.render_apply, AllSettings.getCustomRenderDistance(), "Render");
+        bindDistance(R.id.sim_input, R.id.sim_apply, AllSettings.getCustomSimulationDistance(), "Simulation");
+        root.findViewById(R.id.mic_permission).setOnClickListener(v -> {
+            if (micGranted()) {
+                Toast.makeText(activity, "Microphone is already allowed", Toast.LENGTH_SHORT).show();
+            } else {
+                ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.RECORD_AUDIO}, 7731);
+            }
+            refreshMic();
+        });
         refresh();
+    }
+
+    private boolean micGranted() {
+        return ActivityCompat.checkSelfPermission(activity, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void refreshMic() {
+        TextView st = root.findViewById(R.id.mic_status);
+        st.setText(micGranted() ? "Microphone: allowed" : "Microphone: NOT allowed yet (voice chat needs it)");
+    }
+
+    private void bindDistance(int inputId, int applyId, final com.movtery.zalithlauncher.setting.unit.IntSettingUnit unit, final String label) {
+        final EditText input = root.findViewById(inputId);
+        int saved = unit.getValue();
+        input.setText(saved > 0 ? String.valueOf(saved) : "");
+        root.findViewById(applyId).setOnClickListener(v -> {
+            int value = 0;
+            try {
+                String text = input.getText().toString().trim();
+                if (!text.isEmpty()) value = Integer.parseInt(text);
+            } catch (NumberFormatException ignored) {
+            }
+            if (value != 0) value = Math.max(2, Math.min(512, value));
+            unit.put(value).save();
+            input.setText(value > 0 ? String.valueOf(value) : "");
+            Toast.makeText(activity, value > 0
+                    ? label + " distance " + value + " chunks - applies at the next game launch"
+                    : label + " distance: not changed by the launcher", Toast.LENGTH_SHORT).show();
+        });
     }
 
     private void bindSwitch(int switchId, int layoutId, final BooleanSettingUnit unit) {
@@ -81,6 +125,7 @@ public class FpsBoostPanel {
     }
 
     public void refresh() {
+        refreshMic();
         int current = AllSettings.getFpsBoostPreset().getValue();
         for (int i = 0; i < IDS.length; i++) {
             TextView tv = root.findViewById(IDS[i]);

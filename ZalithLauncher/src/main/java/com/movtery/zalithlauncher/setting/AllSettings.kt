@@ -60,6 +60,17 @@ class AllSettings {
         @JvmStatic
         val smoothMode = BooleanSettingUnit("smoothMode", true)
 
+        /** Custom distances in chunks written into options.txt at launch (0 = leave the game alone) */
+        @JvmStatic
+        val customRenderDistance = IntSettingUnit("customRenderDistance", 0)
+
+        @JvmStatic
+        val customSimulationDistance = IntSettingUnit("customSimulationDistance", 0)
+
+        /** Voice chat microphone clean-up (echo cancel + noise suppression), default ON */
+        @JvmStatic
+        val micCleanup = BooleanSettingUnit("micCleanup", true)
+
         /** JVM tuning (GC pause + faster class loading), applied at game launch (default ON) */
         @JvmStatic
         val jvmTuning = BooleanSettingUnit("jvmTuning", true)

@@ -93,7 +93,7 @@ class CustomBackgroundFragment : FragmentWithAnim(R.layout.fragment_custom_backg
                     override fun onFileSelected(file: File?, path: String?) {
                         val fileName = file!!.name
 
-                        val image = isImage(file)
+                        val image = BackgroundManager.isMedia(file)
                         val filesButton = FilesButton()
                         filesButton.setButtonVisibility(false, false, true, true, true, image)
                         //默认虚拟鼠标不支持分享、重命名、删除操作
@@ -112,15 +112,27 @@ class CustomBackgroundFragment : FragmentWithAnim(R.layout.fragment_custom_backg
                             },
                             backgroundPath(), file)
                         filesDialog.setMoreButtonClick {
-                            backgroundMap[backgroundType] = fileName
-                            BackgroundManager.saveProperties(backgroundMap)
-                            refreshBackground()
-
-                            Toast.makeText(requireActivity(),
-                                StringUtils.insertSpace(getString(R.string.custom_background_selected, currentStatusName), fileName),
-                                Toast.LENGTH_SHORT
-                            ).show()
                             filesDialog.dismiss()
+                            androidx.appcompat.app.AlertDialog.Builder(requireActivity())
+                                .setTitle("Use this file for")
+                                .setItems(arrayOf("This screen only ($currentStatusName)", "Everywhere: launcher, loading screen and game")) { _, which ->
+                                    val everywhere = which == 1
+                                    if (everywhere) {
+                                        BackgroundType.values().forEach { backgroundMap[it] = fileName }
+                                    } else {
+                                        backgroundMap[backgroundType] = fileName
+                                    }
+                                    BackgroundManager.saveProperties(backgroundMap)
+                                    if (everywhere) EventBus.getDefault().post(MainBackgroundChangeEvent())
+                                    refreshBackground()
+
+                                    Toast.makeText(requireActivity(),
+                                        if (everywhere) "Background set everywhere: $fileName" else StringUtils.insertSpace(getString(R.string.custom_background_selected, currentStatusName), fileName),
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                                .setNegativeButton(android.R.string.cancel, null)
+                                .show()
                         }
                         filesDialog.show()
                     }
@@ -155,7 +167,7 @@ class CustomBackgroundFragment : FragmentWithAnim(R.layout.fragment_custom_backg
                 }
 
                 returnButton.setOnClickListener { ZHTools.onBackPressed(requireActivity()) }
-                addFileButton.setOnClickListener { openDocumentLauncher?.launch(arrayOf("image/*")) }
+                addFileButton.setOnClickListener { openDocumentLauncher?.launch(arrayOf("image/*", "video/*")) }
                 refreshButton.setOnClickListener {
                     fileRecyclerView.listFileAt(backgroundPath())
                 }

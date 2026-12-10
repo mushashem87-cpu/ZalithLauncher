@@ -819,6 +819,164 @@
                 android:layout_marginTop="@dimen/_6sdp"
                 android:text=""/>
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_14sdp"
+                android:text="Distances (no 32 limit)"
+                android:textStyle="bold"
+                android:textSize="@dimen/_12sdp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_4sdp"
+                android:alpha="0.7"
+                android:text="Type any number of chunks, for example 48 or 64. It is written into options.txt at every game launch and wins over the FPS Boost level. Big numbers need a lot of RAM, make the phone hot and cost FPS. On a server the server view-distance still limits what you see."/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_8sdp"
+                android:text="Render distance (chunks)"
+                android:textColor="@color/black_or_white"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_4sdp"
+                android:orientation="horizontal">
+
+                <EditText
+                    android:id="@+id/render_input"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:hint="0 = do not change"
+                    android:inputType="number"
+                    android:maxLength="3"
+                    android:textColor="@color/black_or_white"
+                    android:textSize="@dimen/_10sdp"/>
+
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/render_apply"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_6sdp"
+                    android:background="@drawable/background_item"
+                    android:text="Apply"
+                    android:gravity="center"
+                    android:paddingVertical="@dimen/_8sdp"
+                    android:paddingHorizontal="@dimen/_14sdp"
+                    app:ripple_for_text="true"/>
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_8sdp"
+                android:text="Simulation distance (chunks)"
+                android:textColor="@color/black_or_white"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_4sdp"
+                android:orientation="horizontal">
+
+                <EditText
+                    android:id="@+id/sim_input"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:hint="0 = do not change"
+                    android:inputType="number"
+                    android:maxLength="3"
+                    android:textColor="@color/black_or_white"
+                    android:textSize="@dimen/_10sdp"/>
+
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/sim_apply"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_6sdp"
+                    android:background="@drawable/background_item"
+                    android:text="Apply"
+                    android:gravity="center"
+                    android:paddingVertical="@dimen/_8sdp"
+                    android:paddingHorizontal="@dimen/_14sdp"
+                    app:ripple_for_text="true"/>
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_14sdp"
+                android:text="Voice chat microphone"
+                android:textStyle="bold"
+                android:textSize="@dimen/_12sdp"/>
+
+            <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
+                android:id="@+id/mic_layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_10sdp"
+                android:background="@drawable/background_item"
+                android:padding="@dimen/_8sdp"
+                app:ripple_for_relative="true">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerVertical="true"
+                    android:layout_marginEnd="@dimen/_8sdp"
+                    android:layout_toStartOf="@+id/mic_switch"
+                    android:text="Mic cleanup (echo + noise)"
+                    android:textColor="@color/black_or_white" />
+
+                <Switch
+                    android:id="@+id/mic_switch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true" />
+            </com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_4sdp"
+                android:alpha="0.7"
+                android:text="ON by default. When a voice chat mod opens the microphone, Android echo cancelling and noise suppression are attached to it. Works only on phones that have these effects; headphones always remove echo completely."/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_6sdp"
+                android:orientation="horizontal">
+
+                <com.movtery.zalithlauncher.ui.view.AnimTextView
+                    android:id="@+id/mic_permission"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/background_item"
+                    android:text="Allow microphone"
+                    android:gravity="center"
+                    android:paddingVertical="@dimen/_8sdp"
+                    android:paddingHorizontal="@dimen/_14sdp"
+                    app:ripple_for_text="true"/>
+
+                <TextView
+                    android:id="@+id/mic_status"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginStart="@dimen/_8sdp"
+                    android:text=""/>
+            </LinearLayout>
+
         </LinearLayout>
 
         <LinearLayout

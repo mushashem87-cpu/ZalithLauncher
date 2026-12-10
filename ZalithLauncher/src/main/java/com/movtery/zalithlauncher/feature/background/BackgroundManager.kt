@@ -4,6 +4,7 @@ import android.content.Context
 import android.widget.ImageView
 import androidx.core.content.ContextCompat
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.DecodeFormat
 import com.movtery.zalithlauncher.InfoDistributor
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.feature.log.Logging
@@ -52,6 +53,15 @@ object BackgroundManager {
             return defaultProperties
         }
 
+    private val VIDEO_EXTENSIONS = setOf("mp4", "webm", "mkv", "3gp", "mov", "m4v")
+
+    @JvmStatic
+    fun isVideo(file: File): Boolean = file.extension.lowercase() in VIDEO_EXTENSIONS
+
+    /** An image or a video: both can be used as a background */
+    @JvmStatic
+    fun isMedia(file: File): Boolean = isImage(file) || isVideo(file)
+
     @JvmStatic
     fun setBackgroundImage(
         context: Context,
@@ -59,6 +69,7 @@ object BackgroundManager {
         backgroundView: ImageView,
         callback: CallbackDrawableImageViewTarget.Callback? = null
     ) {
+        VideoBackground.detach(backgroundView)
         backgroundView.setImageDrawable(
             ContextCompat.getDrawable(context, R.color.background_app)
         )
@@ -68,7 +79,15 @@ object BackgroundManager {
             return
         }
 
+        if (isVideo(backgroundImage) && VideoBackground.attach(context, backgroundView, backgroundImage)) {
+            // a playing video: the top bar keeps the theme colour
+            callback?.callback(false)
+            return
+        }
+
+        // images are decoded in full 32-bit colour at the size of the screen (a video that cannot play falls back to one still frame)
         Glide.with(context).load(backgroundImage)
+            .format(DecodeFormat.PREFER_ARGB_8888)
             .override(backgroundView.width, backgroundView.height)
             .centerCrop()
             .into(CallbackDrawableImageViewTarget(backgroundView, callback))
@@ -78,6 +97,7 @@ object BackgroundManager {
     fun clearBackgroundImage(
         backgroundView: ImageView
     ) {
+        VideoBackground.detach(backgroundView)
         backgroundView.background = null
         backgroundView.setImageDrawable(null)
     }
@@ -94,7 +114,7 @@ object BackgroundManager {
         val pngName = properties[backgroundType.name] as String
 
         val backgroundImage = File(PathManager.DIR_BACKGROUND, pngName)
-        if (!backgroundImage.exists() || !isImage(backgroundImage)) return null
+        if (!backgroundImage.exists() || !isMedia(backgroundImage)) return null
         return backgroundImage
     }
 

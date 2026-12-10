@@ -130,6 +130,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         com.movtery.zalithlauncher.feature.fpsboost.FpsBoost.applyForLaunch(
                 minecraftVersion.getGameDir(), AllSettings.getFpsBoostPreset().getValue());
         MCOptions.INSTANCE.setup(this, () -> minecraftVersion);
+        applyCustomDistances();
+        com.movtery.zalithlauncher.feature.voice.MicCleanup.start(this);
         if (AllSettings.getAutoSetGameLanguage().getValue()) {
             ProfileLanguageSelector.setGameLanguage(minecraftVersion, AllSettings.getGameLanguageOverridden().getValue());
         }
@@ -324,6 +326,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         super.onDestroy();
         mMenuSettingsInitListener.closeSpinner();
         if (mCloudMenu != null) mCloudMenu.release();
+        com.movtery.zalithlauncher.feature.voice.MicCleanup.stop();
         CallbackBridge.removeGrabListener(binding.mainTouchpad);
         CallbackBridge.removeGrabListener(binding.mainGameRenderView);
         getWindow().getDecorView().getViewTreeObserver().removeOnGlobalLayoutListener(this);
@@ -543,6 +546,19 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         if(checkCaptureDispatchConditions(ev))
             return binding.mainGameRenderView.dispatchCapturedPointerEvent(ev);
         else return super.dispatchTrackballEvent(ev);
+    }
+
+    /** Render / simulation distance above the 32-chunk slider limit, written into options.txt before the game starts. */
+    private void applyCustomDistances() {
+        try {
+            int render = AllSettings.getCustomRenderDistance().getValue();
+            int simulation = AllSettings.getCustomSimulationDistance().getValue();
+            if (render <= 0 && simulation <= 0) return;
+            if (render > 0) MCOptions.INSTANCE.set("renderDistance", String.valueOf(render));
+            if (simulation > 0) MCOptions.INSTANCE.set("simulationDistance", String.valueOf(simulation));
+            MCOptions.INSTANCE.save();
+        } catch (Throwable ignored) {
+        }
     }
 
     @Override
