@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Zalith Launcher -->
+    <!-- Cloud Launcher -->
     <string name="generic_open">Abrir</string>
     <string name="generic_close">Fechar</string>
     <string name="generic_return">Voltar</string>
@@ -644,29 +644,6 @@
     <string name="splash_screen_jre25">Ambiente Java 25, Minecraft 26.1+ depende do Java 25.</string>
     <string name="splash_screen_apply">Concordar e instalar</string>
     <!-- About -->
-    <string name="about_tab">Sobre %s</string>
-    <string name="about_dec1">%s é um launcher de Minecraft baseado no PojavLauncher que permite executar Minecraft: Java Edition em dispositivos Android.</string>
-    <string name="about_dec2">%s foca em otimizar a experiência do usuário, redesenhando a interface do aplicativo e adicionando mais funcionalidades práticas, com o objetivo de reduzir as barreiras para jogar e permitir que mais pessoas aproveitem facilmente a diversão do Minecraft.</string>
-    <string name="about_dec3">%s utiliza a licença de código aberto GPL 3.0, que é "viral". Qualquer código que use, modifique ou derive de bibliotecas ou softwares GPL deve adotar também a licença GPL para código aberto. Se você pretende distribuir este software, por favor, cumpra as disposições relevantes da licença GPL 3.0.</string>
-    <string name="about_contributors">Contribuidores e Agradecimentos:</string>
-    <string name="about_sponsors">Agradecimentos aos patrocinadores:</string>
-    <string name="about_sponsors_list">Ver lista de patrocinadores</string>
-    <string name="about_sponsors_desc">Abaixo estão todos os patrocinadores que apoiam o desenvolvimento, muito obrigado!</string>
-    <string name="about_sponsors_amount">Tempo e Valor Total</string>
-    <string name="about_button_support_development">Patrocinar o Desenvolvimento</string>
-    <string name="about_MovTery_desc">Principal autor do lançador</string>
-    <string name="about_PojavLauncher_desc">Equipe de desenvolvimento do PojavLauncher, que desenvolveu e tornou o PojavLauncher de código aberto</string>
-    <string name="about_mcmod_desc">O lançador utiliza Mods da MC百科 e traduções de pacotes de integração</string>
-    <string name="about_VeraFirefly_desc">Forneceu suporte técnico em renderização para o lançador</string>
-    <string name="about_LingMuQiuZhu_desc">Forneceu suporte técnico para o lançador</string>
-    <string name="about_ShirosakiMio_desc">Forneceu suporte técnico para o lançador e corrigiu alguns bugs</string>
-    <string name="about_bangbang93_desc">O launcher usa a fonte de espelho BMCLAPI criada por eles</string>
-    <string name="about_access_space">Espaço de Acesso</string>
-    <string name="about_access_link">Link de Acesso</string>
-    <string name="about_version_name">Nome da versão do software:</string>
-    <string name="about_version_code">Código da versão do software:</string>
-    <string name="about_last_update_time">Última atualização:</string>
-    <string name="about_version_status">Status da versão:</string>
     <!-- Newbie Guide -->
     <string name="newbie_guide_general_close">Você pode clicar neste botão para fechar e voltar à tela anterior.</string>
     <string name="newbie_guide_general_refresh">Você pode clicar neste botão para atualizar o conteúdo atual.</string>
@@ -685,6 +662,4 @@
     <string name="newbie_guide_mod_download">Clique para acessar a página de download de Mods, onde você pode pesquisar e baixar Mods online.</string>
     <string name="newbie_guide_game_menu">Você pode arrastar a janela flutuante do menu do jogo para qualquer posição na tela.</string>
     <!-- Sponsorship Related -->
-    <string name="request_sponsorship_title">Apoie o meu desenvolvimento</string>
-    <string name="request_sponsorship_message">A maior parte deste software foi desenvolvida e mantida por mim sozinho. Se você acha que este software é útil para você e se suas condições permitirem, espero que considere me patrocinar para que eu possa ter mais motivação para continuar desenvolvendo e melhorando, obrigado pelo seu apoio!</string>
 </resources>

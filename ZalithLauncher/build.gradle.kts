@@ -75,7 +75,8 @@ android {
         versionCode = launcherVersionCode
         versionName = launcherVersionName
         multiDexEnabled = true //important
-        manifestPlaceholders["launcher_name"] = launcherAPPName
+        manifestPlaceholders["launcher_name"] = launcherName
+        manifestPlaceholders["launcher_app_name"] = launcherAPPName
     }
 
     buildTypes {

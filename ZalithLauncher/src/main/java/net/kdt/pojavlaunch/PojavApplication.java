@@ -20,7 +20,6 @@ import com.movtery.zalithlauncher.InfoDistributor;
 import com.movtery.zalithlauncher.context.ContextExecutor;
 import com.movtery.zalithlauncher.context.LocaleHelper;
 import com.movtery.zalithlauncher.feature.log.Logging;
-import com.movtery.zalithlauncher.setting.AllSettings;
 import com.movtery.zalithlauncher.ui.activity.ErrorActivity;
 import com.movtery.zalithlauncher.utils.path.PathManager;
 import com.movtery.zalithlauncher.utils.ZHTools;
@@ -31,10 +30,9 @@ import java.io.File;
 import java.io.PrintStream;
 import java.text.DateFormat;
 import java.util.Date;
-import java.util.Objects;
 
 public class PojavApplication extends Application {
-	public static final String CRASH_REPORT_TAG = "ZalithCrashReport";
+	public static final String CRASH_REPORT_TAG = "CloudCrashReport";
 
 	@Override
 	public void onCreate() {
@@ -84,7 +82,7 @@ public class PojavApplication extends Application {
 			startActivity(ferrorIntent);
 		}
 
-		// Cloud Launcher: black + maroon design, always the dark theme (the light theme has no maroon palette)
+		// Cloud Launcher uses its black and maroon palette in every system theme.
 		AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
 	}
 

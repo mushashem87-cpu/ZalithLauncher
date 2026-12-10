@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Zalith Launcher -->
+    <!-- Cloud Launcher -->
     <string name="generic_open">Ouvrir</string>
     <string name="generic_close">Fermer</string>
     <string name="generic_return">Retour</string>
@@ -644,29 +644,6 @@
     <string name="splash_screen_jre25">Environnement Java 25, Minecraft 26.1+ dépend de Java 25.</string>
     <string name="splash_screen_apply">Accepter et installer</string>
     <!-- About -->
-    <string name="about_tab">À propos de %s</string>
-    <string name="about_dec1">%s est un lanceur Minecraft basé sur PojavLauncher qui permet de faire fonctionner Minecraft: Java Edition sur les appareils Android.</string>
-    <string name="about_dec2">%s se concentre sur l\'optimisation de l\'expérience utilisateur, la refonte de l\'interface de l\'application et l\'ajout de fonctionnalités pratiques, visant à réduire les barrières à l\'entrée et à permettre à davantage de personnes de profiter facilement du plaisir de Minecraft.</string>
-    <string name="about_dec3">%s utilise la licence open source GPL 3.0, qui est "virale". Tout code utilisant, modifiant ou dérivant de bibliothèques ou logiciels sous GPL doit également adopter la licence GPL pour l\'open source. Si vous envisagez de distribuer ce logiciel, veuillez respecter les dispositions pertinentes de la licence open source GPL 3.0.</string>
-    <string name="about_contributors">Contributeurs et Remerciements :</string>
-    <string name="about_sponsors">Remerciements aux sponsors :</string>
-    <string name="about_sponsors_list">Voir la liste des sponsors</string>
-    <string name="about_sponsors_desc">Voici tous les sponsors qui soutiennent le développement, un grand merci !</string>
-    <string name="about_sponsors_amount">Temps et Montant Total</string>
-    <string name="about_button_support_development">Soutenir le développement</string>
-    <string name="about_MovTery_desc">Auteur principal du lanceur</string>
-    <string name="about_PojavLauncher_desc">Équipe de développement de PojavLauncher, qui a développé et open-sourcé PojavLauncher</string>
-    <string name="about_mcmod_desc">Le lanceur utilise des Mods de MC 百科 ainsi que des traductions en chinois pour les packs d\'intégration</string>
-    <string name="about_VeraFirefly_desc">Support technique pour le lanceur en matière de rendu</string>
-    <string name="about_LingMuQiuZhu_desc">Support technique pour le lanceur</string>
-    <string name="about_ShirosakiMio_desc">Support technique pour le lanceur, a corrigé certains bugs</string>
-    <string name="about_bangbang93_desc">Le lanceur utilise la source miroir BMCLAPI créée par eux</string>
-    <string name="about_access_space">Accès à l\'espace</string>
-    <string name="about_access_link">Lien d\'accès</string>
-    <string name="about_version_name">Nom de la version du logiciel :</string>
-    <string name="about_version_code">Code de version du logiciel :</string>
-    <string name="about_last_update_time">Dernière date de mise à jour :</string>
-    <string name="about_version_status">État de la version :</string>
     <!-- Newbie Guide -->
     <string name="newbie_guide_general_close">Vous pouvez cliquer sur ce bouton pour fermer et revenir à l\'écran précédent.</string>
     <string name="newbie_guide_general_refresh">Vous pouvez cliquer sur ce bouton pour actualiser le contenu actuel.</string>
@@ -685,6 +662,4 @@
     <string name="newbie_guide_mod_download">Cliquez pour accéder à la page de téléchargement de mods, où vous pouvez rechercher et télécharger des mods en ligne.</string>
     <string name="newbie_guide_game_menu">Vous pouvez déplacer la fenêtre flottante du menu de jeu à n\'importe quel endroit de l\'écran.</string>
     <!-- Sponsorship Related -->
-    <string name="request_sponsorship_title">Soutenez mon développement</string>
-    <string name="request_sponsorship_message">La plupart du contenu de ce logiciel a été développé et maintenu par moi seul. Si vous trouvez ce logiciel utile et que vos conditions le permettent, j\'espère que vous pourrez envisager de me parrainer pour que j\'ai plus de motivation à continuer à développer et à améliorer, merci pour votre soutien !</string>
 </resources>

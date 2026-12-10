@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Zalith Launcher -->
     <string name="generic_open">Open</string>
     <string name="generic_close">Close</string>
     <string name="generic_return">Return</string>
@@ -651,28 +650,17 @@
     <string name="splash_screen_apply">Agree and Install</string>
     <!-- About -->
     <string name="about_tab">About %s</string>
-    <string name="about_dec1">%s is a Minecraft launcher based on PojavLauncher that allows Minecraft: Java Edition to run on Android devices.</string>
-    <string name="about_dec2">%s focuses on optimizing user experience, redesigning the application interface, and adding more practical features, aiming to lower the barriers to play and let more people enjoy the fun of Minecraft easily.</string>
-    <string name="about_dec3">%s uses the GPL 3.0 open-source license, which is "viral." Any code that uses, modifies, or derives from GPL libraries or software must also adopt the GPL license for open sourcing. If you intend to distribute this software, please comply with the relevant provisions of the GPL 3.0 open-source license.</string>
-    <string name="about_contributors">Contributors and Acknowledgements:</string>
-    <string name="about_sponsors">Acknowledgements to Sponsors:</string>
-    <string name="about_sponsors_list">View Sponsors List</string>
-    <string name="about_sponsors_desc">The following are all the sponsors who support the development, thank you very much!</string>
-    <string name="about_sponsors_amount">Time and Total Amount</string>
-    <string name="about_button_support_development">Sponsor Development</string>
-    <string name="about_MovTery_desc">Main author of the launcher</string>
-    <string name="about_PojavLauncher_desc">The development team of PojavLauncher, who developed and open-sourced PojavLauncher</string>
-    <string name="about_mcmod_desc">The launcher uses Mod and modpack Chinese translations from MC Wiki</string>
-    <string name="about_VeraFirefly_desc">Provided technical support for rendering in the launcher</string>
-    <string name="about_LingMuQiuZhu_desc">Provided technical support for the launcher</string>
-    <string name="about_ShirosakiMio_desc">Provided technical support for the launcher and fixed some bugs</string>
-    <string name="about_bangbang93_desc">The launcher uses the BMCLAPI mirror source created by them</string>
-    <string name="about_access_space">Access Space</string>
-    <string name="about_access_link">Access Link</string>
+    <string name="about_dec1">Cloud Launcher is an Android launcher for Minecraft: Java Edition, built with a focus on performance, control, and a smooth play experience.</string>
+    <string name="about_dec2">Cloud Launcher brings gameplay tools, customization, and performance controls together in one place, with a dark maroon identity and its own direction.</string>
+    <string name="about_creator_heading">Developer</string>
+    <string name="about_creator_desc">Developer and creator of the Cloud Launcher project</string>
+    <string name="about_tiktok_channel">CloudFlareiq on TikTok</string>
     <string name="about_version_name">Software Version Name:</string>
     <string name="about_version_code">Software Version Code:</string>
     <string name="about_last_update_time">Last Update Time:</string>
     <string name="about_version_status">Version Status:</string>
+    <string name="about_access_link">Open link</string>
+    <string name="about_access_space">Open profile</string>
     <!-- Newbie Guide -->
     <string name="newbie_guide_general_close">Click this button to close and return to the previous interface.</string>
     <string name="newbie_guide_general_refresh">Click this button to refresh the current content.</string>
@@ -691,6 +679,4 @@
     <string name="newbie_guide_mod_download">Click to enter the Mod download page where you can search and download Mods online.</string>
     <string name="newbie_guide_game_menu">You can drag the game menu floating window to any position on the screen.</string>
     <!-- Sponsorship Related -->
-    <string name="request_sponsorship_title">Support My Development</string>
-    <string name="request_sponsorship_message">Most of the content in this software is developed and maintained by me alone. If you find this software helpful and are in a position to do so, I hope you will consider sponsoring me to give me more motivation to continue developing and improving it. Thank you for your support!</string>
 </resources>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Zalith Launcher -->
+    <!-- Cloud Launcher -->
     <string name="generic_open">Mở</string>
     <string name="generic_close">Đóng</string>
     <string name="generic_return">Quay lại</string>
@@ -644,29 +644,6 @@
     <string name="splash_screen_jre25">Môi trường Java 25, Minecraft 26.1+ phụ thuộc vào Java 25.</string>
     <string name="splash_screen_apply">Đồng ý và cài đặt</string>
     <!-- About -->
-    <string name="about_tab">Giới thiệu về %s</string>
-    <string name="about_dec1">%s là một trình khởi chạy Minecraft dựa trên PojavLauncher, cho phép chạy Minecraft: Java Edition trên các thiết bị Android.</string>
-    <string name="about_dec2">%s tập trung vào việc tối ưu hóa trải nghiệm người dùng, thiết kế lại giao diện ứng dụng và thêm nhiều tính năng thực tế hơn, nhằm giảm bớt rào cản khi chơi và giúp nhiều người dễ dàng trải nghiệm Minecraft.</string>
-    <string name="about_dec3">%s sử dụng giấy phép mã nguồn mở GPL 3.0, giấy phép này mang tính "lan truyền". Bất kỳ mã nào sử dụng, sửa đổi hoặc phát sinh từ thư viện hoặc phần mềm GPL cũng phải áp dụng giấy phép GPL để mở mã nguồn. Nếu bạn có ý định phân phối phần mềm này, vui lòng tuân thủ các quy định liên quan của giấy phép mã nguồn mở GPL 3.0.</string>
-    <string name="about_contributors">Những người đóng góp và Lời cảm ơn:</string>
-    <string name="about_sponsors">Lời cảm ơn tới các nhà tài trợ:</string>
-    <string name="about_sponsors_list">Xem danh sách nhà tài trợ</string>
-    <string name="about_sponsors_desc">Dưới đây là tất cả các nhà tài trợ đã hỗ trợ phát triển, xin cảm ơn rất nhiều!</string>
-    <string name="about_sponsors_amount">Thời gian và Tổng số tiền</string>
-    <string name="about_button_support_development">Tài trợ phát triển</string>
-    <string name="about_MovTery_desc">Tác giả chính của launcher</string>
-    <string name="about_PojavLauncher_desc">Nhóm phát triển của PojavLauncher, đã phát triển và mở nguồn PojavLauncher</string>
-    <string name="about_mcmod_desc">Launcher sử dụng bản dịch tiếng Trung của Mod và gói tích hợp từ Bách khoa toàn thư MC</string>
-    <string name="about_VeraFirefly_desc">Cung cấp hỗ trợ kỹ thuật về render cho launcher</string>
-    <string name="about_LingMuQiuZhu_desc">Cung cấp hỗ trợ kỹ thuật cho launcher</string>
-    <string name="about_ShirosakiMio_desc">Cung cấp hỗ trợ kỹ thuật cho launcher, đã sửa một số lỗi</string>
-    <string name="about_bangbang93_desc">Trình khởi chạy sử dụng nguồn gương BMCLAPI do họ tạo ra</string>
-    <string name="about_access_space">Truy cập không gian</string>
-    <string name="about_access_link">Truy cập liên kết</string>
-    <string name="about_version_name">Tên phiên bản phần mềm:</string>
-    <string name="about_version_code">Mã phiên bản phần mềm:</string>
-    <string name="about_last_update_time">Lần cập nhật cuối:</string>
-    <string name="about_version_status">Trạng thái phiên bản:</string>
     <!-- Newbie Guide -->
     <string name="newbie_guide_general_close">Có thể nhấn nút này để đóng và quay lại giao diện trước đó.</string>
     <string name="newbie_guide_general_refresh">Có thể nhấn nút này để làm mới nội dung hiện tại.</string>
@@ -685,6 +662,4 @@
     <string name="newbie_guide_mod_download">Nhấp vào để vào trang tải xuống Mod, bạn có thể tìm kiếm và tải xuống Mod trực tuyến ở đó.</string>
     <string name="newbie_guide_game_menu">Bạn có thể kéo cửa sổ nổi của menu trò chơi đến bất kỳ vị trí nào trên màn hình.</string>
     <!-- Sponsorship Related -->
-    <string name="request_sponsorship_title">Hỗ trợ phát triển của tôi</string>
-    <string name="request_sponsorship_message">Phần lớn nội dung của phần mềm này do một mình tôi phát triển và bảo trì. Nếu bạn thấy phần mềm này hữu ích và có điều kiện, mong bạn xem xét tài trợ cho tôi, để tôi có thêm động lực tiếp tục phát triển và cải tiến, cảm ơn sự ủng hộ của bạn!</string>
 </resources>
