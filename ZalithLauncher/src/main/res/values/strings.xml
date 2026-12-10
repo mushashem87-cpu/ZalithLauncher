@@ -679,4 +679,10 @@
     <string name="newbie_guide_mod_download">Click to enter the Mod download page where you can search and download Mods online.</string>
     <string name="newbie_guide_game_menu">You can drag the game menu floating window to any position on the screen.</string>
     <!-- Sponsorship Related -->
+
+    <!-- Compatibility resources: the old sponsorship page is no longer part of the About pager. -->
+    <string name="about_sponsors"></string>
+    <string name="about_sponsors_desc"></string>
+    <string name="about_sponsors_amount"></string>
+
 </resources>
