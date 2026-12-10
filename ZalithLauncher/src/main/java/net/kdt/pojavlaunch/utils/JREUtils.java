@@ -375,6 +375,8 @@ public final class JREUtils {
         }
         args.add("-XX:+IgnoreUnrecognizedVMOptions");
         args.add("-XX:+UnlockExperimentalVMOptions");
+        // BytecodeVerificationRemote is a DIAGNOSTIC flag: without this unlock the JVM refuses to start (exit code 1)
+        args.add("-XX:+UnlockDiagnosticVMOptions");
         // faster class loading (mods + game); the game is local, so bytecode verification of its own classes is not needed
         args.add("-XX:-BytecodeVerificationRemote");
         if (userPickedGc) return;
