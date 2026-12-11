@@ -58,6 +58,12 @@ public final class PubgVoiceChatManager {
     private static final String KEY_MIX_RECORDING = "mix_recording";
     private static final String KEY_MIC_GAIN = "mic_gain";
     private static final String KEY_SPK_GAIN = "spk_gain";
+    private static final String KEY_HUD_ANCHOR = "hud_anchor";
+    private static final String KEY_HUD_VERTICAL = "hud_vertical";
+    private static final String KEY_SC_MIC = "sc_mic";
+    private static final String KEY_SC_SPK = "sc_spk";
+    private static final String KEY_SC_PTT = "sc_ptt";
+    private static final String KEY_SC_SIZE = "sc_size_pct";
 
     private static PubgVoiceChatManager sInstance;
 
@@ -76,6 +82,12 @@ public final class PubgVoiceChatManager {
     private volatile int spkGainPct = 100;
     private volatile String roomCode = "SQUAD-1";
     private volatile String relayAddr = "";
+    private volatile int hudAnchor = 2; // 0:TL 1:TC 2:TR 3:BL 4:BC 5:BR
+    private volatile boolean hudVertical = false;
+    private volatile boolean shortcutMic = false;
+    private volatile boolean shortcutSpk = false;
+    private volatile boolean shortcutPtt = false;
+    private volatile int shortcutSizePct = 100;
 
     private volatile boolean running = false;
     private volatile boolean localSpeaking = false;
@@ -104,6 +116,12 @@ public final class PubgVoiceChatManager {
         this.mixInRecording = prefs.getBoolean(KEY_MIX_RECORDING, true);
         this.micGainPct = prefs.getInt(KEY_MIC_GAIN, 100);
         this.spkGainPct = prefs.getInt(KEY_SPK_GAIN, 100);
+        this.hudAnchor = prefs.getInt(KEY_HUD_ANCHOR, 2);
+        this.hudVertical = prefs.getBoolean(KEY_HUD_VERTICAL, false);
+        this.shortcutMic = prefs.getBoolean(KEY_SC_MIC, false);
+        this.shortcutSpk = prefs.getBoolean(KEY_SC_SPK, false);
+        this.shortcutPtt = prefs.getBoolean(KEY_SC_PTT, false);
+        this.shortcutSizePct = prefs.getInt(KEY_SC_SIZE, 100);
     }
 
     public static synchronized PubgVoiceChatManager get(Context ctx) {
@@ -264,6 +282,24 @@ public final class PubgVoiceChatManager {
     }
 
     public int getSpkGainPct() { return spkGainPct; }
+
+    public int getHudAnchor() { return hudAnchor; }
+    public void setHudAnchor(int a) { hudAnchor = a; prefs.edit().putInt(KEY_HUD_ANCHOR, a).apply(); notifyState(); }
+
+    public boolean isHudVertical() { return hudVertical; }
+    public void setHudVertical(boolean v) { hudVertical = v; prefs.edit().putBoolean(KEY_HUD_VERTICAL, v).apply(); notifyState(); }
+
+    public boolean isShortcutMic() { return shortcutMic; }
+    public void setShortcutMic(boolean v) { shortcutMic = v; prefs.edit().putBoolean(KEY_SC_MIC, v).apply(); notifyState(); }
+
+    public boolean isShortcutSpk() { return shortcutSpk; }
+    public void setShortcutSpk(boolean v) { shortcutSpk = v; prefs.edit().putBoolean(KEY_SC_SPK, v).apply(); notifyState(); }
+
+    public boolean isShortcutPtt() { return shortcutPtt; }
+    public void setShortcutPtt(boolean v) { shortcutPtt = v; prefs.edit().putBoolean(KEY_SC_PTT, v).apply(); notifyState(); }
+
+    public int getShortcutSizePct() { return shortcutSizePct; }
+    public void setShortcutSizePct(int pct) { shortcutSizePct = Math.max(60, Math.min(160, pct)); prefs.edit().putInt(KEY_SC_SIZE, shortcutSizePct).apply(); notifyState(); }
 
     public boolean isLocalSpeaking() { return localSpeaking; }
 

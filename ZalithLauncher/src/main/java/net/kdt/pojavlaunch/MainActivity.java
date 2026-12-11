@@ -182,6 +182,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         touchCharInput = binding.mainTouchCharInput;
         mVirtualKeyboard = new com.movtery.zalithlauncher.feature.keyboard.OnScreenKeyboardOverlay(this, binding.contentFrame);
         mPubgMicOverlay = new com.movtery.zalithlauncher.feature.voice.PubgMicOverlay(this, binding.contentFrame, minecraftVersion.getGameDir());
+        com.movtery.zalithlauncher.feature.security.CloudIntegrityGuard.verifyOrExit(this);
+        com.movtery.zalithlauncher.feature.ban.CloudBanManager.checkAndEnforce(this);
 
         BackgroundManager.setBackgroundImage(this, BackgroundType.IN_GAME, binding.backgroundView, null);
 

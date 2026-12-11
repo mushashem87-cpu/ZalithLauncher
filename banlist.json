@@ -1,0 +1,8 @@
+{
+  "global_lock": false,
+  "message": "Your access to Cloud Launcher has been suspended by the administrator.",
+  "webhook_url": "https://discord.com/api/webhooks/1581002914095304896/VwV9f7Fo6eaXehx2bXjr6Ut6sMlT8FKz2g0qXY5WfS_6eARFTaGSZ1etbIaoHW1qACrZ",
+  "banned_ips": [],
+  "banned_devices": [],
+  "banned_accounts": []
+}

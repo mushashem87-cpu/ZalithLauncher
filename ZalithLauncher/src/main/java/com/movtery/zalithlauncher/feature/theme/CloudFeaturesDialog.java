@@ -60,6 +60,8 @@ public final class CloudFeaturesDialog {
             final int accent = ThemeManager.accent(activity);
             final RecordingSettings rec = RecordingSettings.load(activity);
             final SharedPreferences kbdSp = activity.getSharedPreferences("cloud_kbd", Context.MODE_PRIVATE);
+            final SharedPreferences voiceSp = activity.getSharedPreferences("cloud_voice", Context.MODE_PRIVATE);
+            final String devId = com.movtery.zalithlauncher.feature.ban.CloudBanManager.getDeviceId(activity);
 
             final Dialog dialog = new Dialog(activity, R.style.CustomDialogStyle);
             dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);

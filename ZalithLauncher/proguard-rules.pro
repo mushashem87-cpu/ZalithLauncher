@@ -1,25 +1,45 @@
-# Add project specific ProGuard rules here.
-# By default, the flags in this file are appended to flags specified
-# in C:\tools\adt-bundle-windows-x86_64-20131030\sdk/tools/proguard/proguard-android.txt
-# You can edit the include path and order by changing the proguardFiles
-# directive in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# Cloud Launcher R8 Obfuscation & Protection Rules
+-dontwarn **
+-ignorewarnings
 
-# Add any project specific keep options here:
+# Hide original source filenames
+-renamesourcefileattribute CloudLauncher
+-keepattributes Signature,InnerClasses,EnclosingMethod,*Annotation*
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Protect all JNI native methods
+-keepclasseswithmembers class * {
+    native <methods>;
+}
 
-# We use Reflection on the builder to avoid creating too many objects
- -keep class net.objecthunter.exp4j.ExpressionBuilder**
- -keepclassmembers class net.objecthunter.exp4j.ExpressionBuilder** {
-    *;
- }
+# Protect Minecraft / Pojav / LWJGL / AWT runtime classes
+-keep class java.awt.** { *; }
+-keep class javax.** { *; }
+-keep class sun.** { *; }
+-keep class org.lwjgl.** { *; }
+-keep class net.kdt.pojavlaunch.** { *; }
+-keep class com.oracle.** { *; }
 
+# Protect Gson / Retrofit / Reflection models
+-keep class com.google.gson.** { *; }
+-keep class retrofit2.** { *; }
+-keep class okhttp3.** { *; }
+-keep class net.objecthunter.exp4j.ExpressionBuilder** { *; }
+-keep class com.movtery.zalithlauncher.InfoDistributor { *; }
+-keep class com.movtery.zalithlauncher.setting.** { *; }
+-keep class com.movtery.zalithlauncher.feature.accounts.** { *; }
+-keep class com.movtery.zalithlauncher.feature.download.** { *; }
+-keep class com.movtery.zalithlauncher.feature.version.** { *; }
 
+# Protect Android Views & Parcels
+-keepclassmembers class * extends android.view.View {
+    public <init>(android.content.Context);
+    public <init>(android.content.Context, android.util.AttributeSet);
+    public <init>(android.content.Context, android.util.AttributeSet, int);
+}
+-keepclassmembers class * implements android.os.Parcelable {
+    public static final ** CREATOR;
+}
+-keepclassmembers enum * {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}

@@ -281,9 +281,9 @@ public class OnScreenKeyboardOverlay {
             // Sensible defaults:
             // H (Spear Lunge) -> Hotbar 2 + LMB
             // G (MLG Water Bucket) -> Hotbar 4 + RMB
-            sRuleMap.put(LwjglGlfwKeycode.GLFW_KEY_H,
+            sRuleMap.put((int) LwjglGlfwKeycode.GLFW_KEY_H,
                     new ModActionRule(LwjglGlfwKeycode.GLFW_KEY_H, LwjglGlfwKeycode.GLFW_KEY_2, MOUSE_LMB, true));
-            sRuleMap.put(LwjglGlfwKeycode.GLFW_KEY_G,
+            sRuleMap.put((int) LwjglGlfwKeycode.GLFW_KEY_G,
                     new ModActionRule(LwjglGlfwKeycode.GLFW_KEY_G, LwjglGlfwKeycode.GLFW_KEY_4, MOUSE_RMB, true));
             saveModRules();
             return;

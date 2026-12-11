@@ -37,6 +37,8 @@ class SplashActivity : BaseActivity() {
 
         binding = ActivitySplashBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        com.movtery.zalithlauncher.feature.security.CloudIntegrityGuard.verifyOrExit(this)
+        com.movtery.zalithlauncher.feature.ban.CloudBanManager.checkAndEnforce(this)
         com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.applyThemeRecursive(binding.root, this)
 
         binding.titleText.text = InfoDistributor.APP_NAME
