@@ -80,6 +80,7 @@ class CustomBackgroundFragment : FragmentWithAnim(R.layout.fragment_custom_backg
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        com.movtery.zalithlauncher.feature.background.BuiltinWallpapers.install(requireContext())
         initViews()
         initBackgroundMap()
         bindTabs()

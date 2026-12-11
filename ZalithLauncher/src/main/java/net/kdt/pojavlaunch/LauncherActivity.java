@@ -353,6 +353,8 @@ public class LauncherActivity extends BaseActivity {
         binding = ActivityLauncherBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        com.movtery.zalithlauncher.feature.background.BuiltinWallpapers.installAndApplyDefaultOnce(this);
+
         processFragment();
         processViews();
 
