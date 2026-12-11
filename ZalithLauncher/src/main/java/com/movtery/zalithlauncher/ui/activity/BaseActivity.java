@@ -33,6 +33,7 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        com.movtery.zalithlauncher.feature.theme.ThemeManager.apply(this);
         super.onCreate(savedInstanceState);
         LocaleHelper.Companion.setLocale(this);
         Tools.setFullscreen(this);

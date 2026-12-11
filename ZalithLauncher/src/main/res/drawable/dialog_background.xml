@@ -2,6 +2,6 @@
 <inset xmlns:android="http://schemas.android.com/apk/res/android">
     <shape android:shape="rectangle">
         <corners android:radius="@dimen/_8sdp" />
-        <solid android:color="@color/dialog_background" />
+        <solid android:color="?attr/cl_dialog_background" />
     </shape>
 </inset>

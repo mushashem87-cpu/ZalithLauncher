@@ -9,7 +9,7 @@
                 android:left="@dimen/_4sdp"
                 android:right="@dimen/_4sdp" />
             <solid
-                android:color="@color/mod_category_fill" />
+                android:color="?attr/cl_mod_category_fill" />
         </shape>
     </item>
 </layer-list>

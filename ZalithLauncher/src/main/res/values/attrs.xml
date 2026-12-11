@@ -9,4 +9,30 @@
     <declare-styleable name="AnimTextView">
         <attr name="ripple_for_text" format="boolean"/>
     </declare-styleable>
+    <!-- Cloud Launcher themeable colours -->
+    <attr name="cl_background_app" format="color"/>
+    <attr name="cl_background_app_error" format="color"/>
+    <attr name="cl_background_overlay" format="color"/>
+    <attr name="cl_background_status_bar" format="color"/>
+    <attr name="cl_background_menu_top" format="color"/>
+    <attr name="cl_background_menu_top_error" format="color"/>
+    <attr name="cl_background_menu_element" format="color"/>
+    <attr name="cl_background_ripple_effect" format="color"/>
+    <attr name="cl_button_background" format="color"/>
+    <attr name="cl_button_background_selected" format="color"/>
+    <attr name="cl_dialog_background" format="color"/>
+    <attr name="cl_menu_bar" format="color"/>
+    <attr name="cl_menu_overlay" format="color"/>
+    <attr name="cl_menu_progress" format="color"/>
+    <attr name="cl_background_item" format="color"/>
+    <attr name="cl_background_item_selected" format="color"/>
+    <attr name="cl_background_item_disabled" format="color"/>
+    <attr name="cl_background_sponsor_intermediate" format="color"/>
+    <attr name="cl_background_sponsor_advanced" format="color"/>
+    <attr name="cl_edit_box_fill" format="color"/>
+    <attr name="cl_edit_box_fill_selected" format="color"/>
+    <attr name="cl_mod_category_fill" format="color"/>
+    <attr name="cl_text_background_fill" format="color"/>
+    <attr name="cl_settings_category" format="color"/>
+    <attr name="cl_favorite_color" format="color"/>
 </resources>

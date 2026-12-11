@@ -10,6 +10,31 @@
         <item name="android:scrollbarThumbHorizontal">@color/background_menu_element</item>
         <item name="android:scrollbarThumbVertical">@color/background_menu_element</item>
         <item name="android:textSize">@dimen/_12ssp</item>
+        <item name="cl_background_app">@color/background_app</item>
+        <item name="cl_background_app_error">@color/background_app_error</item>
+        <item name="cl_background_overlay">@color/background_overlay</item>
+        <item name="cl_background_status_bar">@color/background_status_bar</item>
+        <item name="cl_background_menu_top">@color/background_menu_top</item>
+        <item name="cl_background_menu_top_error">@color/background_menu_top_error</item>
+        <item name="cl_background_menu_element">@color/background_menu_element</item>
+        <item name="cl_background_ripple_effect">@color/background_ripple_effect</item>
+        <item name="cl_button_background">@color/button_background</item>
+        <item name="cl_button_background_selected">@color/button_background_selected</item>
+        <item name="cl_dialog_background">@color/dialog_background</item>
+        <item name="cl_menu_bar">@color/menu_bar</item>
+        <item name="cl_menu_overlay">@color/menu_overlay</item>
+        <item name="cl_menu_progress">@color/menu_progress</item>
+        <item name="cl_background_item">@color/background_item</item>
+        <item name="cl_background_item_selected">@color/background_item_selected</item>
+        <item name="cl_background_item_disabled">@color/background_item_disabled</item>
+        <item name="cl_background_sponsor_intermediate">@color/background_sponsor_intermediate</item>
+        <item name="cl_background_sponsor_advanced">@color/background_sponsor_advanced</item>
+        <item name="cl_edit_box_fill">@color/edit_box_fill</item>
+        <item name="cl_edit_box_fill_selected">@color/edit_box_fill_selected</item>
+        <item name="cl_mod_category_fill">@color/mod_category_fill</item>
+        <item name="cl_text_background_fill">@color/text_background_fill</item>
+        <item name="cl_settings_category">@color/settings_category</item>
+        <item name="cl_favorite_color">@color/favorite_color</item>
     </style>
 
     <style name="CustomDialogStyle" parent="Theme.AppCompat.Light.Dialog">

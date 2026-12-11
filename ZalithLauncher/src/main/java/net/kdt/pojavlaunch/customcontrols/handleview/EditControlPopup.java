@@ -81,6 +81,7 @@ public class EditControlPopup {
     protected TextView[] mKeycodeTextviews = new TextView[ControlData.KEYCODE_SLOTS];
     private final View[] mMappingPlusViews = new View[3];
     private TextView mActionSpeedTextView;
+    private TextView mMoreActionsButton;
     private EditText mActionSpeedEditText;
     protected SeekBar mStrokeWidthSeekbar, mCornerRadiusSeekbar, mAlphaSeekbar;
     protected TextView mStrokePercentTextView, mCornerRadiusPercentTextView, mAlphaPercentTextView;
@@ -304,7 +305,8 @@ public class EditControlPopup {
 
         mActionSpeedEditText.setText(data.actionSpeedMs > 0 ? String.valueOf(data.actionSpeedMs) : "");
 
-        for (int i = 0; i < data.keycodes.length; i++) {
+        updateMoreActionsText(data.keycodes.length);
+        for (int i = 0; i < Math.min(data.keycodes.length, mKeycodeSpinners.length); i++) {
             if (data.keycodes[i] < 0) {
                 mKeycodeSpinners[i].setSelection(data.keycodes[i] + mSpecialArray.size());
             } else {
@@ -317,6 +319,7 @@ public class EditControlPopup {
         for (View plus : mMappingPlusViews) plus.setVisibility(GONE);
         mActionSpeedTextView.setVisibility(GONE);
         mActionSpeedEditText.setVisibility(GONE);
+        mMoreActionsButton.setVisibility(GONE);
     }
 
     /**
@@ -422,6 +425,8 @@ public class EditControlPopup {
         mMappingPlusViews[2] = mScrollView.findViewById(R.id.editMapping_plus_5);
         mActionSpeedTextView = mScrollView.findViewById(R.id.editActionSpeed_textView);
         mActionSpeedEditText = mScrollView.findViewById(R.id.editActionSpeed_editText);
+        mMoreActionsButton = mScrollView.findViewById(R.id.editMoreActions_button);
+        mMoreActionsButton.setOnClickListener(v -> showMoreActions());
         mOrientationSpinner = mScrollView.findViewById(R.id.editOrientation_spinner);
         mStrokeWidthSeekbar = mScrollView.findViewById(R.id.editStrokeWidth_seekbar);
         mCornerRadiusSeekbar = mScrollView.findViewById(R.id.editCornerRadius_seekbar);
@@ -644,6 +649,152 @@ public class EditControlPopup {
             });
             appearColor(isAtRight(), mCurrentlyEditedButton.getProperties().bgColor);
         });
+    }
+
+
+    /* UNLIMITED ACTIONS: actions 7+ live in this list dialog (the first 6 stay in the panel) */
+
+    private void updateMoreActionsText(int total) {
+        int extra = Math.max(0, total - ControlData.KEYCODE_SLOTS);
+        mMoreActionsButton.setText(extra == 0 ? "More actions (7+)" : "More actions (+" + extra + ")");
+    }
+
+    private int positionForKeycode(int keycode) {
+        if (keycode < 0) return keycode + mSpecialArray.size();
+        return EfficientAndroidLWJGLKeycode.getIndexByValue(keycode) + mSpecialArray.size();
+    }
+
+    private int keycodeForPosition(int position) {
+        if (position < mSpecialArray.size()) return position - mSpecialArray.size();
+        return EfficientAndroidLWJGLKeycode.getValueByIndex(position - mSpecialArray.size());
+    }
+
+    private void showMoreActions() {
+        try {
+            if (mCurrentlyEditedButton == null) return;
+            final ControlData props = mCurrentlyEditedButton.getProperties();
+            props.ensureKeycodeSlots();
+            final java.util.ArrayList<Integer> extra = new java.util.ArrayList<>();
+            for (int i = ControlData.KEYCODE_SLOTS; i < props.keycodes.length; i++) extra.add(props.keycodes[i]);
+
+            final android.app.Dialog dialog = new android.app.Dialog(context, R.style.CustomDialogStyle);
+            dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+            final float d = context.getResources().getDisplayMetrics().density;
+
+            final android.widget.LinearLayout root = new android.widget.LinearLayout(context);
+            root.setOrientation(android.widget.LinearLayout.VERTICAL);
+            root.setPadding((int) (14 * d), (int) (12 * d), (int) (14 * d), (int) (12 * d));
+
+            final TextView title = new TextView(context);
+            title.setText("More actions (7 and up)");
+            title.setTextColor(Color.WHITE);
+            title.setTextSize(16);
+            root.addView(title);
+
+            final android.widget.LinearLayout list = new android.widget.LinearLayout(context);
+            list.setOrientation(android.widget.LinearLayout.VERTICAL);
+            final android.widget.ScrollView scroll = new android.widget.ScrollView(context);
+            scroll.addView(list);
+            root.addView(scroll, new android.widget.LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+            final Runnable commit = () -> {
+                int[] arr = new int[ControlData.KEYCODE_SLOTS + extra.size()];
+                System.arraycopy(props.keycodes, 0, arr, 0, ControlData.KEYCODE_SLOTS);
+                for (int i = 0; i < extra.size(); i++) arr[ControlData.KEYCODE_SLOTS + i] = extra.get(i);
+                props.keycodes = arr;
+                updateMoreActionsText(arr.length);
+            };
+
+            final Runnable[] rebuild = new Runnable[1];
+            rebuild[0] = () -> {
+                list.removeAllViews();
+                for (int i = 0; i < extra.size(); i++) {
+                    final int index = i;
+                    android.widget.LinearLayout row = new android.widget.LinearLayout(context);
+                    row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+                    row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+
+                    TextView label = new TextView(context);
+                    label.setText("Action " + (ControlData.KEYCODE_SLOTS + index + 1));
+                    label.setTextColor(0xCCFFFFFF);
+                    row.addView(label, new android.widget.LinearLayout.LayoutParams(
+                            (int) (80 * d), ViewGroup.LayoutParams.WRAP_CONTENT));
+
+                    Spinner spinner = new Spinner(context);
+                    spinner.setAdapter(mAdapter);
+                    spinner.setSelection(positionForKeycode(extra.get(index)));
+                    spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                        @Override
+                        public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                            if (index >= extra.size()) return;
+                            extra.set(index, keycodeForPosition(position));
+                            commit.run();
+                        }
+
+                        @Override
+                        public void onNothingSelected(AdapterView<?> parent) {
+                        }
+                    });
+                    row.addView(spinner, new android.widget.LinearLayout.LayoutParams(0,
+                            ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+                    TextView remove = new TextView(context);
+                    remove.setText("Remove");
+                    remove.setTextColor(0xFFFF6B6B);
+                    remove.setPadding((int) (10 * d), (int) (8 * d), (int) (4 * d), (int) (8 * d));
+                    remove.setOnClickListener(v -> {
+                        if (index < extra.size()) extra.remove(index);
+                        commit.run();
+                        rebuild[0].run();
+                    });
+                    row.addView(remove);
+                    list.addView(row);
+                }
+            };
+            rebuild[0].run();
+
+            final TextView add = new TextView(context);
+            add.setText("+ Add action");
+            add.setTextColor(Color.WHITE);
+            add.setGravity(android.view.Gravity.CENTER);
+            add.setPadding(0, (int) (10 * d), 0, (int) (10 * d));
+            add.setBackgroundResource(R.drawable.background_edit_box);
+            add.setOnClickListener(v -> {
+                if (ControlData.KEYCODE_SLOTS + extra.size() >= ControlData.MAX_KEYCODES) return;
+                extra.add(0); // 0 = empty slot (GLFW_KEY_UNKNOWN)
+                commit.run();
+                rebuild[0].run();
+                scroll.post(() -> scroll.fullScroll(View.FOCUS_DOWN));
+            });
+            android.widget.LinearLayout.LayoutParams alp = new android.widget.LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            alp.topMargin = (int) (8 * d);
+            root.addView(add, alp);
+
+            final TextView done = new TextView(context);
+            done.setText("Done");
+            done.setTextColor(Color.WHITE);
+            done.setGravity(android.view.Gravity.CENTER);
+            done.setPadding(0, (int) (10 * d), 0, (int) (10 * d));
+            done.setBackgroundResource(R.drawable.background_edit_box);
+            done.setOnClickListener(v -> dialog.dismiss());
+            android.widget.LinearLayout.LayoutParams dlp = new android.widget.LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            dlp.topMargin = (int) (8 * d);
+            root.addView(done, dlp);
+
+            dialog.setContentView(root);
+            android.view.Window w = dialog.getWindow();
+            if (w != null) {
+                int width = Math.min((int) (420 * d), (int) (context.getResources().getDisplayMetrics().widthPixels * 0.9f));
+                int height = (int) (context.getResources().getDisplayMetrics().heightPixels * 0.85f);
+                w.setLayout(width, height);
+            }
+            dialog.show();
+        } catch (Throwable t) {
+            Logging.e("EditControlPopup", "More actions dialog failed: " + t);
+        }
     }
 
     private void updateKeycodeText(int index, int finalI) {

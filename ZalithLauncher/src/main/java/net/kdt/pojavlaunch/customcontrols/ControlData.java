@@ -41,6 +41,8 @@ public class ControlData {
 
     /** Number of action slots a button can hold (was 4 before the macro update). */
     public static final int KEYCODE_SLOTS = 6;
+    /** Hard limit of actions per button (the "More actions" list can add up to this many). */
+    public static final int MAX_KEYCODES = 256;
     /** Default gap (ms) between consecutive attack/attack or place/place actions in a macro. */
     public static final int DEFAULT_ACTION_SPEED_MS = 40;
     public static final int MIN_ACTION_SPEED_MS = 5;
@@ -206,10 +208,13 @@ public class ControlData {
     }
 
     private static int[] inflateKeycodeArray(int[] keycodes) {
-        int[] inflatedArray = new int[KEYCODE_SLOTS];
-        for (int i = 0; i < KEYCODE_SLOTS; i++) inflatedArray[i] = GLFW_KEY_UNKNOWN;
+        // At least KEYCODE_SLOTS entries; a button may hold many more (unlimited actions, up to MAX_KEYCODES)
+        int size = KEYCODE_SLOTS;
+        if (keycodes != null) size = Math.max(KEYCODE_SLOTS, Math.min(keycodes.length, MAX_KEYCODES));
+        int[] inflatedArray = new int[size];
+        for (int i = 0; i < size; i++) inflatedArray[i] = GLFW_KEY_UNKNOWN;
         if (keycodes != null) {
-            System.arraycopy(keycodes, 0, inflatedArray, 0, Math.min(keycodes.length, KEYCODE_SLOTS));
+            System.arraycopy(keycodes, 0, inflatedArray, 0, Math.min(keycodes.length, size));
         }
         return inflatedArray;
     }
@@ -219,7 +224,7 @@ public class ControlData {
      * Safe to call many times.
      */
     public void ensureKeycodeSlots() {
-        if (keycodes != null && keycodes.length == KEYCODE_SLOTS) return;
+        if (keycodes != null && keycodes.length >= KEYCODE_SLOTS) return;
         keycodes = inflateKeycodeArray(keycodes);
     }
 

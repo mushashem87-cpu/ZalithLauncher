@@ -197,6 +197,7 @@ public class ControlButton extends TextView implements ControlInterface {
         for(int keycode : mProperties.keycodes){
             if(keycode >= GLFW_KEY_UNKNOWN){
                 sendKeyPress(keycode, CallbackBridge.getCurrentMods(), isDown);
+                com.movtery.zalithlauncher.feature.keyboard.OnScreenKeyboardOverlay.notifyKey(keycode, isDown);
                 CallbackBridge.setModifiers(keycode, isDown);
             }else{
                 sendSpecialKey(keycode, isDown);
@@ -315,6 +316,7 @@ public class ControlButton extends TextView implements ControlInterface {
             for (int keycode : mKeys) {
                 if (classifyAction(keycode) == SEQ_HELD) {
                     sendKeyPress(keycode, CallbackBridge.getCurrentMods(), true);
+                    com.movtery.zalithlauncher.feature.keyboard.OnScreenKeyboardOverlay.notifyKey(keycode, true);
                     CallbackBridge.setModifiers(keycode, true);
                 }
             }
@@ -326,6 +328,7 @@ public class ControlButton extends TextView implements ControlInterface {
             for (int keycode : mKeys) {
                 if (classifyAction(keycode) == SEQ_HELD) {
                     sendKeyPress(keycode, CallbackBridge.getCurrentMods(), false);
+                    com.movtery.zalithlauncher.feature.keyboard.OnScreenKeyboardOverlay.notifyKey(keycode, false);
                     CallbackBridge.setModifiers(keycode, false);
                 }
             }
@@ -366,9 +369,11 @@ public class ControlButton extends TextView implements ControlInterface {
                         }
                         case SEQ_TAP_KEY:
                             sendKeyPress(keycode, CallbackBridge.getCurrentMods(), true);
+                    com.movtery.zalithlauncher.feature.keyboard.OnScreenKeyboardOverlay.notifyKey(keycode, true);
                             CallbackBridge.setModifiers(keycode, true);
                             Thread.sleep(SEQ_TAP_HOLD_MS);
                             sendKeyPress(keycode, CallbackBridge.getCurrentMods(), false);
+                    com.movtery.zalithlauncher.feature.keyboard.OnScreenKeyboardOverlay.notifyKey(keycode, false);
                             CallbackBridge.setModifiers(keycode, false);
                             prevHold = SEQ_TAP_HOLD_MS;
                             break;

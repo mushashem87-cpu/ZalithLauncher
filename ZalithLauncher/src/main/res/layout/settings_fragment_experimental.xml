@@ -26,7 +26,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="@dimen/_12sdp"
                 android:text="@string/setting_category_experimental_patches"
-                android:textColor="@color/settings_category" />
+                android:textColor="?attr/cl_settings_category" />
 
             <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
                 android:id="@+id/dump_shaders_layout"
@@ -115,7 +115,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="@dimen/_12sdp"
                 android:text="@string/setting_category_support"
-                android:textColor="@color/settings_category" />
+                android:textColor="?attr/cl_settings_category" />
 
             <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
                 android:id="@+id/tcVibrateDuration_layout"

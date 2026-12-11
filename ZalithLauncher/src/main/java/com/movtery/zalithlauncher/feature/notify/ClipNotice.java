@@ -55,7 +55,7 @@ public final class ClipNotice {
         View dot = new View(activity);
         GradientDrawable dotBg = new GradientDrawable();
         dotBg.setShape(GradientDrawable.OVAL);
-        dotBg.setColor(Color.rgb(235, 60, 60));
+        dotBg.setColor(com.movtery.zalithlauncher.feature.theme.ThemeManager.accent(activity));
         dot.setBackground(dotBg);
         LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dp(activity, 10), dp(activity, 10));
         dotLp.rightMargin = dp(activity, 10);

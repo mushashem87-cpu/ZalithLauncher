@@ -350,10 +350,10 @@ public class LauncherActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        com.movtery.zalithlauncher.feature.background.BuiltinWallpapers.installAndApplyDefaultOnce(this);
+
         binding = ActivityLauncherBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-
-        com.movtery.zalithlauncher.feature.background.BuiltinWallpapers.installAndApplyDefaultOnce(this);
 
         processFragment();
         processViews();

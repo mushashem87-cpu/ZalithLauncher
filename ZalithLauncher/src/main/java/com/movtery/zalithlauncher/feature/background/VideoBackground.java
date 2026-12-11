@@ -62,6 +62,7 @@ public final class VideoBackground {
         private Surface surface;
         private Lifecycle lifecycle;
         private boolean paused;
+        private boolean stillFrame;
         private int videoWidth, videoHeight;
 
         Holder(Context context, ImageView imageView, ViewGroup parent, File file) {
@@ -119,10 +120,21 @@ public final class VideoBackground {
                     videoHeight = h;
                     applyCrop();
                 });
+                final boolean animated = com.movtery.zalithlauncher.feature.theme.ThemeManager.isAnimated(context);
+                stillFrame = !animated;
+                mp.setOnSeekCompleteListener(m -> {
+                    if (stillFrame) {
+                        try {
+                            m.pause();
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                });
                 mp.setOnPreparedListener(m -> {
                     if (!paused) {
                         try {
                             m.start();
+                            if (stillFrame) m.seekTo(1500);
                         } catch (Throwable ignored) {
                         }
                     }
@@ -190,7 +202,7 @@ public final class VideoBackground {
                     if (player != null && player.isPlaying()) player.pause();
                 } else if (event == Lifecycle.Event.ON_RESUME) {
                     paused = false;
-                    if (player != null) player.start();
+                    if (player != null && !stillFrame) player.start();
                 } else if (event == Lifecycle.Event.ON_DESTROY) {
                     detach(imageView);
                 }

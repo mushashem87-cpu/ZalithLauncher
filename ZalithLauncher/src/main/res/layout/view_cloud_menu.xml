@@ -1253,6 +1253,18 @@
 
             </LinearLayout>
 
+            <com.movtery.zalithlauncher.ui.view.AnimTextView
+                android:id="@+id/btn_virtual_keyboard_settings"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_10sdp"
+                android:background="@drawable/background_item"
+                android:gravity="center"
+                android:paddingVertical="@dimen/_10sdp"
+                android:text="Virtual Keyboard Settings"
+                android:textStyle="bold"
+                app:ripple_for_text="true" />
+
         </LinearLayout>
 
         </LinearLayout>

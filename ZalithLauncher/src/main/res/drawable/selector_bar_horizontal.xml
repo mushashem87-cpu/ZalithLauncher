@@ -3,7 +3,7 @@
     <item>
         <shape>
             <corners android:radius="@dimen/_6sdp" />
-            <solid android:color="@color/button_background"/>
+            <solid android:color="?attr/cl_button_background"/>
         </shape>
     </item>
 </layer-list>

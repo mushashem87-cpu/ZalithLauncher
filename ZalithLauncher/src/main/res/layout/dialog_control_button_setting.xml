@@ -329,6 +329,21 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/editActionSpeed_textView" />
 
+        <!-- MORE ACTIONS (unlimited actions per button; opens a list with + / remove) -->
+        <TextView
+            android:id="@+id/editMoreActions_button"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_4sdp"
+            android:background="@drawable/background_edit_box"
+            android:gravity="center"
+            android:padding="@dimen/_6sdp"
+            android:text="More actions (7+)"
+            android:textColor="@color/primary_text"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/editActionSpeed_editText" />
+
         <!-- ORIENTATION SECTION -->
         <TextView
             android:id="@+id/editOrientation_textView"
@@ -338,7 +353,7 @@
             android:gravity="center"
             android:text="@string/customctrl_orientation"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/editActionSpeed_editText" />
+            app:layout_constraintTop_toBottomOf="@+id/editMoreActions_button" />
 
         <Spinner
             android:id="@+id/editOrientation_spinner"

@@ -7,7 +7,7 @@
         android:width="@dimen/_3sdp">
         <shape>
             <corners android:radius="@dimen/_4sdp" />
-            <solid android:color="@color/settings_category"/>
+            <solid android:color="?attr/cl_settings_category"/>
         </shape>
     </item>
 </layer-list>

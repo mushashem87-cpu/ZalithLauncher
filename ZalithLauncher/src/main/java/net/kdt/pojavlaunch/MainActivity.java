@@ -114,6 +114,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     private ViewControlMenuBinding mControlSettingsBinding;
     private MenuSettingsInitListener mMenuSettingsInitListener;
     private com.movtery.zalithlauncher.feature.cloudmenu.CloudMenu mCloudMenu;
+    private com.movtery.zalithlauncher.feature.keyboard.OnScreenKeyboardOverlay mVirtualKeyboard;
     boolean isInEditor;
 
     private SimpleTextWatcher mInputWatcher;
@@ -178,6 +179,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
         mGameMenuWrapper = new GameMenuViewWrapper(this, v -> onClickedMenu(), true);
         touchCharInput = binding.mainTouchCharInput;
+        mVirtualKeyboard = new com.movtery.zalithlauncher.feature.keyboard.OnScreenKeyboardOverlay(this, binding.contentFrame);
 
         BackgroundManager.setBackgroundImage(this, BackgroundType.IN_GAME, binding.backgroundView, null);
 
@@ -326,6 +328,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         super.onDestroy();
         mMenuSettingsInitListener.closeSpinner();
         if (mCloudMenu != null) mCloudMenu.release();
+        if (mVirtualKeyboard != null) mVirtualKeyboard.release();
         com.movtery.zalithlauncher.feature.voice.MicCleanup.stop();
         CallbackBridge.removeGrabListener(binding.mainTouchpad);
         CallbackBridge.removeGrabListener(binding.mainGameRenderView);
@@ -583,6 +586,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     () -> minecraftVersion.getVersionName()
             );
             mCloudMenu.attachQuickButtons(mQuickRecord, mQuickReplay, mQuickClip);
+            mCloudMenu.setVirtualKeyboardAction(() -> { if (mVirtualKeyboard != null) mVirtualKeyboard.showSettingsDialog(); });
         }
         return mCloudMenu;
     }
@@ -634,6 +638,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             this.binding.quickReplayToggle.setOnClickListener(this);
             this.binding.quickSaveClip.setOnClickListener(this);
             this.binding.quickClips.setOnClickListener(this);
+            this.binding.quickVirtualKeyboard.setOnClickListener(this);
             this.binding.openMemoryInfo.setOnCheckedChangeListener(this);
             this.binding.openMemoryInfoLayout.setOnClickListener(this);
             this.binding.openFpsInfo.setOnCheckedChangeListener(this);
@@ -747,6 +752,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             else if (v == binding.quickRecord) { MainActivity.binding.mainDrawerOptions.closeDrawers(); getCloudMenu().quickToggleRecording(); }
             else if (v == binding.quickReplayToggle) { MainActivity.binding.mainDrawerOptions.closeDrawers(); getCloudMenu().quickToggleReplayBuffer(); }
             else if (v == binding.quickClips) { MainActivity.binding.mainDrawerOptions.closeDrawers(); new com.movtery.zalithlauncher.feature.recorder.ClipsDialog(MainActivity.this).show(); }
+            else if (v == binding.quickVirtualKeyboard) { MainActivity.binding.mainDrawerOptions.closeDrawers(); if (mVirtualKeyboard != null) mVirtualKeyboard.toggleVisible(); }
             else if (v == binding.quickSaveClip) { MainActivity.binding.mainDrawerOptions.closeDrawers(); getCloudMenu().quickSaveClip(); }
             else if (v == binding.openMemoryInfoLayout) MenuUtils.toggleSwitchState(binding.openMemoryInfo);
             else if (v == binding.openFpsInfoLayout) MenuUtils.toggleSwitchState(binding.openFpsInfo);

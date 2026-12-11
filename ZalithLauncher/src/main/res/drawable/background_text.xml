@@ -7,5 +7,5 @@
         android:left="@dimen/_6sdp"
         android:right="@dimen/_6sdp"
         android:top="@dimen/_4sdp" />
-    <solid android:color="@color/text_background_fill"/>
+    <solid android:color="?attr/cl_text_background_fill"/>
 </shape>

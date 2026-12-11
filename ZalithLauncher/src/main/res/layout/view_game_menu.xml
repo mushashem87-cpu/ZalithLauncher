@@ -36,7 +36,7 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/_1sdp"
-                android:background="@color/text_background_fill"/>
+                android:background="?attr/cl_text_background_fill"/>
 
             <com.movtery.zalithlauncher.ui.view.AnimTextView
                 android:id="@+id/quick_record"
@@ -86,7 +86,19 @@
                 android:paddingHorizontal="@dimen/_8sdp"
                 app:ripple_for_text="true"/>
 
-            <com.movtery.zalithlauncher.ui.view.AnimTextView
+                        <com.movtery.zalithlauncher.ui.view.AnimTextView
+                android:id="@+id/quick_virtual_keyboard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_8sdp"
+                android:background="@drawable/background_item"
+                android:text="Virtual Keyboard"
+                android:gravity="center_horizontal"
+                android:paddingVertical="@dimen/_12sdp"
+                android:paddingHorizontal="@dimen/_8sdp"
+                app:ripple_for_text="true"/>
+
+<com.movtery.zalithlauncher.ui.view.AnimTextView
                 android:id="@+id/cloud_menu_button"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -139,7 +151,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/_1sdp"
                 android:layout_marginTop="@dimen/_8sdp"
-                android:background="@color/text_background_fill"/>
+                android:background="?attr/cl_text_background_fill"/>
 
             <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
                 android:id="@+id/open_memory_info_layout"
@@ -291,7 +303,7 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/_1sdp"
-                android:background="@color/text_background_fill"/>
+                android:background="?attr/cl_text_background_fill"/>
 
             <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
                 android:id="@+id/disableGestures_layout"
@@ -533,7 +545,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/_1sdp"
                 android:textStyle="bold"
-                android:background="@color/text_background_fill"/>
+                android:background="?attr/cl_text_background_fill"/>
 
             <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
                 android:id="@+id/enableGyro_layout"
@@ -707,7 +719,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/_1sdp"
                 android:textStyle="bold"
-                android:background="@color/text_background_fill"/>
+                android:background="?attr/cl_text_background_fill"/>
 
             <TextView
                 android:layout_width="match_parent"

@@ -2,13 +2,13 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background_app">
+    android:background="?attr/cl_background_app">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/title_layout"
         android:layout_width="match_parent"
         android:layout_height="@dimen/_35sdp"
-        android:background="@color/background_menu_top"
+        android:background="?attr/cl_background_menu_top"
         app:layout_constraintTop_toTopOf="parent">
 
         <com.movtery.zalithlauncher.ui.view.AnimTextView
@@ -69,7 +69,7 @@
                 android:id="@+id/operate_main_layout"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:background="@color/menu_overlay"
+                android:background="?attr/cl_menu_overlay"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@+id/shadowView2"

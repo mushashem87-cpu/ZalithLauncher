@@ -44,6 +44,7 @@ public class CloudMenu {
     private final BooleanSettingUnit[] hudUnits = new BooleanSettingUnit[6];
     private boolean syncing = false;
     private int currentTab = 0;
+    private Runnable virtualKeyboardAction;
 
     /**
      * @param surfaceSupplier the game surface (for recording)
@@ -83,6 +84,10 @@ public class CloudMenu {
     }
 
     /** Gear-menu quick buttons (Record / Replay Buffer / Save Clip) follow the recorder state. */
+    public void setVirtualKeyboardAction(Runnable action) {
+        this.virtualKeyboardAction = action;
+    }
+
     public void attachQuickButtons(TextView rec, TextView toggle, TextView clip) {
         recording.attachQuickButtons(rec, toggle, clip);
     }
@@ -209,5 +214,12 @@ public class CloudMenu {
         });
         root.findViewById(R.id.button_opacity_remove).setOnClickListener(v -> MenuUtils.adjustSeekbar(seek, -1));
         root.findViewById(R.id.button_opacity_add).setOnClickListener(v -> MenuUtils.adjustSeekbar(seek, 1));
+        View vkBtn = root.findViewById(R.id.btn_virtual_keyboard_settings);
+        if (vkBtn != null) {
+            vkBtn.setOnClickListener(v -> {
+                dialog.dismiss();
+                if (virtualKeyboardAction != null) virtualKeyboardAction.run();
+            });
+        }
     }
 }
