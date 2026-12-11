@@ -222,16 +222,17 @@ public class ClipsDialog {
                 runs[k] = () -> {
                     String baseName = file.getName().replaceAll("\\.mp4$", "");
                     File out = new File(file.getParentFile(), baseName + "_" + sp + "x.mp4");
-                    Toast.makeText(context, "Exporting " + sp + "x...", Toast.LENGTH_SHORT).show();
-                    VideoEditor.exportWithSpeed(file, out, sp, startMs[0], endMs[0], (fOut, ok, msg) -> {
-                        Toast.makeText(context, ok ? ("Saved: " + fOut.getName()) : msg, Toast.LENGTH_LONG).show();
-                        if (ok) showList();
+                    long sMs = startBar.getProgress() * 100L;
+                    long eMs = endBar.getProgress() * 100L;
+                    Toast.makeText(activity, "Exporting " + sp + "x...", Toast.LENGTH_SHORT).show();
+                    VideoEditor.exportWithSpeed(file, out, sp, sMs, eMs, (fOut, ok, msg) -> {
+                        Toast.makeText(activity, ok ? ("Saved: " + fOut.getName()) : msg, Toast.LENGTH_LONG).show();
+                        if (ok) ClipNotice.show(activity, "Speed clip saved", "recordings/" + fOut.getName());
                     });
                 };
             }
-            com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.showMoreMenu(context, "Export Speed", labels, runs);
+            com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.showMoreMenu(activity, "Export Speed", labels, runs);
         });
-        row2.addView(slowMo);
 
         Button delete = button("Delete this clip");
         delete.setOnClickListener(v -> new AlertDialog.Builder(activity)
@@ -250,6 +251,7 @@ public class ClipsDialog {
         side.addView(play);
         side.addView(preview);
         side.addView(save);
+        side.addView(slowMo);
         side.addView(delete);
         side.addView(close);
 
@@ -260,6 +262,7 @@ public class ClipsDialog {
             } catch (Exception ignored) {
             }
         });
+        com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.applyThemeRecursive(root, activity);
         dialog.setContentView(root);
         dialog.show();
         Window w = dialog.getWindow();
