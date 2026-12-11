@@ -485,7 +485,10 @@ public class MinecraftDownloader {
         }
         
         private void verifyFileSha1() throws Exception {
-            boolean trusted = AllSettings.getFastLaunch().getValue() && mTargetPath.isFile() && mTargetPath.length() > 0;
+            // Fast Launch trusts an existing file ONLY if its size matches the manifest size exactly.
+            // (A half-downloaded file has the wrong size, so it is re-downloaded instead of crashing the game.)
+            boolean trusted = AllSettings.getFastLaunch().getValue() && mTargetPath.isFile() && mTargetPath.length() > 0
+                    && (mDownloadSize <= 0 || mTargetPath.length() == mDownloadSize);
             if(mTargetPath.isFile() && mTargetPath.canRead() && (trusted || Tools.compareSHA1(mTargetPath, mTargetSha1))) {
                 finishWithoutDownloading();
             } else {
