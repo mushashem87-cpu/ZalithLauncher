@@ -21,8 +21,6 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.movtery.zalithlauncher.R;
-
 import net.kdt.pojavlaunch.LwjglGlfwKeycode;
 
 import org.lwjgl.glfw.CallbackBridge;
@@ -627,10 +625,7 @@ public class OnScreenKeyboardOverlay {
 
     private int resolveAccentColor(Context ctx) {
         try {
-            TypedValue tv = new TypedValue();
-            if (ctx.getTheme().resolveAttribute(R.attr.cl_accent, tv, true)) {
-                return tv.data;
-            }
+            return com.movtery.zalithlauncher.feature.theme.ThemeManager.accent(ctx);
         } catch (Throwable ignored) {}
         return 0xFFDC143C;
     }

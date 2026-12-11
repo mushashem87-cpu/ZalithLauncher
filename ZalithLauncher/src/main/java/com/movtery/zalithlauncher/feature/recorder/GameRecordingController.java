@@ -115,13 +115,13 @@ public class GameRecordingController {
     }
 
     private void setRecordText(CharSequence text) {
-        com.movtery.zalithlauncher.feature.keyboard.OnScreenKeyboardOverlay.setRecordingActive(recorder != null || replayBuffer != null);
+        com.movtery.zalithlauncher.feature.keyboard.OnScreenKeyboardOverlay.setRecordingActive(recorder != null || replay != null);
         recordButton.setText(text);
         if (quickRecord != null) quickRecord.setText(text);
     }
 
     private void setToggleText(CharSequence text) {
-        com.movtery.zalithlauncher.feature.keyboard.OnScreenKeyboardOverlay.setRecordingActive(recorder != null || replayBuffer != null);
+        com.movtery.zalithlauncher.feature.keyboard.OnScreenKeyboardOverlay.setRecordingActive(recorder != null || replay != null);
         replayToggleButton.setText(text);
         if (quickToggle != null) quickToggle.setText(text);
     }
