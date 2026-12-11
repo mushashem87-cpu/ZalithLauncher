@@ -83,6 +83,19 @@ public class GameRecorder {
 
     private Bitmap bitmap;
     private Rect dstRect;
+    public static native void nativeSetRecorderSurface(Surface surface);
+    public static native void nativeClearRecorderSurface();
+    public static native boolean nativeIsZeroCopyActive();
+
+    private static boolean safeIsZeroCopyActive() {
+        try {
+            return nativeIsZeroCopyActive();
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private volatile boolean zeroCopyAttached = false;
     private volatile boolean running = false;
     private volatile int framesDrawn = 0;
     private long startUptime;
@@ -253,6 +266,14 @@ public class GameRecorder {
 
         running = true;
         startUptime = SystemClock.uptimeMillis();
+        if (source instanceof SurfaceView && !verticalCrop && inputSurface != null) {
+            try {
+                nativeSetRecorderSurface(inputSurface);
+                zeroCopyAttached = true;
+            } catch (Throwable ignored) {
+                zeroCopyAttached = false;
+            }
+        }
 
         drainThread = new Thread(this::drainLoop, "CloudRec-Drain");
         drainThread.start();
@@ -266,6 +287,11 @@ public class GameRecorder {
     private void captureFrame() {
         if (!running) return;
         final long t0 = SystemClock.uptimeMillis();
+        if (zeroCopyAttached && safeIsZeroCopyActive()) {
+            framesDrawn++;
+            scheduleNext(t0);
+            return;
+        }
 
         if (source instanceof SurfaceView) {
             SurfaceView sv = (SurfaceView) source;
@@ -513,6 +539,10 @@ public class GameRecorder {
     public void stop(final StopCallback callback) {
         if (!running) return;
         running = false;
+        if (zeroCopyAttached) {
+            zeroCopyAttached = false;
+            try { nativeClearRecorderSurface(); } catch (Throwable ignored) {}
+        }
 
         new Thread(() -> {
             try {

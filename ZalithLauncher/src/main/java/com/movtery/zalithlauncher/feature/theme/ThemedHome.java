@@ -1,6 +1,6 @@
 package com.movtery.zalithlauncher.feature.theme;
 
-import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -17,7 +17,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-/** Home screen layouts of the 7 themes. Pure views; every action is passed in by the fragment. */
+/** Home screen layouts of the 15 Cloud Launcher themes (7 core + 8 anime girls). */
 public final class ThemedHome {
     public interface Actions {
         void home(int id);
@@ -27,8 +27,8 @@ public final class ThemedHome {
             WALLPAPERS = 5, CLIPS = 6, THEMES = 7, CONTROLS = 8, MORE = 9;
     private static final String[] LABELS = {"Play", "Versions", "Download", "Account", "Settings",
             "Wallpapers", "My Clips", "Themes", "Controls", "More"};
-    private static final String[] ICONS = {"\u25B6", "\u2630", "\u2B07", "\u263A", "\u2699",
-            "\u25A3", "\u25C9", "\u2726", "\u2316", "\u22EF"};
+    private static final String[] RAIL_BADGES = {"PLAY", "VER", "DL", "ACC", "SET",
+            "WALL", "CLIP", "THM", "CTRL", "MORE"};
     private static final int MATCH = ViewGroup.LayoutParams.MATCH_PARENT;
     private static final int WRAP = ViewGroup.LayoutParams.WRAP_CONTENT;
 
@@ -46,17 +46,16 @@ public final class ThemedHome {
         actions = a;
         style = ThemeManager.getStyle(c);
         accent = ThemeManager.accent(c);
-        neon = style == 2 || style == 6;
-        int family = new int[]{0, 1, 2, 3, 1, 0, 2, 0, 1, 3, 0, 0, 1, 2, 3,
-                0, 1, 2, 3, 0, 1, 2, 3}[style];
+        neon = style == 2 || style == 6 || style == 9;
+        int[] families = {0, 1, 2, 3, 1, 0, 2, 0, 1, 2, 3, 0, 1, 2, 3};
+        int family = families[Math.min(style, families.length - 1)];
         root = new FrameLayout(c);
         if (account.getParent() != null) ((ViewGroup) account.getParent()).removeView(account);
         if (neon) neonBar(account);
         else if (family == 1) dock(account);
         else if (family == 3) rail(account);
         else sidebar(account);
-        // Mirrored variants: controls move to the other side / the dock moves to the top
-        if (style == 5 || style == 7 || style == 11 || style == 4 || style == 8) mirror();
+        if (style == 4 || style == 5 || style == 8 || style == 12) mirror();
         animateIn();
     }
 
@@ -74,22 +73,24 @@ public final class ThemedHome {
         LinearLayout page = row();
         LinearLayout side = cardWithAccent(CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_SIDEBAR));
         LinearLayout list = column();
-        list.addView(text("Cloud Launcher", 14, true));
+        TextView brand = text("Cloud Launcher", 14, true);
+        brand.setPadding(dp(8), dp(2), dp(8), dp(6));
+        list.addView(brand);
         for (int id : new int[]{VERSIONS, DOWNLOAD, ACCOUNTS, SETTINGS, WALLPAPERS, THEMES, CONTROLS, CLIPS, MORE})
             list.addView(item(id, true), new LinearLayout.LayoutParams(MATCH, dp(34)));
         side.addView(scroll(list));
-        add(page, side, dp(150), MATCH, 0);
+        add(page, side, dp(156), MATCH, 0);
 
         LinearLayout left = column(), right = column();
-        LinearLayout current = versionCard("MINECRAFT VERSION", true); // built first = shows the real version
+        LinearLayout current = versionCard("MINECRAFT VERSION", true);
         LinearLayout welcome = card();
         welcome.addView(text("Welcome back,", 11, false));
-        welcome.addView(text("Minecraft Java", 28, true));
-        welcome.addView(text("FPS OPTIMIZED   \u2022   REPLAY READY", 10, true));
+        welcome.addView(text("Minecraft Java", 26, true));
+        welcome.addView(text("HIGH FPS  |  REPLAY READY", 10, true));
         add(left, welcome, MATCH, 0, 1);
         add(left, picture(), MATCH, 0, 1);
         add(right, current, MATCH, 0, 1);
-        LinearLayout acc = card();
+        LinearLayout acc = cardWithAccent(CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_ACCOUNT));
         acc.addView(text("ACCOUNT", 10, true));
         acc.addView(account, new LinearLayout.LayoutParams(WRAP, WRAP));
         add(right, acc, MATCH, 0, 1);
@@ -101,6 +102,7 @@ public final class ThemedHome {
     private void dock(View account) {
         LinearLayout page = column();
         LinearLayout top = row();
+        top.setGravity(Gravity.CENTER_VERTICAL);
         add(top, text("Cloud Launcher", 15, true), 0, WRAP, 1);
         top.addView(account, new LinearLayout.LayoutParams(WRAP, WRAP));
         page.addView(top);
@@ -108,24 +110,25 @@ public final class ThemedHome {
         LinearLayout hero = column();
         hero.setGravity(Gravity.CENTER_VERTICAL);
         hero.setPadding(dp(18), 0, 0, 0);
-        hero.addView(text("Minecraft\nJava", 34, true));
+        hero.addView(text("Minecraft\nJava", 32, true));
         versionName = text("", 13, false);
         versionInfo = text("", 11, false);
         hero.addView(versionName);
         hero.addView(versionInfo);
         LinearLayout buttons = row();
-        buttons.addView(play(), new LinearLayout.LayoutParams(dp(130), dp(44)));
-        add(buttons, item(VERSIONS, false), dp(90), dp(44), 0);
+        buttons.setPadding(0, dp(8), 0, 0);
+        buttons.addView(play(), new LinearLayout.LayoutParams(dp(134), dp(44)));
+        add(buttons, item(VERSIONS, false), dp(94), dp(44), 0);
         hero.addView(buttons);
         LinearLayout heroRow = row();
         add(heroRow, scroll(hero), 0, MATCH, 3);
         add(heroRow, picture(), 0, MATCH, 2);
         add(page, heroRow, MATCH, 0, 1);
 
-        LinearLayout bar = card();
+        LinearLayout bar = cardWithAccent(CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_SIDEBAR));
         bar.setOrientation(LinearLayout.HORIZONTAL);
         for (int id : new int[]{VERSIONS, DOWNLOAD, WALLPAPERS, CLIPS, THEMES, CONTROLS, SETTINGS, MORE})
-            bar.addView(item(id, false), new LinearLayout.LayoutParams(dp(70), dp(48)));
+            bar.addView(item(id, false), new LinearLayout.LayoutParams(dp(74), dp(44)));
         HorizontalScrollView hs = new HorizontalScrollView(c);
         hs.addView(bar);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(WRAP, WRAP);
@@ -136,9 +139,10 @@ public final class ThemedHome {
 
     private void neonBar(View account) {
         LinearLayout page = column();
-        LinearLayout bar = card();
+        LinearLayout bar = cardWithAccent(CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_SIDEBAR));
         bar.setOrientation(LinearLayout.HORIZONTAL);
-        bar.addView(text("CLOUD LAUNCHER  ", 14, true));
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.addView(text("CLOUD LAUNCHER  ", 13, true));
         for (int id : new int[]{VERSIONS, DOWNLOAD, ACCOUNTS, WALLPAPERS, THEMES, SETTINGS, MORE})
             bar.addView(item(id, true), new LinearLayout.LayoutParams(WRAP, dp(30)));
         HorizontalScrollView hs = new HorizontalScrollView(c);
@@ -148,17 +152,20 @@ public final class ThemedHome {
 
         LinearLayout middle = row();
         LinearLayout welcome = card();
-        welcome.addView(text("// WELCOME BACK", 10, true));
-        welcome.addView(text("MINECRAFT JAVA", 28, true));
-        welcome.addView(play(), new LinearLayout.LayoutParams(dp(130), dp(42)));
+        welcome.addView(text("LAUNCHER READY", 10, true));
+        welcome.addView(text("MINECRAFT JAVA", 26, true));
+        LinearLayout playWrap = row();
+        playWrap.setPadding(0, dp(8), 0, 0);
+        playWrap.addView(play(), new LinearLayout.LayoutParams(dp(136), dp(42)));
+        welcome.addView(playWrap);
         add(middle, welcome, 0, MATCH, 5);
-        add(middle, versionCard("// VERSION", false), 0, MATCH, 3);
+        add(middle, versionCard("VERSION", false), 0, MATCH, 3);
         add(page, middle, MATCH, 0, 1);
 
         LinearLayout tiles = row();
         for (int id : new int[]{CLIPS, CONTROLS, ACCOUNTS, MORE}) {
             View t = id == ACCOUNTS ? wrapCard(account) : tile(id);
-            add(tiles, t, 0, dp(64), 1);
+            add(tiles, t, 0, dp(58), 1);
         }
         page.addView(tiles);
         root.addView(page, MATCH, MATCH);
@@ -166,21 +173,23 @@ public final class ThemedHome {
 
     private void rail(View account) {
         LinearLayout page = row();
-        LinearLayout side = card();
+        LinearLayout side = cardWithAccent(CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_SIDEBAR));
         LinearLayout list = column();
         for (int id : new int[]{VERSIONS, DOWNLOAD, ACCOUNTS, WALLPAPERS, SETTINGS, MORE}) {
             TextView t = item(id, false);
-            t.setText(ICONS[id]);
-            t.setTextSize(18);
+            t.setText(RAIL_BADGES[id]);
+            t.setTextSize(10);
+            t.setTypeface(Typeface.DEFAULT_BOLD);
             t.setContentDescription(LABELS[id]);
-            list.addView(t, new LinearLayout.LayoutParams(dp(40), dp(44)));
+            list.addView(t, new LinearLayout.LayoutParams(dp(48), dp(42)));
         }
         side.addView(scroll(list));
-        add(page, side, dp(60), MATCH, 0);
+        add(page, side, dp(68), MATCH, 0);
 
         LinearLayout main = column();
         LinearLayout top = row();
-        add(top, text("Welcome back\nCloud Launcher", 15, true), 0, WRAP, 1);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        add(top, text("Cloud Launcher", 15, true), 0, WRAP, 1);
         top.addView(account, new LinearLayout.LayoutParams(WRAP, WRAP));
         main.addView(top);
         LinearLayout middle = row();
@@ -188,7 +197,7 @@ public final class ThemedHome {
         add(middle, picture(), 0, MATCH, 2);
         add(main, middle, MATCH, 0, 1);
         LinearLayout tiles = row();
-        for (int id : new int[]{CLIPS, CONTROLS, THEMES}) add(tiles, tile(id), 0, dp(64), 1);
+        for (int id : new int[]{CLIPS, CONTROLS, THEMES}) add(tiles, tile(id), 0, dp(56), 1);
         main.addView(tiles);
         add(page, main, 0, MATCH, 1);
         root.addView(page, MATCH, MATCH);
@@ -210,39 +219,40 @@ public final class ThemedHome {
         for (int i = 0; i < page.getChildCount(); i++) {
             View v = page.getChildAt(i);
             v.setAlpha(0f);
-            if (style % 3 == 0) v.setTranslationY(dp(40));
-            else if (style % 3 == 1) v.setTranslationX(dp(-60));
+            if (style % 3 == 0) v.setTranslationY(dp(24));
+            else if (style % 3 == 1) v.setTranslationX(dp(-36));
             else {
-                v.setScaleX(.85f);
-                v.setScaleY(.85f);
+                v.setScaleX(.92f);
+                v.setScaleY(.92f);
             }
             v.animate().alpha(1f).translationX(0).translationY(0).scaleX(1f).scaleY(1f)
-                    .setStartDelay(90L * i).setDuration(420).start();
+                    .setStartDelay(60L * i).setDuration(320).start();
         }
     }
 
-    /** Every theme has its own outline: {topLeft, topRight, bottomRight, bottomLeft}. */
+    /** Outline corner radii per theme (15 themes): {topLeft, topRight, bottomRight, bottomLeft}. */
     private float[] corners(boolean button) {
-        int[][] shapes = {{18, 18, 18, 18}, {2, 28, 2, 28}, {3, 3, 3, 3}, {30, 30, 30, 30}, {26, 4, 26, 4},
-                {14, 14, 14, 14}, {0, 14, 0, 14}, {32, 32, 8, 32}, {4, 22, 4, 22}, {24, 24, 4, 4},
-                {10, 10, 10, 10}, {36, 8, 36, 8}, {0, 0, 22, 22}, {40, 40, 40, 6}, {2, 24, 2, 2},
-                {20, 4, 20, 4}, {28, 28, 28, 28}, {2, 14, 2, 14}, {34, 12, 34, 12}, {22, 22, 6, 22},
-                {6, 30, 6, 30}, {26, 26, 26, 26}, {30, 6, 30, 6}};
+        int[][] shapes = {
+                {16, 16, 16, 16}, {4, 24, 4, 24}, {4, 4, 4, 4}, {26, 26, 26, 26},
+                {22, 6, 22, 6}, {14, 14, 14, 14}, {2, 16, 2, 16},
+                {20, 6, 20, 6}, {24, 24, 24, 24}, {4, 14, 4, 14}, {26, 10, 26, 10},
+                {20, 20, 6, 20}, {8, 24, 8, 24}, {22, 22, 22, 22}, {24, 8, 24, 8}
+        };
+        int idx = Math.min(style, shapes.length - 1);
         float[] r = new float[8];
-        for (int i = 0; i < 8; i++) r[i] = dp(shapes[style][i / 2]) * (button ? .8f : 1f);
+        for (int i = 0; i < 8; i++) r[i] = dp(shapes[idx][i / 2]) * (button ? .8f : 1f);
         return r;
     }
 
     private Typeface font() {
         if (neon) return Typeface.create(Typeface.MONOSPACE, Typeface.BOLD);
-        if (style == 12 || style == 4) return Typeface.create(Typeface.SERIF, Typeface.BOLD);
-        if (style == 7 || style == 13) return Typeface.create("casual", Typeface.BOLD);
-        if (style == 8 || style == 14) return Typeface.create("sans-serif-condensed", Typeface.BOLD_ITALIC);
+        if (style == 4 || style == 7 || style == 11) return Typeface.create(Typeface.SERIF, Typeface.BOLD);
+        if (style == 8 || style == 14) return Typeface.create("sans-serif-condensed", Typeface.BOLD);
         return Typeface.DEFAULT_BOLD;
     }
 
     private View picture() {
-        if (style >= 13) return new View(c); // the wallpaper character stays visible
+        if (style >= 7) return new View(c); // keep the anime girl wallpaper clear
 
         FrameLayout box = new FrameLayout(c);
         box.setBackground(card().getBackground());
@@ -264,7 +274,7 @@ public final class ThemedHome {
             image.setImageDrawable(d);
             box.addView(image, MATCH, MATCH);
         } else {
-            TextView hint = text("+  My picture\n(anime image or GIF)", 12, true);
+            TextView hint = text("+  My picture\n(image or GIF)", 12, true);
             hint.setGravity(Gravity.CENTER);
             box.addView(hint, MATCH, MATCH);
         }
@@ -277,16 +287,18 @@ public final class ThemedHome {
         card.addView(text(title, 10, true));
         LinearLayout line = row();
         line.setGravity(Gravity.CENTER_VERTICAL);
+        line.setPadding(0, dp(4), 0, dp(4));
         TextView name = text("", 15, true);
         name.setSingleLine(true);
         name.setEllipsize(TextUtils.TruncateAt.END);
         TextView info = text("", 11, false);
-        // The sidebar layout has two version cards: only the first one is kept in sync with the icon
         if (versionName == null) {
             versionName = name;
             versionInfo = info;
             versionIcon = new ImageView(c);
-            line.addView(versionIcon, new LinearLayout.LayoutParams(dp(36), dp(36)));
+            LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(36), dp(36));
+            ilp.setMarginEnd(dp(8));
+            line.addView(versionIcon, ilp);
         } else {
             name.setText("Change version");
             info.setText("Tap to open the list");
@@ -299,51 +311,43 @@ public final class ThemedHome {
         card.addView(line);
         if (withPlay) {
             add(card, new View(c), MATCH, 0, 1);
-            card.addView(play(), new LinearLayout.LayoutParams(MATCH, dp(40)));
+            card.addView(play(), new LinearLayout.LayoutParams(MATCH, dp(42)));
         }
         return card;
     }
 
     private TextView play() {
-        TextView t = text("\u25B6  PLAY", 15, true);
+        TextView t = text("PLAY", 15, true);
         t.setGravity(Gravity.CENTER);
+        t.setLetterSpacing(0.08f);
         int playAcc = CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_PLAY);
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{blend(playAcc, Color.WHITE, .25f), blend(playAcc, Color.BLACK, .25f)});
+                new int[]{blend(playAcc, Color.WHITE, .22f), blend(playAcc, Color.BLACK, .28f)});
         g.setCornerRadii(corners(true));
-        if (style % 3 == 1) g.setStroke(dp(2), Color.WHITE);
+        g.setStroke(dp(1), alpha(Color.WHITE, 90));
         t.setBackground(g);
-        android.animation.ObjectAnimator pulse = android.animation.ObjectAnimator.ofFloat(t, View.ALPHA, 1f, .72f);
-        pulse.setDuration(900 + style * 40L);
-        pulse.setRepeatCount(android.animation.ValueAnimator.INFINITE);
-        pulse.setRepeatMode(android.animation.ValueAnimator.REVERSE);
-        t.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
-            @Override
-            public void onViewAttachedToWindow(View v) {
-                pulse.start();
-            }
-
-            @Override
-            public void onViewDetachedFromWindow(View v) {
-                pulse.cancel();
-            }
-        });
         t.setElevation(dp(4));
         t.setOnClickListener(v -> actions.home(PLAY));
         return t;
     }
 
     private TextView item(int id, boolean inline) {
-        TextView t = text(inline ? ICONS[id] + "  " + LABELS[id] : ICONS[id] + "\n" + LABELS[id], inline ? 12 : 10, true);
+        TextView t = text(LABELS[id], inline ? 12 : 11, true);
         t.setGravity(inline ? Gravity.CENTER_VERTICAL : Gravity.CENTER);
-        t.setPadding(dp(8), 0, dp(8), 0);
+        t.setPadding(dp(10), 0, dp(10), 0);
         if (id == VERSIONS) {
             int vAcc = CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_VERSION);
             GradientDrawable tint = new GradientDrawable();
-            tint.setColor(alpha(vAcc, 110));
+            tint.setColor(alpha(vAcc, 95));
             tint.setCornerRadii(corners(true));
-            tint.setStroke(dp(1), vAcc);
+            tint.setStroke(dp(1), alpha(vAcc, 210));
             t.setBackground(tint);
+        } else if (id == MORE) {
+            GradientDrawable moreBg = new GradientDrawable();
+            moreBg.setColor(0x20FFFFFF);
+            moreBg.setCornerRadii(corners(true));
+            moreBg.setStroke(dp(1), alpha(accent, 140));
+            t.setBackground(moreBg);
         }
         t.setOnClickListener(v -> actions.home(id));
         return t;
@@ -351,6 +355,7 @@ public final class ThemedHome {
 
     private View tile(int id) {
         LinearLayout card = card();
+        card.setGravity(Gravity.CENTER);
         card.addView(item(id, true), new LinearLayout.LayoutParams(MATCH, MATCH));
         return card;
     }
@@ -365,32 +370,24 @@ public final class ThemedHome {
     private LinearLayout cardWithAccent(int cardAccent) {
         LinearLayout l = column();
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{
-                alpha(blend(cardAccent, Color.BLACK, neon ? .85f : .45f), neon ? 190 : 125),
-                alpha(blend(cardAccent, Color.BLACK, .85f), neon ? 190 : 140)});
+                alpha(blend(cardAccent, Color.BLACK, neon ? .86f : .62f), neon ? 205 : 155),
+                alpha(blend(cardAccent, Color.BLACK, .88f), neon ? 215 : 175)});
         g.setCornerRadii(corners(false));
-        g.setStroke(dp(1), neon ? alpha(cardAccent, 150) : 0x38FFFFFF);
+        g.setStroke(dp(1), neon ? alpha(cardAccent, 165) : alpha(cardAccent, 110));
         l.setBackground(g);
         l.setPadding(dp(10), dp(8), dp(10), dp(8));
         return l;
     }
 
     private LinearLayout card() {
-        LinearLayout l = column();
-        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{
-                alpha(blend(accent, Color.BLACK, neon ? .85f : .45f), neon ? 190 : 125),
-                alpha(blend(accent, Color.BLACK, .85f), neon ? 190 : 140)});
-        g.setCornerRadii(corners(false));
-        g.setStroke(dp(1), neon ? alpha(accent, 150) : 0x38FFFFFF);
-        l.setBackground(g);
-        l.setPadding(dp(10), dp(8), dp(10), dp(8));
-        return l;
+        return cardWithAccent(accent);
     }
 
     private TextView text(String s, int sp, boolean bold) {
         TextView t = new TextView(c);
         t.setText(s);
         t.setTextSize(sp);
-        t.setTextColor(bold ? Color.WHITE : 0xB3FFFFFF);
+        t.setTextColor(bold ? Color.WHITE : 0xCCFFFFFF);
         if (bold) t.setTypeface(font());
         return t;
     }
@@ -433,6 +430,6 @@ public final class ThemedHome {
     }
 
     public static void more(Context c, String[] names, Runnable[] runs) {
-        new AlertDialog.Builder(c).setTitle("More").setItems(names, (d, i) -> runs[i].run()).show();
+        ScreenThemeHelper.showMoreMenu(c, "More", names, runs);
     }
 }

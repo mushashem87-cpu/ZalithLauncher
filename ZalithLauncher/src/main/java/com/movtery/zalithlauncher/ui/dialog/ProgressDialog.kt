@@ -19,6 +19,7 @@ class ProgressDialog(
         super.onCreate(savedInstanceState)
 
         setContentView(binding.root)
+        com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.applyThemeRecursive(binding.root, context)
         setCancelable(false)
 
         binding.progressBar.setMax(1000)

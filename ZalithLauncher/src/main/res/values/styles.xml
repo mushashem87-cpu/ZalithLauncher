@@ -35,6 +35,10 @@
         <item name="cl_text_background_fill">@color/text_background_fill</item>
         <item name="cl_settings_category">@color/settings_category</item>
         <item name="cl_favorite_color">@color/favorite_color</item>
+        <item name="colorPrimary">@color/settings_category</item>
+        <item name="colorPrimaryDark">@color/background_status_bar</item>
+        <item name="colorAccent">@color/settings_category</item>
+        <item name="colorControlActivated">@color/settings_category</item>
     </style>
 
     <style name="CustomDialogStyle" parent="Theme.AppCompat.Light.Dialog">

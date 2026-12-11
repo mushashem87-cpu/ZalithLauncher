@@ -37,6 +37,7 @@ class SplashActivity : BaseActivity() {
 
         binding = ActivitySplashBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.applyThemeRecursive(binding.root, this)
 
         binding.titleText.text = InfoDistributor.APP_NAME
         binding.recyclerView.apply {

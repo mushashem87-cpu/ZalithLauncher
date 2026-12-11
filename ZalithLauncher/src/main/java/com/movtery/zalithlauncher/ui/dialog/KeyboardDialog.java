@@ -168,6 +168,54 @@ public class KeyboardDialog extends FullScreenDialog implements View.OnClickList
         if (!showSpecialButtons) {
             binding.specialKey.setVisibility(View.GONE);
         }
+        applyThemeColors(buttons, specialButtons);
+    }
+
+    private void applyThemeColors(List<View> buttons, List<View> specialButtons) {
+        try {
+            Context c = getContext();
+            int accent = com.movtery.zalithlauncher.feature.theme.ThemeManager.accent(c);
+            binding.getRoot().setBackground(com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.glassCard(c, accent, 14, true));
+            for (View v : buttons) styleKeyView(v, accent);
+            for (View v : specialButtons) styleKeyView(v, accent);
+            styleActionBtn(binding.send, accent, true);
+            styleActionBtn(binding.close, accent, false);
+            styleActionBtn(binding.close1, accent, false);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void styleKeyView(View v, int accent) {
+        if (v == null) return;
+        Context c = getContext();
+        int r = com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.dp(c, 6);
+        android.graphics.drawable.GradientDrawable normal = new android.graphics.drawable.GradientDrawable();
+        normal.setColor(0x28FFFFFF);
+        normal.setCornerRadius(r);
+        normal.setStroke(com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.dp(c, 1),
+                com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.alpha(accent, 110));
+
+        android.graphics.drawable.GradientDrawable active = new android.graphics.drawable.GradientDrawable();
+        active.setColor(accent);
+        active.setCornerRadius(r);
+        active.setStroke(com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.dp(c, 1), android.graphics.Color.WHITE);
+
+        android.graphics.drawable.StateListDrawable sld = new android.graphics.drawable.StateListDrawable();
+        sld.addState(new int[]{android.R.attr.state_selected}, active);
+        sld.addState(new int[]{android.R.attr.state_pressed}, active);
+        sld.addState(new int[]{}, normal);
+        v.setBackground(sld);
+        if (v instanceof android.widget.TextView) {
+            ((android.widget.TextView) v).setTextColor(android.graphics.Color.WHITE);
+        }
+    }
+
+    private void styleActionBtn(View v, int accent, boolean filled) {
+        if (v == null) return;
+        Context c = getContext();
+        v.setBackground(filled
+                ? com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.accentButton(c, accent, 8)
+                : com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.glassCard(c, accent, 8, true));
     }
 
     @Override

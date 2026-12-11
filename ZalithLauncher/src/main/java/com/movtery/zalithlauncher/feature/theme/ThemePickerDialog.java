@@ -17,7 +17,7 @@ import androidx.appcompat.widget.SwitchCompat;
 
 import com.movtery.zalithlauncher.R;
 
-/** "Themes" dialog: 7 cards + "Animated background" switch. Built in code, so no layout file is needed. */
+/** Themes picker dialog: 7 Core + 8 Anime Girl themes, Card Mix, Presets, and Animated switch. */
 public final class ThemePickerDialog {
     private ThemePickerDialog() {
     }
@@ -28,12 +28,15 @@ public final class ThemePickerDialog {
 
     public static void show(final Activity activity) {
         try {
+            final int current = ThemeManager.getStyle(activity);
+            final int accent = ThemeManager.ACCENTS[current];
             final Dialog dialog = new Dialog(activity, R.style.CustomDialogStyle);
             dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
 
             LinearLayout root = new LinearLayout(activity);
             root.setOrientation(LinearLayout.VERTICAL);
             root.setPadding(dp(activity, 16), dp(activity, 14), dp(activity, 16), dp(activity, 14));
+            root.setBackground(ScreenThemeHelper.glassCard(activity, accent, 16, true));
 
             TextView title = new TextView(activity);
             title.setText("Themes");
@@ -43,82 +46,51 @@ public final class ThemePickerDialog {
             root.addView(title);
 
             TextView hint = new TextView(activity);
-            hint.setText("Pick a look. The screens and the wallpaper change together.");
+            hint.setText("Select a theme to update all launcher screens and wallpaper.");
             hint.setTextColor(0xB3FFFFFF);
             hint.setTextSize(12);
-            hint.setPadding(0, dp(activity, 2), 0, dp(activity, 8));
+            hint.setPadding(0, dp(activity, 2), 0, dp(activity, 10));
             root.addView(hint);
 
-            TextView mixBtn = new TextView(activity);
-            mixBtn.setText(CardThemeManager.isMixEnabled(activity)
-                    ? "✦ Mix Card Themes (Active - Tap to Edit)"
-                    : "✦ Mix Card Themes (Play / Version / Account)");
-            mixBtn.setTextColor(Color.WHITE);
-            mixBtn.setTextSize(13);
-            mixBtn.setTypeface(Typeface.DEFAULT_BOLD);
-            mixBtn.setGravity(Gravity.CENTER);
-            mixBtn.setPadding(dp(activity, 12), dp(activity, 9), dp(activity, 12), dp(activity, 9));
-            GradientDrawable mixBg = new GradientDrawable();
-            mixBg.setColor(0x28FFFFFF);
-            mixBg.setCornerRadius(dp(activity, 10));
-            mixBg.setStroke(dp(activity, 1), ThemeManager.accent(activity));
-            mixBtn.setBackground(mixBg);
-            LinearLayout.LayoutParams mixLp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            mixLp.bottomMargin = dp(activity, 6);
+            LinearLayout topActions = new LinearLayout(activity);
+            topActions.setOrientation(LinearLayout.HORIZONTAL);
+
+            TextView mixBtn = makeTopChip(activity,
+                    CardThemeManager.isMixEnabled(activity) ? "Card Mix (Active)" : "Card Mix",
+                    accent);
             mixBtn.setOnClickListener(v -> {
                 dialog.dismiss();
                 showCardMixDialog(activity);
             });
-            root.addView(mixBtn, mixLp);
 
-            final int current = ThemeManager.getStyle(activity);
+            TextView presetsBtn = makeTopChip(activity, "Presets", accent);
+            presetsBtn.setOnClickListener(v -> {
+                dialog.dismiss();
+                ThemePresetsDialog.show(activity);
+            });
+
+            LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            mlp.setMarginEnd(dp(activity, 6));
+            topActions.addView(mixBtn, mlp);
+            topActions.addView(presetsBtn, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            LinearLayout.LayoutParams talp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            talp.bottomMargin = dp(activity, 8);
+            root.addView(topActions, talp);
+
             LinearLayout list = new LinearLayout(activity);
             list.setOrientation(LinearLayout.VERTICAL);
 
-            for (int i = 0; i < ThemeManager.NAMES.length; i++) {
-                final int index = i;
-                LinearLayout row = new LinearLayout(activity);
-                row.setOrientation(LinearLayout.HORIZONTAL);
-                row.setGravity(Gravity.CENTER_VERTICAL);
-                row.setPadding(dp(activity, 12), dp(activity, 10), dp(activity, 12), dp(activity, 10));
-                GradientDrawable bg = new GradientDrawable();
-                bg.setCornerRadius(dp(activity, 12));
-                bg.setColor(index == current ? 0x40FFFFFF : 0x1AFFFFFF);
-                bg.setStroke(dp(activity, 1), index == current ? ThemeManager.ACCENTS[index] : 0x33FFFFFF);
-                row.setBackground(bg);
+            list.addView(sectionHeader(activity, "Core Themes", accent));
+            for (int i = 0; i < 7; i++) {
+                list.addView(themeRow(activity, dialog, i, current));
+            }
 
-                View dot = new View(activity);
-                GradientDrawable dotBg = new GradientDrawable();
-                dotBg.setShape(GradientDrawable.OVAL);
-                dotBg.setColor(ThemeManager.ACCENTS[index]);
-                dot.setBackground(dotBg);
-                row.addView(dot, new LinearLayout.LayoutParams(dp(activity, 22), dp(activity, 22)));
-
-                TextView name = new TextView(activity);
-                name.setText((index + 1) + "  " + ThemeManager.NAMES[index]);
-                name.setTextColor(Color.WHITE);
-                name.setTextSize(15);
-                LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-                nlp.setMarginStart(dp(activity, 12));
-                row.addView(name, nlp);
-
-                if (index == current) {
-                    TextView sel = new TextView(activity);
-                    sel.setText("Selected");
-                    sel.setTextColor(ThemeManager.ACCENTS[index]);
-                    sel.setTextSize(12);
-                    row.addView(sel);
-                }
-
-                row.setOnClickListener(v -> {
-                    CardThemeManager.resetMix(activity);
-                    dialog.dismiss();
-                    ThemeManager.select(activity, index);
-                });
-                LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                rlp.topMargin = dp(activity, 8);
-                list.addView(row, rlp);
+            TextView animeHeader = sectionHeader(activity, "Anime Themes", accent);
+            animeHeader.setPadding(dp(activity, 2), dp(activity, 12), 0, dp(activity, 2));
+            list.addView(animeHeader);
+            for (int i = 7; i < ThemeManager.NAMES.length; i++) {
+                list.addView(themeRow(activity, dialog, i, current));
             }
 
             ScrollView scroll = new ScrollView(activity);
@@ -129,6 +101,7 @@ public final class ThemePickerDialog {
             animated.setText("Animated background");
             animated.setTextColor(Color.WHITE);
             animated.setChecked(ThemeManager.isAnimated(activity));
+            ScreenThemeHelper.tintSwitch(animated, accent);
             animated.setOnCheckedChangeListener((b, checked) -> {
                 ThemeManager.setAnimated(activity, checked);
                 try {
@@ -137,18 +110,16 @@ public final class ThemePickerDialog {
                 }
             });
             LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            alp.topMargin = dp(activity, 12);
+            alp.topMargin = dp(activity, 10);
             root.addView(animated, alp);
 
             TextView close = new TextView(activity);
             close.setText("Close");
             close.setTextColor(Color.WHITE);
+            close.setTypeface(Typeface.DEFAULT_BOLD);
             close.setGravity(Gravity.CENTER);
             close.setPadding(0, dp(activity, 10), 0, dp(activity, 10));
-            GradientDrawable cbg = new GradientDrawable();
-            cbg.setCornerRadius(dp(activity, 10));
-            cbg.setColor(ThemeManager.ACCENTS[current]);
-            close.setBackground(cbg);
+            close.setBackground(ScreenThemeHelper.accentButton(activity, accent, 10));
             close.setOnClickListener(v -> dialog.dismiss());
             LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             clp.topMargin = dp(activity, 10);
@@ -157,8 +128,9 @@ public final class ThemePickerDialog {
             dialog.setContentView(root);
             Window w = dialog.getWindow();
             if (w != null) {
-                int width = Math.min(dp(activity, 380), (int) (activity.getResources().getDisplayMetrics().widthPixels * 0.9f));
-                int height = (int) (activity.getResources().getDisplayMetrics().heightPixels * 0.92f);
+                w.setBackgroundDrawableResource(android.R.color.transparent);
+                int width = Math.min(dp(activity, 400), (int) (activity.getResources().getDisplayMetrics().widthPixels * 0.92f));
+                int height = (int) (activity.getResources().getDisplayMetrics().heightPixels * 0.90f);
                 w.setLayout(width, height);
             }
             dialog.show();
@@ -166,37 +138,118 @@ public final class ThemePickerDialog {
         }
     }
 
-    private static void showCardMixDialog(final Activity activity) {
-        String[] items = new String[CardThemeManager.SLOT_NAMES.length];
-        for (int i = 0; i < items.length; i++) {
-            int t = CardThemeManager.getSlotTheme(activity, i);
-            items[i] = CardThemeManager.SLOT_NAMES[i] + ": " + ThemeManager.NAMES[t];
+    private static TextView makeTopChip(Activity a, String label, int accent) {
+        TextView btn = new TextView(a);
+        btn.setText(label);
+        btn.setTextColor(Color.WHITE);
+        btn.setTextSize(13);
+        btn.setTypeface(Typeface.DEFAULT_BOLD);
+        btn.setGravity(Gravity.CENTER);
+        btn.setPadding(dp(a, 10), dp(a, 9), dp(a, 10), dp(a, 9));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(0x26FFFFFF);
+        bg.setCornerRadius(dp(a, 10));
+        bg.setStroke(dp(a, 1), ScreenThemeHelper.alpha(accent, 180));
+        btn.setBackground(bg);
+        return btn;
+    }
+
+    private static TextView sectionHeader(Activity a, String label, int accent) {
+        TextView tv = new TextView(a);
+        tv.setText(label);
+        tv.setTextColor(ScreenThemeHelper.blend(accent, Color.WHITE, 0.45f));
+        tv.setTextSize(11);
+        tv.setTypeface(Typeface.DEFAULT_BOLD);
+        tv.setLetterSpacing(0.08f);
+        tv.setPadding(dp(a, 2), dp(a, 4), 0, dp(a, 2));
+        return tv;
+    }
+
+    private static View themeRow(final Activity activity, final Dialog dialog, final int index, int current) {
+        LinearLayout row = new LinearLayout(activity);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(activity, 12), dp(activity, 10), dp(activity, 12), dp(activity, 10));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(dp(activity, 11));
+        bg.setColor(index == current ? 0x38FFFFFF : 0x18FFFFFF);
+        bg.setStroke(dp(activity, 1), index == current ? ThemeManager.ACCENTS[index] : 0x28FFFFFF);
+        row.setBackground(bg);
+
+        View dot = new View(activity);
+        GradientDrawable dotBg = new GradientDrawable();
+        dotBg.setShape(GradientDrawable.OVAL);
+        dotBg.setColor(ThemeManager.ACCENTS[index]);
+        dot.setBackground(dotBg);
+        row.addView(dot, new LinearLayout.LayoutParams(dp(activity, 18), dp(activity, 18)));
+
+        TextView name = new TextView(activity);
+        name.setText((index + 1) + ".  " + ThemeManager.NAMES[index]);
+        name.setTextColor(Color.WHITE);
+        name.setTextSize(14);
+        name.setTypeface(index == current ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        nlp.setMarginStart(dp(activity, 12));
+        row.addView(name, nlp);
+
+        if (index == current) {
+            TextView sel = new TextView(activity);
+            sel.setText("Active");
+            sel.setTextColor(ThemeManager.ACCENTS[index]);
+            sel.setTextSize(11);
+            sel.setTypeface(Typeface.DEFAULT_BOLD);
+            row.addView(sel);
         }
-        new android.app.AlertDialog.Builder(activity)
-                .setTitle("Mix Card Themes")
-                .setItems(items, (d, slot) -> showSlotThemePicker(activity, slot))
-                .setNeutralButton("Reset Mix", (d, w) -> {
-                    CardThemeManager.resetMix(activity);
-                    try { activity.recreate(); } catch (Throwable ignored) {}
-                })
-                .setPositiveButton("Done", (d, w) -> {
-                    try { activity.recreate(); } catch (Throwable ignored) {}
-                })
-                .show();
+
+        row.setOnClickListener(v -> {
+            CardThemeManager.resetMix(activity);
+            dialog.dismiss();
+            ThemeManager.select(activity, index);
+        });
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        rlp.topMargin = dp(activity, 6);
+        row.setLayoutParams(rlp);
+        return row;
+    }
+
+    private static void showCardMixDialog(final Activity activity) {
+        String[] items = new String[CardThemeManager.SLOT_NAMES.length + 1];
+        Runnable[] runs = new Runnable[items.length];
+        for (int i = 0; i < CardThemeManager.SLOT_NAMES.length; i++) {
+            final int slot = i;
+            int t = CardThemeManager.getSlotTheme(activity, i);
+            items[i] = CardThemeManager.SLOT_NAMES[i] + "  -  " + ThemeManager.NAMES[t];
+            runs[i] = () -> showSlotThemePicker(activity, slot);
+        }
+        items[items.length - 1] = "Reset All Slots to Default";
+        runs[runs.length - 1] = () -> {
+            CardThemeManager.resetMix(activity);
+            try {
+                activity.recreate();
+            } catch (Throwable ignored) {
+            }
+        };
+        ScreenThemeHelper.showMoreMenu(activity, "Mix Card Themes", items, runs);
     }
 
     private static void showSlotThemePicker(final Activity activity, final int slot) {
-        new android.app.AlertDialog.Builder(activity)
-                .setTitle("Theme for " + CardThemeManager.SLOT_NAMES[slot])
-                .setItems(ThemeManager.NAMES, (d, themeIdx) -> {
-                    CardThemeManager.setSlotTheme(activity, slot, themeIdx);
-                    if (slot == CardThemeManager.SLOT_BG) {
-                        ThemeManager.select(activity, themeIdx);
-                        return;
+        String[] items = new String[ThemeManager.NAMES.length];
+        Runnable[] runs = new Runnable[ThemeManager.NAMES.length];
+        for (int i = 0; i < ThemeManager.NAMES.length; i++) {
+            final int themeIdx = i;
+            items[i] = (i + 1) + ". " + ThemeManager.NAMES[i];
+            runs[i] = () -> {
+                CardThemeManager.setSlotTheme(activity, slot, themeIdx);
+                if (slot == CardThemeManager.SLOT_BG) {
+                    ThemeManager.select(activity, themeIdx);
+                } else {
+                    try {
+                        activity.recreate();
+                    } catch (Throwable ignored) {
                     }
-                    showCardMixDialog(activity);
-                })
-                .setNegativeButton("Back", (d, w) -> showCardMixDialog(activity))
-                .show();
+                }
+            };
+        }
+        ScreenThemeHelper.showMoreMenu(activity, "Theme for " + CardThemeManager.SLOT_NAMES[slot], items, runs);
     }
 }

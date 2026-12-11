@@ -82,6 +82,7 @@ public class EditControlPopup {
     private final View[] mMappingPlusViews = new View[3];
     private TextView mActionSpeedTextView;
     private TextView mMoreActionsButton;
+    private android.widget.LinearLayout mExtraActionsContainer;
     private EditText mActionSpeedEditText;
     protected SeekBar mStrokeWidthSeekbar, mCornerRadiusSeekbar, mAlphaSeekbar;
     protected TextView mStrokePercentTextView, mCornerRadiusPercentTextView, mAlphaPercentTextView;
@@ -320,6 +321,7 @@ public class EditControlPopup {
         mActionSpeedTextView.setVisibility(GONE);
         mActionSpeedEditText.setVisibility(GONE);
         mMoreActionsButton.setVisibility(GONE);
+        if (mExtraActionsContainer != null) mExtraActionsContainer.setVisibility(GONE);
     }
 
     /**
@@ -425,8 +427,10 @@ public class EditControlPopup {
         mMappingPlusViews[2] = mScrollView.findViewById(R.id.editMapping_plus_5);
         mActionSpeedTextView = mScrollView.findViewById(R.id.editActionSpeed_textView);
         mActionSpeedEditText = mScrollView.findViewById(R.id.editActionSpeed_editText);
+        mExtraActionsContainer = mScrollView.findViewById(R.id.editExtraActions_container);
         mMoreActionsButton = mScrollView.findViewById(R.id.editMoreActions_button);
-        mMoreActionsButton.setOnClickListener(v -> showMoreActions());
+        mMoreActionsButton.setOnClickListener(v -> addInlineExtraAction());
+        com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.applyThemeRecursive(mScrollView, context);
         mOrientationSpinner = mScrollView.findViewById(R.id.editOrientation_spinner);
         mStrokeWidthSeekbar = mScrollView.findViewById(R.id.editStrokeWidth_seekbar);
         mCornerRadiusSeekbar = mScrollView.findViewById(R.id.editCornerRadius_seekbar);
@@ -656,7 +660,8 @@ public class EditControlPopup {
 
     private void updateMoreActionsText(int total) {
         int extra = Math.max(0, total - ControlData.KEYCODE_SLOTS);
-        mMoreActionsButton.setText(extra == 0 ? "More actions (7+)" : "More actions (+" + extra + ")");
+        mMoreActionsButton.setText(extra == 0 ? "+ Add Key Action" : "+ Add Key Action (" + total + " total)");
+        rebuildInlineExtraActions();
     }
 
     private int positionForKeycode(int keycode) {
@@ -667,6 +672,95 @@ public class EditControlPopup {
     private int keycodeForPosition(int position) {
         if (position < mSpecialArray.size()) return position - mSpecialArray.size();
         return EfficientAndroidLWJGLKeycode.getValueByIndex(position - mSpecialArray.size());
+    }
+
+    private void addInlineExtraAction() {
+        if (mCurrentlyEditedButton == null) return;
+        ControlData props = mCurrentlyEditedButton.getProperties();
+        props.ensureKeycodeSlots();
+        if (props.keycodes.length >= ControlData.MAX_KEYCODES) return;
+        int[] arr = new int[props.keycodes.length + 1];
+        System.arraycopy(props.keycodes, 0, arr, 0, props.keycodes.length);
+        arr[props.keycodes.length] = 0;
+        props.keycodes = arr;
+        updateMoreActionsText(arr.length);
+    }
+
+    private void rebuildInlineExtraActions() {
+        if (mExtraActionsContainer == null) return;
+        mExtraActionsContainer.removeAllViews();
+        if (mCurrentlyEditedButton == null) return;
+        ControlData props = mCurrentlyEditedButton.getProperties();
+        if (props.keycodes == null || props.keycodes.length <= ControlData.KEYCODE_SLOTS) {
+            mExtraActionsContainer.setVisibility(GONE);
+            return;
+        }
+        mExtraActionsContainer.setVisibility(VISIBLE);
+        float d = context.getResources().getDisplayMetrics().density;
+        int accent = com.movtery.zalithlauncher.feature.theme.ThemeManager.accent(context);
+        for (int i = ControlData.KEYCODE_SLOTS; i < props.keycodes.length; i++) {
+            final int slotIdx = i;
+            android.widget.LinearLayout row = new android.widget.LinearLayout(context);
+            row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+            row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            android.widget.LinearLayout.LayoutParams rlp = new android.widget.LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rlp.topMargin = (int) (4 * d);
+
+            TextView label = new TextView(context);
+            label.setText("Action " + (slotIdx + 1));
+            label.setTextColor(0xCCFFFFFF);
+            label.setTextSize(12);
+            row.addView(label, new android.widget.LinearLayout.LayoutParams(
+                    (int) (72 * d), ViewGroup.LayoutParams.WRAP_CONTENT));
+
+            TextView keyBtn = new TextView(context);
+            int pos = positionForKeycode(props.keycodes[slotIdx]);
+            keyBtn.setText(mAdapter != null && pos >= 0 && pos < mAdapter.getCount() ? String.valueOf(mAdapter.getItem(pos)) : "NONE");
+            keyBtn.setTextColor(Color.WHITE);
+            keyBtn.setTextSize(12);
+            keyBtn.setGravity(android.view.Gravity.CENTER);
+            keyBtn.setPadding((int) (8 * d), (int) (6 * d), (int) (8 * d), (int) (6 * d));
+            android.graphics.drawable.GradientDrawable kbg = new android.graphics.drawable.GradientDrawable();
+            kbg.setColor(0x28FFFFFF);
+            kbg.setCornerRadius(6 * d);
+            kbg.setStroke((int) d, com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.alpha(accent, 170));
+            keyBtn.setBackground(kbg);
+            keyBtn.setOnClickListener(v -> {
+                com.movtery.zalithlauncher.ui.dialog.KeyboardDialog kd =
+                        new com.movtery.zalithlauncher.ui.dialog.KeyboardDialog(context);
+                kd.setShowSpecialButtons(true).setOnKeycodeSelectListener(index -> {
+                    if (mCurrentlyEditedButton == null) return;
+                    ControlData p2 = mCurrentlyEditedButton.getProperties();
+                    if (slotIdx < p2.keycodes.length) {
+                        p2.keycodes[slotIdx] = keycodeForPosition(index);
+                        rebuildInlineExtraActions();
+                    }
+                }).show();
+            });
+            row.addView(keyBtn, new android.widget.LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            TextView remove = new TextView(context);
+            remove.setText("Remove");
+            remove.setTextColor(0xFFFF6B6B);
+            remove.setTextSize(12);
+            remove.setPadding((int) (8 * d), (int) (6 * d), (int) (2 * d), (int) (6 * d));
+            remove.setOnClickListener(v -> {
+                if (mCurrentlyEditedButton == null) return;
+                ControlData p2 = mCurrentlyEditedButton.getProperties();
+                if (p2.keycodes.length <= ControlData.KEYCODE_SLOTS) return;
+                int[] next = new int[p2.keycodes.length - 1];
+                int wi = 0;
+                for (int k = 0; k < p2.keycodes.length; k++) {
+                    if (k != slotIdx) next[wi++] = p2.keycodes[k];
+                }
+                p2.keycodes = next;
+                updateMoreActionsText(next.length);
+            });
+            row.addView(remove);
+            mExtraActionsContainer.addView(row, rlp);
+        }
     }
 
     private void showMoreActions() {

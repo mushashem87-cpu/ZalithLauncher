@@ -212,6 +212,27 @@ public class ClipsDialog {
                 });
             }, "CloudTrim").start();
         });
+        Button slowMo = button("Slow-Mo / Speed Copy");
+        slowMo.setOnClickListener(v -> {
+            String[] labels = {"0.25x Ultra Slow-Mo", "0.5x Cinematic Slow-Mo", "1.5x Fast", "2.0x Double Speed"};
+            float[] speeds = {0.25f, 0.5f, 1.5f, 2.0f};
+            Runnable[] runs = new Runnable[labels.length];
+            for (int k = 0; k < labels.length; k++) {
+                final float sp = speeds[k];
+                runs[k] = () -> {
+                    String baseName = file.getName().replaceAll("\\.mp4$", "");
+                    File out = new File(file.getParentFile(), baseName + "_" + sp + "x.mp4");
+                    Toast.makeText(context, "Exporting " + sp + "x...", Toast.LENGTH_SHORT).show();
+                    VideoEditor.exportWithSpeed(file, out, sp, startMs[0], endMs[0], (fOut, ok, msg) -> {
+                        Toast.makeText(context, ok ? ("Saved: " + fOut.getName()) : msg, Toast.LENGTH_LONG).show();
+                        if (ok) showList();
+                    });
+                };
+            }
+            com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.showMoreMenu(context, "Export Speed", labels, runs);
+        });
+        row2.addView(slowMo);
+
         Button delete = button("Delete this clip");
         delete.setOnClickListener(v -> new AlertDialog.Builder(activity)
                 .setTitle("Delete clip?")

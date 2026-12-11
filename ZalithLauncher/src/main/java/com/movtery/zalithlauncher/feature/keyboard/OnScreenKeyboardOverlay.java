@@ -146,8 +146,8 @@ public class OnScreenKeyboardOverlay {
         LinearLayout.LayoutParams handleLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         topBar.addView(this.dragHandle, handleLp);
 
-        TextView gearBtn = makeMiniBarButton("⚙", v -> showSettingsDialog());
-        TextView hideBtn = makeMiniBarButton("✕", v -> setUserVisible(false));
+        TextView gearBtn = makeMiniBarButton("Config", v -> showSettingsDialog());
+        TextView hideBtn = makeMiniBarButton("Hide", v -> setUserVisible(false));
         topBar.addView(gearBtn);
         topBar.addView(hideBtn);
         this.rootContainer.addView(topBar);

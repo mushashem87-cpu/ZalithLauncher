@@ -81,6 +81,7 @@ public class ProgressLayout extends ConstraintLayout implements View.OnClickList
         mTaskNumberDisplayer = findViewById(R.id.progress_textview);
         mFlipArrow = findViewById(R.id.progress_flip_arrow);
         setOnClickListener(this);
+        com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.applyThemeRecursive(this, getContext());
     }
 
     /** Update the text and progress content */

@@ -7,6 +7,8 @@
 #include <stdlib.h>
 #include <dlfcn.h>
 #include <stdbool.h>
+#include <pthread.h>
+#include <jni.h>
 #include <environ/environ.h>
 #include "gl_bridge.h"
 #include "egl_loader.h"
@@ -18,6 +20,48 @@
 static const char* g_LogTag = "GLBridge";
 static __thread gl_render_window_t* currentBundle;
 static EGLDisplay g_EglDisplay;
+
+static ANativeWindow* g_recorderWindow = NULL;
+static EGLSurface g_recorderSurface = EGL_NO_SURFACE;
+static pthread_mutex_t g_recorderMutex = PTHREAD_MUTEX_INITIALIZER;
+typedef void (*PFN_glBlitFramebuffer)(int, int, int, int, int, int, int, int, unsigned int, unsigned int);
+static PFN_glBlitFramebuffer g_glBlitFramebuffer = NULL;
+
+JNIEXPORT void JNICALL Java_com_movtery_zalithlauncher_feature_recorder_GameRecorder_nativeSetRecorderSurface(
+        JNIEnv* env, jclass clazz, jobject surface) {
+    pthread_mutex_lock(&g_recorderMutex);
+    if (g_recorderSurface != EGL_NO_SURFACE && g_EglDisplay != EGL_NO_DISPLAY && eglDestroySurface_p != NULL) {
+        eglDestroySurface_p(g_EglDisplay, g_recorderSurface);
+        g_recorderSurface = EGL_NO_SURFACE;
+    }
+    if (g_recorderWindow != NULL) {
+        ANativeWindow_release(g_recorderWindow);
+        g_recorderWindow = NULL;
+    }
+    if (surface != NULL) {
+        g_recorderWindow = ANativeWindow_fromSurface(env, surface);
+    }
+    pthread_mutex_unlock(&g_recorderMutex);
+}
+
+JNIEXPORT void JNICALL Java_com_movtery_zalithlauncher_feature_recorder_GameRecorder_nativeClearRecorderSurface(
+        JNIEnv* env, jclass clazz) {
+    pthread_mutex_lock(&g_recorderMutex);
+    if (g_recorderSurface != EGL_NO_SURFACE && g_EglDisplay != EGL_NO_DISPLAY && eglDestroySurface_p != NULL) {
+        eglDestroySurface_p(g_EglDisplay, g_recorderSurface);
+        g_recorderSurface = EGL_NO_SURFACE;
+    }
+    if (g_recorderWindow != NULL) {
+        ANativeWindow_release(g_recorderWindow);
+        g_recorderWindow = NULL;
+    }
+    pthread_mutex_unlock(&g_recorderMutex);
+}
+
+JNIEXPORT jboolean JNICALL Java_com_movtery_zalithlauncher_feature_recorder_GameRecorder_nativeIsZeroCopyActive(
+        JNIEnv* env, jclass clazz) {
+    return (g_recorderSurface != EGL_NO_SURFACE) ? JNI_TRUE : JNI_FALSE;
+}
 
 bool gl_init() {
     dlsym_EGL();
@@ -189,6 +233,33 @@ void gl_swap_buffers() {
         currentBundle->state = STATE_RENDERER_ALIVE;
     }
 
+    if (currentBundle->surface != NULL) {
+        pthread_mutex_lock(&g_recorderMutex);
+        if (g_recorderWindow != NULL && g_EglDisplay != EGL_NO_DISPLAY &&
+            eglCreateWindowSurface_p != NULL && eglMakeCurrent_p != NULL && eglSwapBuffers_p != NULL) {
+            if (g_recorderSurface == EGL_NO_SURFACE && currentBundle->config != NULL) {
+                g_recorderSurface = eglCreateWindowSurface_p(g_EglDisplay, currentBundle->config, g_recorderWindow, NULL);
+            }
+            if (g_recorderSurface != EGL_NO_SURFACE) {
+                if (g_glBlitFramebuffer == NULL) {
+                    g_glBlitFramebuffer = (PFN_glBlitFramebuffer) dlsym(RTLD_DEFAULT, "glBlitFramebuffer");
+                }
+                if (g_glBlitFramebuffer != NULL &&
+                    eglMakeCurrent_p(g_EglDisplay, g_recorderSurface, currentBundle->surface, currentBundle->context)) {
+                    int srcW = currentBundle->nativeSurface ? ANativeWindow_getWidth(currentBundle->nativeSurface) : pojav_environ->savedWidth;
+                    int srcH = currentBundle->nativeSurface ? ANativeWindow_getHeight(currentBundle->nativeSurface) : pojav_environ->savedHeight;
+                    int dstW = ANativeWindow_getWidth(g_recorderWindow);
+                    int dstH = ANativeWindow_getHeight(g_recorderWindow);
+                    if (srcW > 0 && srcH > 0 && dstW > 0 && dstH > 0) {
+                        g_glBlitFramebuffer(0, 0, srcW, srcH, 0, 0, dstW, dstH, 0x00004000u, 0x2600u);
+                        eglSwapBuffers_p(g_EglDisplay, g_recorderSurface);
+                    }
+                    eglMakeCurrent_p(g_EglDisplay, currentBundle->surface, currentBundle->surface, currentBundle->context);
+                }
+            }
+        }
+        pthread_mutex_unlock(&g_recorderMutex);
+    }
     if (currentBundle->surface != NULL)
         if (!eglSwapBuffers_p(g_EglDisplay, currentBundle->surface) && eglGetError_p() == EGL_BAD_SURFACE)
         {

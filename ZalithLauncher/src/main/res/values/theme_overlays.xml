@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Generated: ThemeOverlay.Cloud1..7, applied by ThemeManager. -->
 <resources>
     <style name="ThemeOverlay.Cloud1" parent="">
         <item name="cl_background_app">@color/background_app</item>
@@ -31,6 +30,9 @@
         <item name="android:navigationBarColor">@color/background_app</item>
         <item name="android:scrollbarThumbHorizontal">@color/background_menu_element</item>
         <item name="android:scrollbarThumbVertical">@color/background_menu_element</item>
+        <item name="colorPrimary">@color/settings_category</item>
+        <item name="colorAccent">@color/settings_category</item>
+        <item name="colorControlActivated">@color/settings_category</item>
     </style>
     <style name="ThemeOverlay.Cloud2" parent="">
         <item name="cl_background_app">@color/t2_background_app</item>
@@ -62,6 +64,9 @@
         <item name="android:navigationBarColor">@color/t2_background_app</item>
         <item name="android:scrollbarThumbHorizontal">@color/t2_background_menu_element</item>
         <item name="android:scrollbarThumbVertical">@color/t2_background_menu_element</item>
+        <item name="colorPrimary">@color/t2_settings_category</item>
+        <item name="colorAccent">@color/t2_settings_category</item>
+        <item name="colorControlActivated">@color/t2_settings_category</item>
     </style>
     <style name="ThemeOverlay.Cloud3" parent="">
         <item name="cl_background_app">@color/t3_background_app</item>
@@ -93,6 +98,9 @@
         <item name="android:navigationBarColor">@color/t3_background_app</item>
         <item name="android:scrollbarThumbHorizontal">@color/t3_background_menu_element</item>
         <item name="android:scrollbarThumbVertical">@color/t3_background_menu_element</item>
+        <item name="colorPrimary">@color/t3_settings_category</item>
+        <item name="colorAccent">@color/t3_settings_category</item>
+        <item name="colorControlActivated">@color/t3_settings_category</item>
     </style>
     <style name="ThemeOverlay.Cloud4" parent="">
         <item name="cl_background_app">@color/t4_background_app</item>
@@ -124,6 +132,9 @@
         <item name="android:navigationBarColor">@color/t4_background_app</item>
         <item name="android:scrollbarThumbHorizontal">@color/t4_background_menu_element</item>
         <item name="android:scrollbarThumbVertical">@color/t4_background_menu_element</item>
+        <item name="colorPrimary">@color/t4_settings_category</item>
+        <item name="colorAccent">@color/t4_settings_category</item>
+        <item name="colorControlActivated">@color/t4_settings_category</item>
     </style>
     <style name="ThemeOverlay.Cloud5" parent="">
         <item name="cl_background_app">@color/t5_background_app</item>
@@ -155,6 +166,9 @@
         <item name="android:navigationBarColor">@color/t5_background_app</item>
         <item name="android:scrollbarThumbHorizontal">@color/t5_background_menu_element</item>
         <item name="android:scrollbarThumbVertical">@color/t5_background_menu_element</item>
+        <item name="colorPrimary">@color/t5_settings_category</item>
+        <item name="colorAccent">@color/t5_settings_category</item>
+        <item name="colorControlActivated">@color/t5_settings_category</item>
     </style>
     <style name="ThemeOverlay.Cloud6" parent="">
         <item name="cl_background_app">@color/t6_background_app</item>
@@ -186,6 +200,9 @@
         <item name="android:navigationBarColor">@color/t6_background_app</item>
         <item name="android:scrollbarThumbHorizontal">@color/t6_background_menu_element</item>
         <item name="android:scrollbarThumbVertical">@color/t6_background_menu_element</item>
+        <item name="colorPrimary">@color/t6_settings_category</item>
+        <item name="colorAccent">@color/t6_settings_category</item>
+        <item name="colorControlActivated">@color/t6_settings_category</item>
     </style>
     <style name="ThemeOverlay.Cloud7" parent="">
         <item name="cl_background_app">@color/t7_background_app</item>
@@ -217,256 +234,11 @@
         <item name="android:navigationBarColor">@color/t7_background_app</item>
         <item name="android:scrollbarThumbHorizontal">@color/t7_background_menu_element</item>
         <item name="android:scrollbarThumbVertical">@color/t7_background_menu_element</item>
+        <item name="colorPrimary">@color/t7_settings_category</item>
+        <item name="colorAccent">@color/t7_settings_category</item>
+        <item name="colorControlActivated">@color/t7_settings_category</item>
     </style>
     <style name="ThemeOverlay.Cloud8" parent="">
-        <item name="cl_background_app">@color/t8_background_app</item>
-        <item name="cl_background_app_error">@color/t8_background_app_error</item>
-        <item name="cl_background_overlay">@color/t8_background_overlay</item>
-        <item name="cl_background_status_bar">@color/t8_background_status_bar</item>
-        <item name="cl_background_menu_top">@color/t8_background_menu_top</item>
-        <item name="cl_background_menu_top_error">@color/t8_background_menu_top_error</item>
-        <item name="cl_background_menu_element">@color/t8_background_menu_element</item>
-        <item name="cl_background_ripple_effect">@color/t8_background_ripple_effect</item>
-        <item name="cl_button_background">@color/t8_button_background</item>
-        <item name="cl_button_background_selected">@color/t8_button_background_selected</item>
-        <item name="cl_dialog_background">@color/t8_dialog_background</item>
-        <item name="cl_menu_bar">@color/t8_menu_bar</item>
-        <item name="cl_menu_overlay">@color/t8_menu_overlay</item>
-        <item name="cl_menu_progress">@color/t8_menu_progress</item>
-        <item name="cl_background_item">@color/t8_background_item</item>
-        <item name="cl_background_item_selected">@color/t8_background_item_selected</item>
-        <item name="cl_background_item_disabled">@color/t8_background_item_disabled</item>
-        <item name="cl_background_sponsor_intermediate">@color/t8_background_sponsor_intermediate</item>
-        <item name="cl_background_sponsor_advanced">@color/t8_background_sponsor_advanced</item>
-        <item name="cl_edit_box_fill">@color/t8_edit_box_fill</item>
-        <item name="cl_edit_box_fill_selected">@color/t8_edit_box_fill_selected</item>
-        <item name="cl_mod_category_fill">@color/t8_mod_category_fill</item>
-        <item name="cl_text_background_fill">@color/t8_text_background_fill</item>
-        <item name="cl_settings_category">@color/t8_settings_category</item>
-        <item name="cl_favorite_color">@color/t8_favorite_color</item>
-        <item name="android:statusBarColor">@color/t8_background_status_bar</item>
-        <item name="android:navigationBarColor">@color/t8_background_app</item>
-        <item name="android:scrollbarThumbHorizontal">@color/t8_background_menu_element</item>
-        <item name="android:scrollbarThumbVertical">@color/t8_background_menu_element</item>
-    </style>
-    <style name="ThemeOverlay.Cloud9" parent="">
-        <item name="cl_background_app">@color/t9_background_app</item>
-        <item name="cl_background_app_error">@color/t9_background_app_error</item>
-        <item name="cl_background_overlay">@color/t9_background_overlay</item>
-        <item name="cl_background_status_bar">@color/t9_background_status_bar</item>
-        <item name="cl_background_menu_top">@color/t9_background_menu_top</item>
-        <item name="cl_background_menu_top_error">@color/t9_background_menu_top_error</item>
-        <item name="cl_background_menu_element">@color/t9_background_menu_element</item>
-        <item name="cl_background_ripple_effect">@color/t9_background_ripple_effect</item>
-        <item name="cl_button_background">@color/t9_button_background</item>
-        <item name="cl_button_background_selected">@color/t9_button_background_selected</item>
-        <item name="cl_dialog_background">@color/t9_dialog_background</item>
-        <item name="cl_menu_bar">@color/t9_menu_bar</item>
-        <item name="cl_menu_overlay">@color/t9_menu_overlay</item>
-        <item name="cl_menu_progress">@color/t9_menu_progress</item>
-        <item name="cl_background_item">@color/t9_background_item</item>
-        <item name="cl_background_item_selected">@color/t9_background_item_selected</item>
-        <item name="cl_background_item_disabled">@color/t9_background_item_disabled</item>
-        <item name="cl_background_sponsor_intermediate">@color/t9_background_sponsor_intermediate</item>
-        <item name="cl_background_sponsor_advanced">@color/t9_background_sponsor_advanced</item>
-        <item name="cl_edit_box_fill">@color/t9_edit_box_fill</item>
-        <item name="cl_edit_box_fill_selected">@color/t9_edit_box_fill_selected</item>
-        <item name="cl_mod_category_fill">@color/t9_mod_category_fill</item>
-        <item name="cl_text_background_fill">@color/t9_text_background_fill</item>
-        <item name="cl_settings_category">@color/t9_settings_category</item>
-        <item name="cl_favorite_color">@color/t9_favorite_color</item>
-        <item name="android:statusBarColor">@color/t9_background_status_bar</item>
-        <item name="android:navigationBarColor">@color/t9_background_app</item>
-        <item name="android:scrollbarThumbHorizontal">@color/t9_background_menu_element</item>
-        <item name="android:scrollbarThumbVertical">@color/t9_background_menu_element</item>
-    </style>
-    <style name="ThemeOverlay.Cloud10" parent="">
-        <item name="cl_background_app">@color/t10_background_app</item>
-        <item name="cl_background_app_error">@color/t10_background_app_error</item>
-        <item name="cl_background_overlay">@color/t10_background_overlay</item>
-        <item name="cl_background_status_bar">@color/t10_background_status_bar</item>
-        <item name="cl_background_menu_top">@color/t10_background_menu_top</item>
-        <item name="cl_background_menu_top_error">@color/t10_background_menu_top_error</item>
-        <item name="cl_background_menu_element">@color/t10_background_menu_element</item>
-        <item name="cl_background_ripple_effect">@color/t10_background_ripple_effect</item>
-        <item name="cl_button_background">@color/t10_button_background</item>
-        <item name="cl_button_background_selected">@color/t10_button_background_selected</item>
-        <item name="cl_dialog_background">@color/t10_dialog_background</item>
-        <item name="cl_menu_bar">@color/t10_menu_bar</item>
-        <item name="cl_menu_overlay">@color/t10_menu_overlay</item>
-        <item name="cl_menu_progress">@color/t10_menu_progress</item>
-        <item name="cl_background_item">@color/t10_background_item</item>
-        <item name="cl_background_item_selected">@color/t10_background_item_selected</item>
-        <item name="cl_background_item_disabled">@color/t10_background_item_disabled</item>
-        <item name="cl_background_sponsor_intermediate">@color/t10_background_sponsor_intermediate</item>
-        <item name="cl_background_sponsor_advanced">@color/t10_background_sponsor_advanced</item>
-        <item name="cl_edit_box_fill">@color/t10_edit_box_fill</item>
-        <item name="cl_edit_box_fill_selected">@color/t10_edit_box_fill_selected</item>
-        <item name="cl_mod_category_fill">@color/t10_mod_category_fill</item>
-        <item name="cl_text_background_fill">@color/t10_text_background_fill</item>
-        <item name="cl_settings_category">@color/t10_settings_category</item>
-        <item name="cl_favorite_color">@color/t10_favorite_color</item>
-        <item name="android:statusBarColor">@color/t10_background_status_bar</item>
-        <item name="android:navigationBarColor">@color/t10_background_app</item>
-        <item name="android:scrollbarThumbHorizontal">@color/t10_background_menu_element</item>
-        <item name="android:scrollbarThumbVertical">@color/t10_background_menu_element</item>
-    </style>
-    <style name="ThemeOverlay.Cloud11" parent="">
-        <item name="cl_background_app">@color/t11_background_app</item>
-        <item name="cl_background_app_error">@color/t11_background_app_error</item>
-        <item name="cl_background_overlay">@color/t11_background_overlay</item>
-        <item name="cl_background_status_bar">@color/t11_background_status_bar</item>
-        <item name="cl_background_menu_top">@color/t11_background_menu_top</item>
-        <item name="cl_background_menu_top_error">@color/t11_background_menu_top_error</item>
-        <item name="cl_background_menu_element">@color/t11_background_menu_element</item>
-        <item name="cl_background_ripple_effect">@color/t11_background_ripple_effect</item>
-        <item name="cl_button_background">@color/t11_button_background</item>
-        <item name="cl_button_background_selected">@color/t11_button_background_selected</item>
-        <item name="cl_dialog_background">@color/t11_dialog_background</item>
-        <item name="cl_menu_bar">@color/t11_menu_bar</item>
-        <item name="cl_menu_overlay">@color/t11_menu_overlay</item>
-        <item name="cl_menu_progress">@color/t11_menu_progress</item>
-        <item name="cl_background_item">@color/t11_background_item</item>
-        <item name="cl_background_item_selected">@color/t11_background_item_selected</item>
-        <item name="cl_background_item_disabled">@color/t11_background_item_disabled</item>
-        <item name="cl_background_sponsor_intermediate">@color/t11_background_sponsor_intermediate</item>
-        <item name="cl_background_sponsor_advanced">@color/t11_background_sponsor_advanced</item>
-        <item name="cl_edit_box_fill">@color/t11_edit_box_fill</item>
-        <item name="cl_edit_box_fill_selected">@color/t11_edit_box_fill_selected</item>
-        <item name="cl_mod_category_fill">@color/t11_mod_category_fill</item>
-        <item name="cl_text_background_fill">@color/t11_text_background_fill</item>
-        <item name="cl_settings_category">@color/t11_settings_category</item>
-        <item name="cl_favorite_color">@color/t11_favorite_color</item>
-        <item name="android:statusBarColor">@color/t11_background_status_bar</item>
-        <item name="android:navigationBarColor">@color/t11_background_app</item>
-        <item name="android:scrollbarThumbHorizontal">@color/t11_background_menu_element</item>
-        <item name="android:scrollbarThumbVertical">@color/t11_background_menu_element</item>
-    </style>
-    <style name="ThemeOverlay.Cloud12" parent="">
-        <item name="cl_background_app">@color/t12_background_app</item>
-        <item name="cl_background_app_error">@color/t12_background_app_error</item>
-        <item name="cl_background_overlay">@color/t12_background_overlay</item>
-        <item name="cl_background_status_bar">@color/t12_background_status_bar</item>
-        <item name="cl_background_menu_top">@color/t12_background_menu_top</item>
-        <item name="cl_background_menu_top_error">@color/t12_background_menu_top_error</item>
-        <item name="cl_background_menu_element">@color/t12_background_menu_element</item>
-        <item name="cl_background_ripple_effect">@color/t12_background_ripple_effect</item>
-        <item name="cl_button_background">@color/t12_button_background</item>
-        <item name="cl_button_background_selected">@color/t12_button_background_selected</item>
-        <item name="cl_dialog_background">@color/t12_dialog_background</item>
-        <item name="cl_menu_bar">@color/t12_menu_bar</item>
-        <item name="cl_menu_overlay">@color/t12_menu_overlay</item>
-        <item name="cl_menu_progress">@color/t12_menu_progress</item>
-        <item name="cl_background_item">@color/t12_background_item</item>
-        <item name="cl_background_item_selected">@color/t12_background_item_selected</item>
-        <item name="cl_background_item_disabled">@color/t12_background_item_disabled</item>
-        <item name="cl_background_sponsor_intermediate">@color/t12_background_sponsor_intermediate</item>
-        <item name="cl_background_sponsor_advanced">@color/t12_background_sponsor_advanced</item>
-        <item name="cl_edit_box_fill">@color/t12_edit_box_fill</item>
-        <item name="cl_edit_box_fill_selected">@color/t12_edit_box_fill_selected</item>
-        <item name="cl_mod_category_fill">@color/t12_mod_category_fill</item>
-        <item name="cl_text_background_fill">@color/t12_text_background_fill</item>
-        <item name="cl_settings_category">@color/t12_settings_category</item>
-        <item name="cl_favorite_color">@color/t12_favorite_color</item>
-        <item name="android:statusBarColor">@color/t12_background_status_bar</item>
-        <item name="android:navigationBarColor">@color/t12_background_app</item>
-        <item name="android:scrollbarThumbHorizontal">@color/t12_background_menu_element</item>
-        <item name="android:scrollbarThumbVertical">@color/t12_background_menu_element</item>
-    </style>
-    <style name="ThemeOverlay.Cloud13" parent="">
-        <item name="cl_background_app">@color/t13_background_app</item>
-        <item name="cl_background_app_error">@color/t13_background_app_error</item>
-        <item name="cl_background_overlay">@color/t13_background_overlay</item>
-        <item name="cl_background_status_bar">@color/t13_background_status_bar</item>
-        <item name="cl_background_menu_top">@color/t13_background_menu_top</item>
-        <item name="cl_background_menu_top_error">@color/t13_background_menu_top_error</item>
-        <item name="cl_background_menu_element">@color/t13_background_menu_element</item>
-        <item name="cl_background_ripple_effect">@color/t13_background_ripple_effect</item>
-        <item name="cl_button_background">@color/t13_button_background</item>
-        <item name="cl_button_background_selected">@color/t13_button_background_selected</item>
-        <item name="cl_dialog_background">@color/t13_dialog_background</item>
-        <item name="cl_menu_bar">@color/t13_menu_bar</item>
-        <item name="cl_menu_overlay">@color/t13_menu_overlay</item>
-        <item name="cl_menu_progress">@color/t13_menu_progress</item>
-        <item name="cl_background_item">@color/t13_background_item</item>
-        <item name="cl_background_item_selected">@color/t13_background_item_selected</item>
-        <item name="cl_background_item_disabled">@color/t13_background_item_disabled</item>
-        <item name="cl_background_sponsor_intermediate">@color/t13_background_sponsor_intermediate</item>
-        <item name="cl_background_sponsor_advanced">@color/t13_background_sponsor_advanced</item>
-        <item name="cl_edit_box_fill">@color/t13_edit_box_fill</item>
-        <item name="cl_edit_box_fill_selected">@color/t13_edit_box_fill_selected</item>
-        <item name="cl_mod_category_fill">@color/t13_mod_category_fill</item>
-        <item name="cl_text_background_fill">@color/t13_text_background_fill</item>
-        <item name="cl_settings_category">@color/t13_settings_category</item>
-        <item name="cl_favorite_color">@color/t13_favorite_color</item>
-        <item name="android:statusBarColor">@color/t13_background_status_bar</item>
-        <item name="android:navigationBarColor">@color/t13_background_app</item>
-        <item name="android:scrollbarThumbHorizontal">@color/t13_background_menu_element</item>
-        <item name="android:scrollbarThumbVertical">@color/t13_background_menu_element</item>
-    </style>
-    <style name="ThemeOverlay.Cloud14" parent="">
-        <item name="cl_background_app">@color/t8_background_app</item>
-        <item name="cl_background_app_error">@color/t8_background_app_error</item>
-        <item name="cl_background_overlay">@color/t8_background_overlay</item>
-        <item name="cl_background_status_bar">@color/t8_background_status_bar</item>
-        <item name="cl_background_menu_top">@color/t8_background_menu_top</item>
-        <item name="cl_background_menu_top_error">@color/t8_background_menu_top_error</item>
-        <item name="cl_background_menu_element">@color/t8_background_menu_element</item>
-        <item name="cl_background_ripple_effect">@color/t8_background_ripple_effect</item>
-        <item name="cl_button_background">@color/t8_button_background</item>
-        <item name="cl_button_background_selected">@color/t8_button_background_selected</item>
-        <item name="cl_dialog_background">@color/t8_dialog_background</item>
-        <item name="cl_menu_bar">@color/t8_menu_bar</item>
-        <item name="cl_menu_overlay">@color/t8_menu_overlay</item>
-        <item name="cl_menu_progress">@color/t8_menu_progress</item>
-        <item name="cl_background_item">@color/t8_background_item</item>
-        <item name="cl_background_item_selected">@color/t8_background_item_selected</item>
-        <item name="cl_background_item_disabled">@color/t8_background_item_disabled</item>
-        <item name="cl_background_sponsor_intermediate">@color/t8_background_sponsor_intermediate</item>
-        <item name="cl_background_sponsor_advanced">@color/t8_background_sponsor_advanced</item>
-        <item name="cl_edit_box_fill">@color/t8_edit_box_fill</item>
-        <item name="cl_edit_box_fill_selected">@color/t8_edit_box_fill_selected</item>
-        <item name="cl_mod_category_fill">@color/t8_mod_category_fill</item>
-        <item name="cl_text_background_fill">@color/t8_text_background_fill</item>
-        <item name="cl_settings_category">@color/t8_settings_category</item>
-        <item name="cl_favorite_color">@color/t8_favorite_color</item>
-        <item name="android:statusBarColor">@color/t8_background_status_bar</item>
-        <item name="android:navigationBarColor">@color/t8_background_app</item>
-        <item name="android:scrollbarThumbHorizontal">@color/t8_background_menu_element</item>
-        <item name="android:scrollbarThumbVertical">@color/t8_background_menu_element</item>
-    </style>
-    <style name="ThemeOverlay.Cloud15" parent="">
-        <item name="cl_background_app">@color/t9_background_app</item>
-        <item name="cl_background_app_error">@color/t9_background_app_error</item>
-        <item name="cl_background_overlay">@color/t9_background_overlay</item>
-        <item name="cl_background_status_bar">@color/t9_background_status_bar</item>
-        <item name="cl_background_menu_top">@color/t9_background_menu_top</item>
-        <item name="cl_background_menu_top_error">@color/t9_background_menu_top_error</item>
-        <item name="cl_background_menu_element">@color/t9_background_menu_element</item>
-        <item name="cl_background_ripple_effect">@color/t9_background_ripple_effect</item>
-        <item name="cl_button_background">@color/t9_button_background</item>
-        <item name="cl_button_background_selected">@color/t9_button_background_selected</item>
-        <item name="cl_dialog_background">@color/t9_dialog_background</item>
-        <item name="cl_menu_bar">@color/t9_menu_bar</item>
-        <item name="cl_menu_overlay">@color/t9_menu_overlay</item>
-        <item name="cl_menu_progress">@color/t9_menu_progress</item>
-        <item name="cl_background_item">@color/t9_background_item</item>
-        <item name="cl_background_item_selected">@color/t9_background_item_selected</item>
-        <item name="cl_background_item_disabled">@color/t9_background_item_disabled</item>
-        <item name="cl_background_sponsor_intermediate">@color/t9_background_sponsor_intermediate</item>
-        <item name="cl_background_sponsor_advanced">@color/t9_background_sponsor_advanced</item>
-        <item name="cl_edit_box_fill">@color/t9_edit_box_fill</item>
-        <item name="cl_edit_box_fill_selected">@color/t9_edit_box_fill_selected</item>
-        <item name="cl_mod_category_fill">@color/t9_mod_category_fill</item>
-        <item name="cl_text_background_fill">@color/t9_text_background_fill</item>
-        <item name="cl_settings_category">@color/t9_settings_category</item>
-        <item name="cl_favorite_color">@color/t9_favorite_color</item>
-        <item name="android:statusBarColor">@color/t9_background_status_bar</item>
-        <item name="android:navigationBarColor">@color/t9_background_app</item>
-        <item name="android:scrollbarThumbHorizontal">@color/t9_background_menu_element</item>
-        <item name="android:scrollbarThumbVertical">@color/t9_background_menu_element</item>
-    </style>
-    <style name="ThemeOverlay.Cloud16" parent="">
         <item name="cl_background_app">@color/t16_background_app</item>
         <item name="cl_background_app_error">@color/t16_background_app_error</item>
         <item name="cl_background_overlay">@color/t16_background_overlay</item>
@@ -496,8 +268,11 @@
         <item name="android:navigationBarColor">@color/t16_background_app</item>
         <item name="android:scrollbarThumbHorizontal">@color/t16_background_menu_element</item>
         <item name="android:scrollbarThumbVertical">@color/t16_background_menu_element</item>
+        <item name="colorPrimary">@color/t16_settings_category</item>
+        <item name="colorAccent">@color/t16_settings_category</item>
+        <item name="colorControlActivated">@color/t16_settings_category</item>
     </style>
-    <style name="ThemeOverlay.Cloud17" parent="">
+    <style name="ThemeOverlay.Cloud9" parent="">
         <item name="cl_background_app">@color/t17_background_app</item>
         <item name="cl_background_app_error">@color/t17_background_app_error</item>
         <item name="cl_background_overlay">@color/t17_background_overlay</item>
@@ -527,8 +302,11 @@
         <item name="android:navigationBarColor">@color/t17_background_app</item>
         <item name="android:scrollbarThumbHorizontal">@color/t17_background_menu_element</item>
         <item name="android:scrollbarThumbVertical">@color/t17_background_menu_element</item>
+        <item name="colorPrimary">@color/t17_settings_category</item>
+        <item name="colorAccent">@color/t17_settings_category</item>
+        <item name="colorControlActivated">@color/t17_settings_category</item>
     </style>
-    <style name="ThemeOverlay.Cloud18" parent="">
+    <style name="ThemeOverlay.Cloud10" parent="">
         <item name="cl_background_app">@color/t18_background_app</item>
         <item name="cl_background_app_error">@color/t18_background_app_error</item>
         <item name="cl_background_overlay">@color/t18_background_overlay</item>
@@ -558,8 +336,11 @@
         <item name="android:navigationBarColor">@color/t18_background_app</item>
         <item name="android:scrollbarThumbHorizontal">@color/t18_background_menu_element</item>
         <item name="android:scrollbarThumbVertical">@color/t18_background_menu_element</item>
+        <item name="colorPrimary">@color/t18_settings_category</item>
+        <item name="colorAccent">@color/t18_settings_category</item>
+        <item name="colorControlActivated">@color/t18_settings_category</item>
     </style>
-    <style name="ThemeOverlay.Cloud19" parent="">
+    <style name="ThemeOverlay.Cloud11" parent="">
         <item name="cl_background_app">@color/t19_background_app</item>
         <item name="cl_background_app_error">@color/t19_background_app_error</item>
         <item name="cl_background_overlay">@color/t19_background_overlay</item>
@@ -589,8 +370,11 @@
         <item name="android:navigationBarColor">@color/t19_background_app</item>
         <item name="android:scrollbarThumbHorizontal">@color/t19_background_menu_element</item>
         <item name="android:scrollbarThumbVertical">@color/t19_background_menu_element</item>
+        <item name="colorPrimary">@color/t19_settings_category</item>
+        <item name="colorAccent">@color/t19_settings_category</item>
+        <item name="colorControlActivated">@color/t19_settings_category</item>
     </style>
-    <style name="ThemeOverlay.Cloud20" parent="">
+    <style name="ThemeOverlay.Cloud12" parent="">
         <item name="cl_background_app">@color/t20_background_app</item>
         <item name="cl_background_app_error">@color/t20_background_app_error</item>
         <item name="cl_background_overlay">@color/t20_background_overlay</item>
@@ -620,8 +404,11 @@
         <item name="android:navigationBarColor">@color/t20_background_app</item>
         <item name="android:scrollbarThumbHorizontal">@color/t20_background_menu_element</item>
         <item name="android:scrollbarThumbVertical">@color/t20_background_menu_element</item>
+        <item name="colorPrimary">@color/t20_settings_category</item>
+        <item name="colorAccent">@color/t20_settings_category</item>
+        <item name="colorControlActivated">@color/t20_settings_category</item>
     </style>
-    <style name="ThemeOverlay.Cloud21" parent="">
+    <style name="ThemeOverlay.Cloud13" parent="">
         <item name="cl_background_app">@color/t21_background_app</item>
         <item name="cl_background_app_error">@color/t21_background_app_error</item>
         <item name="cl_background_overlay">@color/t21_background_overlay</item>
@@ -651,8 +438,11 @@
         <item name="android:navigationBarColor">@color/t21_background_app</item>
         <item name="android:scrollbarThumbHorizontal">@color/t21_background_menu_element</item>
         <item name="android:scrollbarThumbVertical">@color/t21_background_menu_element</item>
+        <item name="colorPrimary">@color/t21_settings_category</item>
+        <item name="colorAccent">@color/t21_settings_category</item>
+        <item name="colorControlActivated">@color/t21_settings_category</item>
     </style>
-    <style name="ThemeOverlay.Cloud22" parent="">
+    <style name="ThemeOverlay.Cloud14" parent="">
         <item name="cl_background_app">@color/t22_background_app</item>
         <item name="cl_background_app_error">@color/t22_background_app_error</item>
         <item name="cl_background_overlay">@color/t22_background_overlay</item>
@@ -682,8 +472,11 @@
         <item name="android:navigationBarColor">@color/t22_background_app</item>
         <item name="android:scrollbarThumbHorizontal">@color/t22_background_menu_element</item>
         <item name="android:scrollbarThumbVertical">@color/t22_background_menu_element</item>
+        <item name="colorPrimary">@color/t22_settings_category</item>
+        <item name="colorAccent">@color/t22_settings_category</item>
+        <item name="colorControlActivated">@color/t22_settings_category</item>
     </style>
-    <style name="ThemeOverlay.Cloud23" parent="">
+    <style name="ThemeOverlay.Cloud15" parent="">
         <item name="cl_background_app">@color/t23_background_app</item>
         <item name="cl_background_app_error">@color/t23_background_app_error</item>
         <item name="cl_background_overlay">@color/t23_background_overlay</item>
@@ -713,5 +506,8 @@
         <item name="android:navigationBarColor">@color/t23_background_app</item>
         <item name="android:scrollbarThumbHorizontal">@color/t23_background_menu_element</item>
         <item name="android:scrollbarThumbVertical">@color/t23_background_menu_element</item>
+        <item name="colorPrimary">@color/t23_settings_category</item>
+        <item name="colorAccent">@color/t23_settings_category</item>
+        <item name="colorControlActivated">@color/t23_settings_category</item>
     </style>
 </resources>

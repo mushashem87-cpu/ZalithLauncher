@@ -1,6 +1,9 @@
 package com.movtery.zalithlauncher.ui.fragment
 
+import android.os.Bundle
+import android.view.View
 import androidx.fragment.app.Fragment
+import com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper
 import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper
 import net.kdt.pojavlaunch.progresskeeper.TaskCountListener
 
@@ -17,6 +20,16 @@ abstract class BaseFragment : Fragment, TaskCountListener {
 
     fun forceBack() {
         requireActivity().supportFragmentManager.popBackStackImmediate()
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        ScreenThemeHelper.applyThemeRecursive(view, requireContext())
+    }
+
+    override fun onResume() {
+        super.onResume()
+        view?.let { ScreenThemeHelper.applyThemeRecursive(it, requireContext()) }
     }
 
     override fun onStart() {
