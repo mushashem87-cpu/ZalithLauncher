@@ -358,6 +358,7 @@ public class GameRecorder {
             Canvas canvas = s.lockHardwareCanvas();
             try {
                 canvas.drawBitmap(bitmap, null, dstRect, null);
+                try { com.movtery.zalithlauncher.feature.keyboard.OnScreenKeyboardOverlay.drawOntoCanvas(canvas, encWidth, encHeight); } catch (Throwable ignored) {}
             } finally {
                 s.unlockCanvasAndPost(canvas);
             }

@@ -11,10 +11,22 @@ import org.jackhuang.hmcl.util.StringUtils
 
 class PlatformUtils {
     companion object {
-        fun createCurseForgeApi() = ApiHandler(
-            "https://api.curseforge.com/v1",
-            InfoDistributor.CURSEFORGE_API_KEY
-        )
+        fun createCurseForgeApi(): ApiHandler {
+            val customKey = com.movtery.zalithlauncher.feature.theme.CloudFeaturesDialog.getCurseForgeKey(
+                com.movtery.zalithlauncher.context.ContextExecutor.getApplication()
+            )
+            val builtKey = InfoDistributor.CURSEFORGE_API_KEY
+            val key = when {
+                customKey.isNotBlank() -> customKey
+                builtKey.isNotBlank() && builtKey != "DUMMY" -> builtKey
+                else -> ""
+            }
+            return if (key.isNotBlank()) {
+                ApiHandler("https://api.curseforge.com/v1", key)
+            } else {
+                ApiHandler("https://api.curse.tools/v1/cf")
+            }
+        }
 
         /**
          * 修改自源代码：[HMCL Github](https://github.com/HMCL-dev/HMCL/blob/main/HMCL/src/main/java/org/jackhuang/hmcl/game/LocalizedRemoteModRepository.java#L44-#L104)

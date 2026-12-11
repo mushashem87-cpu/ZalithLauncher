@@ -241,6 +241,14 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
     private fun reloadAccounts() {
         Task.runTask {
             AccountsManager.reload()
+            val hasEly = mOtherServerList.any { it.baseUrl?.contains("ely.by", ignoreCase = true) == true }
+            if (!hasEly) {
+                mOtherServerList.add(0, Server().apply {
+                    serverName = "Ely.by"
+                    baseUrl = "https://authserver.ely.by/api/authlib-injector"
+                    register = "https://account.ely.by/register"
+                })
+            }
         }.ended(TaskExecutors.getAndroidUI()) {
             reloadRecyclerView()
             mAccountViewWrapper.refreshAccountInfo()

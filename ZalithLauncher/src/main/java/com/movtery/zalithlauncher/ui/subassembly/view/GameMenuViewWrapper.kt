@@ -88,6 +88,7 @@ class GameMenuViewWrapper(
     fun refreshSettingsState() {
         refreshState()
         thinkForVisibility()
+        scopeFx?.getView()?.alpha = AllSettings.gameMenuAlpha.getValue().toFloat() / 100f
     }
 
     /**

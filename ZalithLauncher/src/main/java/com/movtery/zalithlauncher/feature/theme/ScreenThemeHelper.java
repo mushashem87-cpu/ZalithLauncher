@@ -140,6 +140,13 @@ public final class ScreenThemeHelper {
     private static void applyThemeRecursive(View v, int accent) {
         if (v instanceof SwitchCompat) {
             tintSwitch((SwitchCompat) v, accent);
+        } else if (v instanceof android.widget.Switch) {
+            android.widget.Switch sw = (android.widget.Switch) v;
+            int[][] states = new int[][]{new int[]{android.R.attr.state_checked}, new int[]{}};
+            if (Build.VERSION.SDK_INT >= 23) {
+                sw.setThumbTintList(new ColorStateList(states, new int[]{Color.WHITE, 0xFFD0D5DD}));
+                sw.setTrackTintList(new ColorStateList(states, new int[]{accent, 0x55FFFFFF}));
+            }
         } else if (v instanceof CheckBox || v instanceof RadioButton) {
             tintCompoundButton((CompoundButton) v, accent);
         } else if (v instanceof SeekBar) {

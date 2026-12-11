@@ -8,6 +8,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.widget.LinearLayout;
 import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -45,6 +46,7 @@ public class CloudMenu {
     private boolean syncing = false;
     private int currentTab = 0;
     private Runnable virtualKeyboardAction;
+    private Runnable voiceChatAction;
 
     /**
      * @param surfaceSupplier the game surface (for recording)
@@ -86,6 +88,10 @@ public class CloudMenu {
     /** Gear-menu quick buttons (Record / Replay Buffer / Save Clip) follow the recorder state. */
     public void setVirtualKeyboardAction(Runnable action) {
         this.virtualKeyboardAction = action;
+    }
+
+    public void setVoiceChatAction(Runnable action) {
+        this.voiceChatAction = action;
     }
 
     public void attachQuickButtons(TextView rec, TextView toggle, TextView clip) {
@@ -214,7 +220,78 @@ public class CloudMenu {
         });
         root.findViewById(R.id.button_opacity_remove).setOnClickListener(v -> MenuUtils.adjustSeekbar(seek, -1));
         root.findViewById(R.id.button_opacity_add).setOnClickListener(v -> MenuUtils.adjustSeekbar(seek, 1));
+
+        final SeekBar gearSeek = root.findViewById(R.id.gear_opacity);
+        final TextView gearValue = root.findViewById(R.id.gear_opacity_value);
+        if (gearSeek != null && gearValue != null) {
+            MenuUtils.initSeekBarValue(gearSeek, AllSettings.getGameMenuAlpha().getValue(), gearValue, "%");
+            gearSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                @Override
+                public void onProgressChanged(SeekBar s, int progress, boolean fromUser) {
+                    MenuUtils.updateSeekbarValue(progress, gearValue, "%");
+                    AllSettings.getGameMenuAlpha().put(progress).save();
+                    if (hudRefresh != null) hudRefresh.run();
+                }
+
+                @Override
+                public void onStartTrackingTouch(SeekBar s) {}
+
+                @Override
+                public void onStopTrackingTouch(SeekBar s) {
+                    AllSettings.getGameMenuAlpha().put(s.getProgress()).save();
+                    if (hudRefresh != null) hudRefresh.run();
+                }
+            });
+            View gearMinus = root.findViewById(R.id.gear_opacity_remove);
+            View gearPlus = root.findViewById(R.id.gear_opacity_add);
+            if (gearMinus != null) gearMinus.setOnClickListener(v -> MenuUtils.adjustSeekbar(gearSeek, -5));
+            if (gearPlus != null) gearPlus.setOnClickListener(v -> MenuUtils.adjustSeekbar(gearSeek, 5));
+        }
+        com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.applyThemeRecursive(root, activity);
         View vkBtn = root.findViewById(R.id.btn_virtual_keyboard_settings);
+        if (vkBtn != null && vkBtn.getParent() instanceof ViewGroup) {
+            ViewGroup parent = (ViewGroup) vkBtn.getParent();
+            TextView reloadBtn = new TextView(activity);
+            reloadBtn.setText("Reload Packs & Shaders (F3+T)");
+            reloadBtn.setTextColor(0xFFFFFFFF);
+            reloadBtn.setTextSize(13f);
+            reloadBtn.setTypeface(Typeface.DEFAULT_BOLD);
+            reloadBtn.setGravity(android.view.Gravity.CENTER);
+            int pad = Math.round(10 * activity.getResources().getDisplayMetrics().density);
+            reloadBtn.setPadding(pad, pad, pad, pad);
+            reloadBtn.setBackground(com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.accentButton(
+                    activity, com.movtery.zalithlauncher.feature.theme.ThemeManager.accent(activity), 10));
+            reloadBtn.setOnClickListener(v -> {
+                dialog.dismiss();
+                org.lwjgl.glfw.CallbackBridge.sendKeyPress(292, 0, true);
+                org.lwjgl.glfw.CallbackBridge.sendKeyPress(84, 0, true);
+                org.lwjgl.glfw.CallbackBridge.sendKeyPress(84, 0, false);
+                org.lwjgl.glfw.CallbackBridge.sendKeyPress(292, 0, false);
+                android.widget.Toast.makeText(activity, "Reloading packs & shaders (F3+T)", android.widget.Toast.LENGTH_SHORT).show();
+            });
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rlp.topMargin = Math.round(8 * activity.getResources().getDisplayMetrics().density);
+            parent.addView(reloadBtn, rlp);
+
+            TextView voiceBtn = new TextView(activity);
+            voiceBtn.setText("Voice Chat & Mic (PUBG / Squad)");
+            voiceBtn.setTextColor(0xFFFFFFFF);
+            voiceBtn.setTextSize(13f);
+            voiceBtn.setTypeface(Typeface.DEFAULT_BOLD);
+            voiceBtn.setGravity(android.view.Gravity.CENTER);
+            voiceBtn.setPadding(pad, pad, pad, pad);
+            voiceBtn.setBackground(com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.accentButton(
+                    activity, com.movtery.zalithlauncher.feature.theme.ThemeManager.accent(activity), 10));
+            voiceBtn.setOnClickListener(v -> {
+                dialog.dismiss();
+                if (voiceChatAction != null) voiceChatAction.run();
+            });
+            LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            vlp.topMargin = Math.round(8 * activity.getResources().getDisplayMetrics().density);
+            parent.addView(voiceBtn, vlp);
+        }
         if (vkBtn != null) {
             vkBtn.setOnClickListener(v -> {
                 dialog.dismiss();

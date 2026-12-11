@@ -41,6 +41,33 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val context = requireContext()
+        try {
+            val container = binding.downloadCategory.parent as? android.view.ViewGroup
+            if (container != null) {
+                val accent = com.movtery.zalithlauncher.feature.theme.ThemeManager.accent(context)
+                val cloudBtn = android.widget.TextView(context).apply {
+                    text = "Cloud Launcher Settings (Themes, Replay, Zero-Copy, Benchmark)"
+                    setTextColor(android.graphics.Color.WHITE)
+                    textSize = 14f
+                    setTypeface(android.graphics.Typeface.DEFAULT_BOLD)
+                    gravity = android.view.Gravity.CENTER
+                    val d = resources.displayMetrics.density
+                    setPadding((14 * d).toInt(), (12 * d).toInt(), (14 * d).toInt(), (12 * d).toInt())
+                    background = com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.accentButton(context, accent, 12)
+                    setOnClickListener {
+                        com.movtery.zalithlauncher.feature.theme.CloudFeaturesDialog.show(requireActivity())
+                    }
+                }
+                val lp = android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    bottomMargin = (10 * resources.displayMetrics.density).toInt()
+                }
+                container.addView(cloudBtn, 0, lp)
+            }
+        } catch (_: Throwable) {
+        }
 
         SwitchSettingsWrapper(
             context,

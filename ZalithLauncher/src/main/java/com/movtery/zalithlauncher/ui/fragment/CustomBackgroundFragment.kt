@@ -114,26 +114,26 @@ class CustomBackgroundFragment : FragmentWithAnim(R.layout.fragment_custom_backg
                             backgroundPath(), file)
                         filesDialog.setMoreButtonClick {
                             filesDialog.dismiss()
-                            androidx.appcompat.app.AlertDialog.Builder(requireActivity())
-                                .setTitle("Use this file for")
-                                .setItems(arrayOf("This screen only ($currentStatusName)", "Everywhere: launcher, loading screen and game")) { _, which ->
-                                    val everywhere = which == 1
-                                    if (everywhere) {
-                                        BackgroundType.values().forEach { backgroundMap[it] = fileName }
-                                    } else {
-                                        backgroundMap[backgroundType] = fileName
-                                    }
-                                    BackgroundManager.saveProperties(backgroundMap)
-                                    if (everywhere) EventBus.getDefault().post(MainBackgroundChangeEvent())
-                                    refreshBackground()
-
-                                    Toast.makeText(requireActivity(),
-                                        if (everywhere) "Background set everywhere: $fileName" else StringUtils.insertSpace(getString(R.string.custom_background_selected, currentStatusName), fileName),
-                                        Toast.LENGTH_SHORT
-                                    ).show()
+                            val applyBg: (Boolean) -> Unit = { everywhere ->
+                                if (everywhere) {
+                                    BackgroundType.values().forEach { backgroundMap[it] = fileName }
+                                } else {
+                                    backgroundMap[backgroundType] = fileName
                                 }
-                                .setNegativeButton(android.R.string.cancel, null)
-                                .show()
+                                BackgroundManager.saveProperties(backgroundMap)
+                                if (everywhere) EventBus.getDefault().post(MainBackgroundChangeEvent())
+                                refreshBackground()
+                                Toast.makeText(requireActivity(),
+                                    if (everywhere) "Background set everywhere: $fileName" else StringUtils.insertSpace(getString(R.string.custom_background_selected, currentStatusName), fileName),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                            com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.showMoreMenu(
+                                requireActivity(),
+                                "Use this file for",
+                                arrayOf("This screen only ($currentStatusName)", "Everywhere: launcher, loading screen and game"),
+                                arrayOf(Runnable { applyBg(false) }, Runnable { applyBg(true) })
+                            )
                         }
                         filesDialog.show()
                     }

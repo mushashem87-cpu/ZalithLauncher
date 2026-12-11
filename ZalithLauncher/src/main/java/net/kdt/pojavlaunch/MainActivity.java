@@ -115,6 +115,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     private MenuSettingsInitListener mMenuSettingsInitListener;
     private com.movtery.zalithlauncher.feature.cloudmenu.CloudMenu mCloudMenu;
     private com.movtery.zalithlauncher.feature.keyboard.OnScreenKeyboardOverlay mVirtualKeyboard;
+    private com.movtery.zalithlauncher.feature.voice.PubgMicOverlay mPubgMicOverlay;
     boolean isInEditor;
 
     private SimpleTextWatcher mInputWatcher;
@@ -180,6 +181,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         mGameMenuWrapper = new GameMenuViewWrapper(this, v -> onClickedMenu(), true);
         touchCharInput = binding.mainTouchCharInput;
         mVirtualKeyboard = new com.movtery.zalithlauncher.feature.keyboard.OnScreenKeyboardOverlay(this, binding.contentFrame);
+        mPubgMicOverlay = new com.movtery.zalithlauncher.feature.voice.PubgMicOverlay(this, binding.contentFrame, minecraftVersion.getGameDir());
 
         BackgroundManager.setBackgroundImage(this, BackgroundType.IN_GAME, binding.backgroundView, null);
 
@@ -329,6 +331,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         mMenuSettingsInitListener.closeSpinner();
         if (mCloudMenu != null) mCloudMenu.release();
         if (mVirtualKeyboard != null) mVirtualKeyboard.release();
+        if (mPubgMicOverlay != null) mPubgMicOverlay.release();
         com.movtery.zalithlauncher.feature.voice.MicCleanup.stop();
         CallbackBridge.removeGrabListener(binding.mainTouchpad);
         CallbackBridge.removeGrabListener(binding.mainGameRenderView);
@@ -587,6 +590,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             );
             mCloudMenu.attachQuickButtons(mQuickRecord, mQuickReplay, mQuickClip);
             mCloudMenu.setVirtualKeyboardAction(() -> { if (mVirtualKeyboard != null) mVirtualKeyboard.showSettingsDialog(); });
+            mCloudMenu.setVoiceChatAction(() -> { if (mPubgMicOverlay != null) mPubgMicOverlay.showPanel(); });
         }
         return mCloudMenu;
     }

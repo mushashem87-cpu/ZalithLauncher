@@ -70,6 +70,7 @@ public class CallbackBridge {
     }
 
     public static void sendKeyPress(int keyCode, char keyChar, int scancode, int modifiers, boolean status) {
+        try { com.movtery.zalithlauncher.feature.keyboard.OnScreenKeyboardOverlay.notifyKey(keyCode, status); } catch (Throwable ignored) {}
         CallbackBridge.sendKeycode(keyCode, keyChar, scancode, modifiers, status);
     }
 
@@ -83,6 +84,7 @@ public class CallbackBridge {
     }
 
     public static void sendMouseKeycode(int button, int modifiers, boolean isDown) {
+        try { com.movtery.zalithlauncher.feature.keyboard.OnScreenKeyboardOverlay.notifyMouse(button, isDown); } catch (Throwable ignored) {}
         // if (isGrabbing()) DEBUG_STRING.append("MouseGrabStrace: " + android.util.Log.getStackTraceString(new Throwable()) + "\n");
         nativeSendMouseButton(button, isDown ? 1 : 0, modifiers);
     }
