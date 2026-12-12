@@ -14,6 +14,63 @@ import java.io.File;
  * - Floating mic HUD & built-in UDP voice chat are removed per user request.
  */
 public final class PubgVoiceChatManager {
+    public static final int VOICE_OFF = 0;
+    public static final int VOICE_SQUAD = 1;
+    public static final int VOICE_ALL = 2;
+    public static final int MIC_OPEN = 0;
+    public static final int MIC_PTT = 1;
+    public static final int MIC_MUTED = 2;
+
+    public static final class PeerInfo {
+        public final int peerId = 0;
+        public final String name = "";
+        public final boolean isSelf = true;
+        public final boolean speaking = false;
+    }
+
+    public int getVoiceMode() { return VOICE_OFF; }
+    public void setVoiceMode(int m) {}
+    public int getMicMode() { return MIC_MUTED; }
+    public void setMicMode(int m) {}
+    public boolean isSimpleVoiceChatDetected() { return simpleVoiceChatDetected; }
+    public boolean isLocalSpeaking() { return false; }
+    public boolean isPttPressed() { return false; }
+    public void setPttPressed(boolean p) {}
+    public int getActiveSpeakerCount() { return 0; }
+    public int getSpkGainPct() { return 100; }
+    public void setSpkGainPct(int p) {}
+    public int getMicGainPct() { return micGainPct; }
+    public void setMicGainPct(int p) { micGainPct = Math.max(20, Math.min(200, p)); }
+    public boolean isHudVisible() { return false; }
+    public void setHudVisible(boolean v) {}
+    public boolean isShortcutMic() { return false; }
+    public void setShortcutMic(boolean v) {}
+    public boolean isShortcutSpk() { return false; }
+    public void setShortcutSpk(boolean v) {}
+    public boolean isShortcutPtt() { return false; }
+    public void setShortcutPtt(boolean v) {}
+    public int getShortcutSizePct() { return 100; }
+    public void setShortcutSizePct(int p) {}
+    public int getHudAnchor() { return 0; }
+    public void setHudAnchor(int a) {}
+    public boolean isHudVertical() { return false; }
+    public void setHudVertical(boolean v) {}
+    public boolean isShowGroupHeads() { return false; }
+    public void setShowGroupHeads(boolean v) {}
+    public String getRoomCode() { return "SQUAD-1"; }
+    public void setRoomCode(String c) {}
+    public String getRelayAddr() { return ""; }
+    public void setRelayAddr(String a) {}
+    public boolean isAecEnabled() { return aecEnabled; }
+    public boolean isMixInRecording() { return mixInRecording; }
+    public boolean isSvcMicMuted() { return false; }
+    public void toggleSvcMicMuted() {}
+    public void turnOffAndHideCompletely() {}
+    public void showHudAndRestore() {}
+    public void startIfReady() {}
+    public void setStateListener(Runnable r) {}
+    public java.util.List<PeerInfo> getPeersSnapshot() { return java.util.Collections.emptyList(); }
+
     private static final String PREFS = "cloud_voice";
     private static final String KEY_AEC_ENABLED = "aec_enabled";
     private static final String KEY_MIX_RECORDING = "mix_recording";

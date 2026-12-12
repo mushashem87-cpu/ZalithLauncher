@@ -335,7 +335,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         if (mCloudMenu != null) mCloudMenu.release();
         if (mVirtualKeyboard != null) mVirtualKeyboard.release();
         com.movtery.zalithlauncher.feature.voice.PubgVoiceChatManager.get(this).release();
-        if (mPubgMicOverlay != null) mPubgMicOverlay.release();
         com.movtery.zalithlauncher.feature.voice.MicCleanup.stop();
         CallbackBridge.removeGrabListener(binding.mainTouchpad);
         CallbackBridge.removeGrabListener(binding.mainGameRenderView);
