@@ -96,6 +96,7 @@ public class GameRecorder {
     }
 
     private volatile boolean zeroCopyAttached = false;
+    private final java.util.concurrent.atomic.AtomicBoolean uiCopyBusy = new java.util.concurrent.atomic.AtomicBoolean(false);
     private volatile boolean running = false;
     private volatile int framesDrawn = 0;
     private long startUptime;
@@ -206,8 +207,14 @@ public class GameRecorder {
                 MediaCodecInfo.CodecCapabilities caps = c.getCodecInfo().getCapabilitiesForType(mime);
                 MediaCodecInfo.VideoCapabilities vc = caps.getVideoCapabilities();
 
-                int w = align(srcWidth, vc.getWidthAlignment());
-                int h = align(srcHeight, vc.getHeightAlignment());
+                int targetW = srcWidth;
+                int targetH = srcHeight;
+                if (customBitrate == 0 && targetW > 1280) {
+                    targetH = Math.max(2, (int) Math.round(targetH * (1280.0 / targetW)));
+                    targetW = 1280;
+                }
+                int w = align(targetW, vc.getWidthAlignment());
+                int h = align(targetH, vc.getHeightAlignment());
                 int guard = 0;
                 while ((!vc.isSizeSupported(w, h) || !vc.areSizeAndRateSupported(w, h, fps)) && guard < 12) {
                     w = align(w * 3 / 4, vc.getWidthAlignment());
@@ -219,7 +226,7 @@ public class GameRecorder {
                     continue;
                 }
 
-                long wanted = customBitrate > 0 ? customBitrate : (long) (w * (long) h * fps * 0.25);
+                long wanted = customBitrate > 0 ? customBitrate : Math.min(10_000_000L, (long) (w * (long) h * fps * 0.12));
                 Range<Integer> br = vc.getBitrateRange();
                 long clamped = Math.min(Math.max(wanted, br.getLower()), Math.min(br.getUpper(), maxBitrate));
                 int bitrate = (int) clamped;
@@ -229,6 +236,10 @@ public class GameRecorder {
                 format.setInteger(MediaFormat.KEY_BIT_RATE, bitrate);
                 format.setInteger(MediaFormat.KEY_FRAME_RATE, fps);
                 format.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1);
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+                    format.setInteger(MediaFormat.KEY_PRIORITY, 0);
+                    format.setInteger(MediaFormat.KEY_OPERATING_RATE, fps);
+                }
                 MediaCodecInfo.EncoderCapabilities ec = caps.getEncoderCapabilities();
                 if (ec != null && ec.isBitrateModeSupported(MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_VBR)) {
                     format.setInteger(MediaFormat.KEY_BITRATE_MODE, MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_VBR);
@@ -278,7 +289,7 @@ public class GameRecorder {
         drainThread = new Thread(this::drainLoop, "CloudRec-Drain");
         drainThread.start();
 
-        captureThread = new HandlerThread("CloudRec-Capture");
+        captureThread = new HandlerThread("CloudRec-Capture", android.os.Process.THREAD_PRIORITY_BACKGROUND);
         captureThread.start();
         captureHandler = new Handler(captureThread.getLooper());
         captureHandler.post(this::captureFrame);
@@ -311,6 +322,10 @@ public class GameRecorder {
             }
             scheduleNext(t0);
         } else if (source instanceof TextureView) {
+            if (!uiCopyBusy.compareAndSet(false, true)) {
+                scheduleNext(t0);
+                return;
+            }
             mainHandler.post(() -> {
                 boolean ok = false;
                 try {
@@ -331,6 +346,7 @@ public class GameRecorder {
                     }
                 } catch (Exception ignored) {
                 }
+                uiCopyBusy.set(false);
                 final boolean fine = ok;
                 if (captureHandler != null) {
                     captureHandler.post(() -> {
@@ -358,7 +374,7 @@ public class GameRecorder {
             Canvas canvas = s.lockHardwareCanvas();
             try {
                 canvas.drawBitmap(bitmap, null, dstRect, null);
-                try { com.movtery.zalithlauncher.feature.keyboard.OnScreenKeyboardOverlay.drawOntoCanvas(canvas, encWidth, encHeight); } catch (Throwable ignored) {}
+                try { if (com.movtery.zalithlauncher.feature.keyboard.OnScreenKeyboardOverlay.shouldDrawInVideo()) com.movtery.zalithlauncher.feature.keyboard.OnScreenKeyboardOverlay.drawOntoCanvas(canvas, encWidth, encHeight); } catch (Throwable ignored) {}
             } finally {
                 s.unlockCanvasAndPost(canvas);
             }

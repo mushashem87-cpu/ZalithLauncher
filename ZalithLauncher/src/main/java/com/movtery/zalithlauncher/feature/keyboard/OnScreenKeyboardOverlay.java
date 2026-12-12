@@ -209,7 +209,19 @@ public class OnScreenKeyboardOverlay {
 
         loadModRules();
 
-        this.rootContainer = new LinearLayout(activity);
+        this.rootContainer = new LinearLayout(activity) {
+            @Override
+            public boolean dispatchTouchEvent(MotionEvent ev) {
+                return false;
+            }
+
+            @Override
+            public boolean onInterceptTouchEvent(MotionEvent ev) {
+                return false;
+            }
+        };
+        this.rootContainer.setClickable(false);
+        this.rootContainer.setFocusable(false);
         this.rootContainer.setOrientation(LinearLayout.VERTICAL);
         this.rootContainer.setPadding(dp(4), dp(3), dp(4), dp(4));
         this.rootContainer.setBackgroundColor(Color.TRANSPARENT);
@@ -230,6 +242,7 @@ public class OnScreenKeyboardOverlay {
         topBar.addView(makeMiniBarButton("Pos", v -> showPositionPickerDialog()));
         topBar.addView(makeMiniBarButton("Config", v -> showSettingsDialog()));
         topBar.addView(makeMiniBarButton("Hide", v -> setUserVisible(false)));
+        topBar.setVisibility(View.GONE);
         this.rootContainer.addView(topBar);
 
         this.learnBanner = new TextView(activity);
@@ -743,7 +756,7 @@ public class OnScreenKeyboardOverlay {
                 blp.leftMargin = dp(2);
                 blp.rightMargin = dp(2);
 
-                btn.setOnTouchListener((v, event) -> {
+                btn.setClickable(false); btn.setFocusable(false); if (false) btn.setOnTouchListener((v, event) -> {
                     int action = event.getActionMasked();
                     if (action == MotionEvent.ACTION_DOWN) {
                         highlightKey(kd.code, true);
@@ -786,6 +799,11 @@ public class OnScreenKeyboardOverlay {
      * Composites the live keyboard + mouse directly onto the GameRecorder's video Canvas
      * when Video visibility is enabled (even if hidden from screen).
      */
+    public static boolean shouldDrawInVideo() {
+        OnScreenKeyboardOverlay inst = sInstance.get();
+        return inst != null && inst.userVisible && (inst.visMode == VIS_BOTH || inst.visMode == VIS_VIDEO_ONLY);
+    }
+
     public static void drawOntoCanvas(Canvas canvas, int videoW, int videoH) {
         OnScreenKeyboardOverlay inst = sInstance.get();
         if (inst == null || canvas == null) return;

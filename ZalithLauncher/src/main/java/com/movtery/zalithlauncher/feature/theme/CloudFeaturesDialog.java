@@ -140,6 +140,22 @@ public final class CloudFeaturesDialog {
             });
             content.addView(recAudio);
 
+            SwitchCompat mixMic = makeSwitch(activity, "Mix Mic Into Video Recording",
+                    voiceSp.getBoolean("mix_recording", true), accent);
+            mixMic.setOnCheckedChangeListener((b, c) -> {
+                voiceSp.edit().putBoolean("mix_recording", c).apply();
+                com.movtery.zalithlauncher.feature.voice.PubgVoiceChatManager.get(activity).setMixInRecording(c);
+            });
+            content.addView(mixMic);
+
+            SwitchCompat zeroEcho = makeSwitch(activity, "Zero-Echo Canceler & Audio Enhancement",
+                    voiceSp.getBoolean("aec_enabled", true), accent);
+            zeroEcho.setOnCheckedChangeListener((b, c) -> {
+                voiceSp.edit().putBoolean("aec_enabled", c).apply();
+                com.movtery.zalithlauncher.feature.voice.PubgVoiceChatManager.get(activity).setAecEnabled(c);
+            });
+            content.addView(zeroEcho);
+
             SwitchCompat voiceClip = makeSwitch(activity, "Voice Command (\"Clip that\")", rec.voiceClipEnabled, accent);
             voiceClip.setOnCheckedChangeListener((b, c) -> {
                 rec.voiceClipEnabled = c;
