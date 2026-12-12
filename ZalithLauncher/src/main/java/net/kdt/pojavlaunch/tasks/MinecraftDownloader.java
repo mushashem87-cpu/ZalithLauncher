@@ -128,13 +128,16 @@ public class MinecraftDownloader {
         if (mScheduledDownloadTasks.size() <= maxThreads) {
             maxThreads = mScheduledDownloadTasks.size();
         }
-        return new ThreadPoolExecutor(
-                Math.max(1, (int) (maxThreads / 2)),
-                maxThreads,
+        int activeThreads = Math.max(1, Math.min(Math.max(maxThreads, 16), Math.max(1, mScheduledDownloadTasks.size())));
+        ThreadPoolExecutor pool = new ThreadPoolExecutor(
+                activeThreads,
+                activeThreads,
                 500,
                 TimeUnit.MILLISECONDS,
-                new ArrayBlockingQueue<>(mScheduledDownloadTasks.size(), false)
+                new ArrayBlockingQueue<>(Math.max(1, mScheduledDownloadTasks.size()), false)
         );
+        pool.allowCoreThreadTimeOut(true);
+        return pool;
     }
 
     private void reportProgressFileCounter(double speed) {

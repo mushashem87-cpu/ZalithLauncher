@@ -387,6 +387,12 @@ public final class JREUtils {
         args.add("-XX:G1ReservePercent=15");
         args.add("-XX:InitiatingHeapOccupancyPercent=30");
         args.add("-XX:+ParallelRefProcEnabled");
+        args.add("-XX:+UseStringDeduplication");
+        args.add("-XX:+TieredCompilation");
+        args.add("-XX:G1HeapRegionSize=16M");
+        args.add("-XX:+PerfDisableSharedMem");
+        args.add("-XX:+OptimizeStringConcat");
+        args.add("-Djava.net.preferIPv4Stack=true");
     }
 
     private static void launchJavaVM(

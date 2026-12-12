@@ -55,7 +55,9 @@ import com.movtery.zalithlauncher.ui.subassembly.account.AccountViewWrapper
 import com.movtery.zalithlauncher.ui.subassembly.account.SelectAccountListener
 import com.movtery.zalithlauncher.utils.ZHTools
 import com.movtery.zalithlauncher.utils.http.NetworkUtils
+import androidx.activity.result.contract.ActivityResultContracts
 import com.movtery.zalithlauncher.utils.path.PathManager
+import com.movtery.zalithlauncher.utils.skin.SkinManagerDialog
 import com.movtery.zalithlauncher.utils.stringutils.StringUtils
 import net.kdt.pojavlaunch.Tools
 import net.kdt.pojavlaunch.fragments.MicrosoftLoginFragment
@@ -78,6 +80,10 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
     private lateinit var mAccountViewWrapper: AccountViewWrapper
     private val mAccountsData: MutableList<MinecraftAccount> = AccountsManager.allAccounts.toMutableList()
     private val mAccountAdapter = AccountAdapter(mAccountsData)
+    private var mSkinManagerDialog: SkinManagerDialog? = null
+    private val skinPickerLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        mSkinManagerDialog?.onSkinPicked(uri)
+    }
 
     private val selectAccountListener = object : SelectAccountListener {
         override fun onSelect(account: MinecraftAccount) {
@@ -222,6 +228,7 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
             }
 
             addServer.setOnClickListener(this@AccountFragment)
+            skinsButton.setOnClickListener(this@AccountFragment)
             returnButton.setOnClickListener(this@AccountFragment)
         }
 
@@ -510,6 +517,13 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
         val activity = requireActivity()
         binding.apply {
             when (v) {
+                skinsButton -> {
+                    val dlg = SkinManagerDialog(requireActivity()) {
+                        skinPickerLauncher.launch("image/*")
+                    }
+                    mSkinManagerDialog = dlg
+                    dlg.show()
+                }
                 returnButton -> ZHTools.onBackPressed(activity)
                 addServer -> {
                     refreshActionPopupWindow(v, ViewAddOtherServerBinding.inflate(LayoutInflater.from(activity)).apply {

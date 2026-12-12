@@ -39,6 +39,7 @@ import com.movtery.zalithlauncher.feature.version.Version;
 import com.movtery.zalithlauncher.task.Task;
 import com.movtery.zalithlauncher.ui.activity.BaseActivity;
 import com.movtery.zalithlauncher.ui.dialog.EditTextDialog;
+import com.movtery.zalithlauncher.utils.CrashAnalyzer;
 import com.movtery.zalithlauncher.utils.path.PathManager;
 import com.movtery.zalithlauncher.utils.ZHTools;
 import com.movtery.zalithlauncher.utils.runtime.SelectRuntimeUtils;
@@ -318,7 +319,7 @@ public final class Tools {
         Logging.e("ShowError", printToString(e));
 
         Runnable runnable = () -> {
-            final String errMsg = showMore ? printToString(e) : rolledMessage != null ? rolledMessage : e.getMessage();
+            final String errMsg = showMore ? printToString(e) : CrashAnalyzer.formatErrorDialog(ctx, rolledMessage, e);
             AlertDialog.Builder builder = new AlertDialog.Builder(ctx, R.style.CustomAlertDialogTheme)
                     .setTitle(titleId)
                     .setMessage(errMsg)

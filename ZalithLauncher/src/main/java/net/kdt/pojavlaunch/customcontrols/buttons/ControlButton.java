@@ -315,8 +315,8 @@ public class ControlButton extends TextView implements ControlInterface {
      * Used only when the button has 2+ attack actions or 2+ place actions.
      * Every attack/place fires as its own click (down, short hold, up) so the server counts each one.
      * --------------------------------------------------------------------------------- */
-    private static final int SEQ_TICK_MS = 55;      // ~1 game tick, keeps the order of slot switch -> click
-    private static final int SEQ_TAP_HOLD_MS = 20;  // hold time of a tapped key
+    private static final int SEQ_TICK_MS = 22;      // balanced ~1.5-tick Stun Slam (fast + reliable hit reg)
+    private static final int SEQ_TAP_HOLD_MS = 12;  // 1-frame hotbar slot tap
 
     private static final int SEQ_SKIP = 0;
     private static final int SEQ_HELD = 1;
@@ -417,8 +417,9 @@ public class ControlButton extends TextView implements ControlInterface {
 
                     if (prevType != SEQ_SKIP) {
                         boolean sameClickType = type == prevType && (type == SEQ_CLICK_PRI || type == SEQ_CLICK_SEC);
-                        // Fast speed ONLY between two attacks or two places; everything else = normal speed
-                        long gap = sameClickType ? Math.max(0, mSpeedMs - prevHold) : SEQ_TICK_MS;
+                        // Apply fast speed across all sequence steps (e.g. Axe -> LMB -> Mace -> LMB Stun Slam)
+                        long stepTarget = sameClickType ? mSpeedMs : Math.min(SEQ_TICK_MS, mSpeedMs);
+                        long gap = Math.max(2, stepTarget - prevHold);
                         if (gap > 0) Thread.sleep(gap);
                     }
 
@@ -426,23 +427,25 @@ public class ControlButton extends TextView implements ControlInterface {
                         case SEQ_CLICK_PRI:
                         case SEQ_CLICK_SEC: {
                             int button = type == SEQ_CLICK_PRI ? LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT : LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_RIGHT;
-                            int hold = Math.max(3, Math.min(25, mSpeedMs / 2));
+                            int hold = Math.max(18, Math.min(25, mSpeedMs / 2));
                             sendMouseButton(button, true);
                             Thread.sleep(hold);
                             sendMouseButton(button, false);
                             prevHold = hold;
                             break;
                         }
-                        case SEQ_TAP_KEY:
+                        case SEQ_TAP_KEY: {
+                            int tapHold = Math.max(3, Math.min(SEQ_TAP_HOLD_MS, mSpeedMs / 2));
                             sendKeyPress(keycode, CallbackBridge.getCurrentMods(), true);
-                    com.movtery.zalithlauncher.feature.keyboard.OnScreenKeyboardOverlay.notifyKey(keycode, true);
+                            com.movtery.zalithlauncher.feature.keyboard.OnScreenKeyboardOverlay.notifyKey(keycode, true);
                             CallbackBridge.setModifiers(keycode, true);
-                            Thread.sleep(SEQ_TAP_HOLD_MS);
+                            Thread.sleep(tapHold);
                             sendKeyPress(keycode, CallbackBridge.getCurrentMods(), false);
-                    com.movtery.zalithlauncher.feature.keyboard.OnScreenKeyboardOverlay.notifyKey(keycode, false);
+                            com.movtery.zalithlauncher.feature.keyboard.OnScreenKeyboardOverlay.notifyKey(keycode, false);
                             CallbackBridge.setModifiers(keycode, false);
-                            prevHold = SEQ_TAP_HOLD_MS;
+                            prevHold = tapHold;
                             break;
+                        }
                         case SEQ_SPECIAL_TAP: {
                             final int special = keycode;
                             // Some specials touch views, so they must run on the UI thread

@@ -17,6 +17,7 @@ import com.movtery.zalithlauncher.R;
 import com.movtery.zalithlauncher.databinding.ItemFileListViewBinding;
 import com.movtery.zalithlauncher.utils.file.FileTools;
 import com.movtery.zalithlauncher.utils.image.ImageUtils;
+import com.movtery.zalithlauncher.utils.image.PackIconLoader;
 import com.movtery.zalithlauncher.utils.stringutils.StringUtils;
 
 import java.io.File;
@@ -201,11 +202,16 @@ public class FileRecyclerAdapter extends RecyclerView.Adapter<FileRecyclerAdapte
             }
 
             if (file != null && file.isFile() && ImageUtils.isImage(file)) {
+                binding.image.setTag(null);
                 Glide.with(context).load(file)
                         .override(binding.image.getWidth(), binding.image.getHeight())
                         .centerCrop()
                         .into(new DrawableImageViewTarget(binding.image));
+            } else if (PackIconLoader.isInspectableItem(file)) {
+                PackIconLoader.loadInto(binding.image, file);
             } else {
+                binding.image.setTag(null);
+                binding.image.setScaleType(android.widget.ImageView.ScaleType.CENTER_INSIDE);
                 binding.image.setImageDrawable(fileItemBean.image);
             }
         }

@@ -26,6 +26,12 @@ import java.util.concurrent.Callable;
 
 @SuppressWarnings("IOStreamConstructor")
 public class DownloadUtils {
+    static {
+        try {
+            System.setProperty("http.keepAlive", "true");
+            System.setProperty("http.maxConnections", "64");
+        } catch (Throwable ignored) {}
+    }
     public static void download(String url, OutputStream os) throws IOException {
         download(new URL(url), os);
     }
@@ -76,6 +82,7 @@ public class DownloadUtils {
         FileUtils.ensureParentDirectory(outputFile);
 
         HttpURLConnection conn = (HttpURLConnection) new URL(urlInput).openConnection();
+        conn.setConnectTimeout(10000);
         conn.setReadTimeout(UrlManager.TIME_OUT.getFirst());
         InputStream readStr = conn.getInputStream();
         try (FileOutputStream fos = new FileOutputStream(outputFile)) {

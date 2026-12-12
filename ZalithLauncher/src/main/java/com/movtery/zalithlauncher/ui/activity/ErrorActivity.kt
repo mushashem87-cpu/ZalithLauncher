@@ -9,6 +9,7 @@ import androidx.core.content.ContextCompat
 import com.movtery.zalithlauncher.InfoCenter
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.databinding.ActivityErrorBinding
+import com.movtery.zalithlauncher.utils.CrashAnalyzer
 import com.movtery.zalithlauncher.utils.ZHTools
 import net.kdt.pojavlaunch.Tools
 
@@ -56,7 +57,12 @@ class ErrorActivity : BaseActivity() {
         val throwable = extras.getSerializable(BUNDLE_THROWABLE) as Throwable?
         val stackTrace = if (throwable != null) Tools.printToString(throwable) else "<null>"
         val strSavePath = extras.getString(BUNDLE_SAVE_PATH)
-        val errorText = "$strSavePath :\r\n\r\n$stackTrace"
+        val diagnosis = CrashAnalyzer.diagnoseThrowable(context, throwable)
+        val errorText = if (diagnosis != null) {
+            "$diagnosis\r\n\r\n──────────\r\n$strSavePath :\r\n\r\n$stackTrace"
+        } else {
+            "$strSavePath :\r\n\r\n$stackTrace"
+        }
 
         binding.apply {
             this.errorTitle.text = InfoCenter.replaceName(context, R.string.error_fatal)
@@ -77,10 +83,13 @@ class ErrorActivity : BaseActivity() {
 
         val context = this
 
+        val crashAnalysis = CrashAnalyzer.analyzeGameCrash(context, code, extras.getBoolean(BUNDLE_IS_SIGNAL))
+        val fullGameCrashText = "${getString(errorText, code)}\n\n$crashAnalysis"
+
         binding.apply {
             this.errorTitle.setText(R.string.generic_wrong_tip)
             this.errorText.apply {
-                text = getString(errorText, code)
+                text = fullGameCrashText
                 textSize = 14f
             }
             this.errorTip.visibility = View.VISIBLE
