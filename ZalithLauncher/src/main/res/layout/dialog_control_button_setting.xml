@@ -403,6 +403,16 @@
             app:layout_constraintTop_toBottomOf="@id/checkboxPassThrough"
             tools:ignore="UseSwitchCompatOrMaterialXml" />
 
+        <!-- AUTO REPEAT (HOLD) SECTION -->
+        <Switch
+            android:id="@+id/checkboxAutoRepeat"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_36sdp"
+            android:text="@string/customctrl_auto_repeat"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/checkboxSwipeable"
+            tools:ignore="UseSwitchCompatOrMaterialXml" />
+
         <!-- FORWARD LOCK SECTION -->
         <Switch
             android:id="@+id/checkboxForwardLock"
@@ -410,7 +420,7 @@
             android:layout_height="@dimen/_36sdp"
             android:text="@string/customctrl_forward_lock"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/checkboxSwipeable"
+            app:layout_constraintTop_toBottomOf="@id/checkboxAutoRepeat"
             tools:ignore="UseSwitchCompatOrMaterialXml" />
 
         <Switch

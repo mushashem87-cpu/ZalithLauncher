@@ -12,7 +12,11 @@ import android.media.MediaRecorder;
 import android.media.audiofx.AcousticEchoCanceler;
 import android.media.audiofx.AutomaticGainControl;
 import android.media.audiofx.NoiseSuppressor;
+import android.net.wifi.WifiManager;
 import android.os.Build;
+
+import com.movtery.zalithlauncher.feature.accounts.AccountsManager;
+import net.kdt.pojavlaunch.value.MinecraftAccount;
 
 import java.io.File;
 import java.net.DatagramPacket;
@@ -21,7 +25,12 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.MulticastSocket;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -47,6 +56,7 @@ public final class PubgVoiceChatManager {
     private static final int VOICE_PORT = 45780;
     private static final String MULTICAST_ADDR = "239.255.77.88";
     private static final int MAGIC = 0x434C5643; // "CLVC"
+    private static final int MAGIC_HELLO = 0x434C5648; // "CLVH" (name + speaking state)
 
     private static final String PREFS = "cloud_voice";
     private static final String KEY_HUD_VISIBLE = "hud_visible";
@@ -64,6 +74,7 @@ public final class PubgVoiceChatManager {
     private static final String KEY_SC_SPK = "sc_spk";
     private static final String KEY_SC_PTT = "sc_ptt";
     private static final String KEY_SC_SIZE = "sc_size_pct";
+    private static final String KEY_SHOW_HEADS = "show_group_heads";
 
     private static PubgVoiceChatManager sInstance;
 
@@ -72,6 +83,7 @@ public final class PubgVoiceChatManager {
     private final int localPeerId = new Random().nextInt();
 
     private volatile boolean simpleVoiceChatDetected = false;
+    private volatile boolean svcMicMuted = false;
     private volatile int voiceMode = VOICE_SQUAD;
     private volatile int micMode = MIC_OPEN;
     private volatile boolean hudVisible = true;
@@ -88,10 +100,35 @@ public final class PubgVoiceChatManager {
     private volatile boolean shortcutSpk = false;
     private volatile boolean shortcutPtt = false;
     private volatile int shortcutSizePct = 100;
+    private volatile boolean showGroupHeads = true;
 
     private volatile boolean running = false;
     private volatile boolean localSpeaking = false;
+    public static final class PeerInfo {
+        public final int peerId;
+        public final String name;
+        public final boolean isSelf;
+        public final boolean speaking;
+
+        public PeerInfo(int peerId, String name, boolean isSelf, boolean speaking) {
+            this.peerId = peerId;
+            this.name = name;
+            this.isSelf = isSelf;
+            this.speaking = speaking;
+        }
+    }
+
+    private static final class PeerEntry {
+        String name;
+        long lastSeenMs;
+        long lastSpokeMs;
+    }
+
     private final Map<Integer, Long> activePeers = new ConcurrentHashMap<>();
+    private final Map<Integer, PeerEntry> peerEntries = new ConcurrentHashMap<>();
+    private final Set<InetSocketAddress> learnedPeers = new CopyOnWriteArraySet<>();
+    private WifiManager.MulticastLock multicastLock;
+    private long lastHelloSentMs = 0L;
 
     private AudioRecord micRecord;
     private AudioTrack speakerTrack;
@@ -122,6 +159,7 @@ public final class PubgVoiceChatManager {
         this.shortcutSpk = prefs.getBoolean(KEY_SC_SPK, false);
         this.shortcutPtt = prefs.getBoolean(KEY_SC_PTT, false);
         this.shortcutSizePct = prefs.getInt(KEY_SC_SIZE, 100);
+        this.showGroupHeads = prefs.getBoolean(KEY_SHOW_HEADS, true);
     }
 
     public static synchronized PubgVoiceChatManager get(Context ctx) {
@@ -156,6 +194,14 @@ public final class PubgVoiceChatManager {
             // and keep AEC + Recording Mic Mix active.
             stopEngine();
             applyCommunicationAudioMode(true);
+            try {
+                WifiManager wm = (WifiManager) context.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+                if (wm != null) {
+                    multicastLock = wm.createMulticastLock("CloudVoiceLock");
+                    multicastLock.setReferenceCounted(false);
+                    multicastLock.acquire();
+                }
+            } catch (Throwable ignored) {}
         }
         notifyState();
     }
@@ -298,6 +344,41 @@ public final class PubgVoiceChatManager {
     public boolean isShortcutPtt() { return shortcutPtt; }
     public void setShortcutPtt(boolean v) { shortcutPtt = v; prefs.edit().putBoolean(KEY_SC_PTT, v).apply(); notifyState(); }
 
+    public boolean isShowGroupHeads() { return showGroupHeads; }
+    public void setShowGroupHeads(boolean v) {
+        showGroupHeads = v;
+        prefs.edit().putBoolean(KEY_SHOW_HEADS, v).apply();
+        notifyState();
+    }
+
+    public String getLocalPlayerName() {
+        try {
+            MinecraftAccount acc = AccountsManager.INSTANCE.getCurrentAccount();
+            if (acc != null && acc.username != null && !acc.username.trim().isEmpty()) {
+                return acc.username.trim();
+            }
+        } catch (Throwable ignored) {}
+        return "Player";
+    }
+
+    public List<PeerInfo> getPeersSnapshot() {
+        List<PeerInfo> list = new ArrayList<>();
+        if (voiceMode == VOICE_OFF && !simpleVoiceChatDetected) return list;
+        boolean selfTalking = simpleVoiceChatDetected ? !svcMicMuted : localSpeaking;
+        list.add(new PeerInfo(localPeerId, getLocalPlayerName(), true, selfTalking));
+        long now = System.currentTimeMillis();
+        for (Map.Entry<Integer, PeerEntry> e : peerEntries.entrySet()) {
+            PeerEntry pe = e.getValue();
+            if (now - pe.lastSeenMs > 6000L) {
+                peerEntries.remove(e.getKey());
+            } else {
+                boolean spk = (now - pe.lastSpokeMs) < 450L;
+                list.add(new PeerInfo(e.getKey(), pe.name != null ? pe.name : "Player", false, spk));
+            }
+        }
+        return list;
+    }
+
     public int getShortcutSizePct() { return shortcutSizePct; }
     public void setShortcutSizePct(int pct) { shortcutSizePct = Math.max(60, Math.min(160, pct)); prefs.edit().putInt(KEY_SC_SIZE, shortcutSizePct).apply(); notifyState(); }
 
@@ -313,13 +394,59 @@ public final class PubgVoiceChatManager {
         return count;
     }
 
+    @SuppressWarnings("deprecation")
     private void applyCommunicationAudioMode(boolean comm) {
         try {
             AudioManager am = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
             if (am != null) {
-                am.setMode(comm ? AudioManager.MODE_IN_COMMUNICATION : AudioManager.MODE_NORMAL);
+                if (comm && aecEnabled) {
+                    am.setMode(AudioManager.MODE_IN_COMMUNICATION);
+                    boolean headset = am.isWiredHeadsetOn() || am.isBluetoothA2dpOn() || am.isBluetoothScoOn();
+                    if (!headset) {
+                        am.setSpeakerphoneOn(true);
+                    }
+                } else {
+                    am.setMicrophoneMute(false);
+                    am.setMode(AudioManager.MODE_NORMAL);
+                }
             }
         } catch (Throwable ignored) {}
+    }
+
+    public boolean isSvcMicMuted() { return svcMicMuted; }
+
+    public void toggleSvcMicMuted() {
+        svcMicMuted = !svcMicMuted;
+        try {
+            AudioManager am = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
+            if (am != null) am.setMicrophoneMute(svcMicMuted);
+        } catch (Throwable ignored) {}
+        notifyState();
+    }
+
+    public void turnOffAndHideCompletely() {
+        this.voiceMode = VOICE_OFF;
+        this.hudVisible = false;
+        this.svcMicMuted = false;
+        this.pttPressed = false;
+        prefs.edit()
+                .putInt(KEY_VOICE_MODE, VOICE_OFF)
+                .putBoolean(KEY_HUD_VISIBLE, false)
+                .apply();
+        stopEngine();
+        applyCommunicationAudioMode(false);
+        notifyState();
+    }
+
+    public void showHudAndRestore() {
+        this.hudVisible = true;
+        prefs.edit().putBoolean(KEY_HUD_VISIBLE, true).apply();
+        if (simpleVoiceChatDetected) {
+            applyCommunicationAudioMode(true);
+        } else {
+            startIfReady();
+        }
+        notifyState();
     }
 
     @SuppressLint("MissingPermission")
@@ -419,10 +546,17 @@ public final class PubgVoiceChatManager {
                 int read = micRecord.read(pcm, 0, FRAME_SAMPLES);
                 if (read <= 0) continue;
 
+                long nowMs = System.currentTimeMillis();
+                if (nowMs - lastHelloSentMs >= 1200L) {
+                    lastHelloSentMs = nowMs;
+                    sendHelloPacket(localSpeaking);
+                }
+
                 boolean shouldSend = (micMode == MIC_OPEN) || (micMode == MIC_PTT && pttPressed);
                 if (!shouldSend) {
                     if (localSpeaking) {
                         localSpeaking = false;
+                        sendHelloPacket(false);
                         notifyState();
                     }
                     continue;
@@ -442,6 +576,7 @@ public final class PubgVoiceChatManager {
                 boolean talking = (micMode == MIC_PTT && pttPressed) || rms > 260.0;
                 if (talking != localSpeaking) {
                     localSpeaking = talking;
+                    sendHelloPacket(talking);
                     notifyState();
                 }
                 if (!talking) continue;
@@ -456,25 +591,7 @@ public final class PubgVoiceChatManager {
                     pkt[16 + i] = linearToMuLaw(pcm[i]);
                 }
 
-                // Send to LAN multicast + optional relay server
-                try {
-                    InetAddress mcast = InetAddress.getByName(MULTICAST_ADDR);
-                    sendSocket.send(new DatagramPacket(pkt, 16 + read, mcast, VOICE_PORT));
-                } catch (Throwable ignored) {}
-
-                String rel = relayAddr;
-                if (!rel.isEmpty()) {
-                    try {
-                        String host = rel;
-                        int port = VOICE_PORT;
-                        int colon = rel.indexOf(':');
-                        if (colon > 0) {
-                            host = rel.substring(0, colon);
-                            port = Integer.parseInt(rel.substring(colon + 1));
-                        }
-                        sendSocket.send(new DatagramPacket(pkt, 16 + read, new InetSocketAddress(host, port)));
-                    } catch (Throwable ignored) {}
-                }
+                broadcastPacket(pkt, 16 + read);
             } catch (Throwable ignored) {
                 if (!running) break;
             }
@@ -491,16 +608,54 @@ public final class PubgVoiceChatManager {
             try {
                 recvSocket.receive(dp);
                 int len = dp.getLength();
-                if (len <= 16) continue;
+                if (len < 16) continue;
                 ByteBuffer bb = ByteBuffer.wrap(buf, 0, len);
                 int magic = bb.getInt();
                 int chan = bb.getInt();
                 int peer = bb.getInt();
-                bb.getInt(); // seq
-                if (magic != MAGIC || peer == localPeerId) continue;
-                if (chan != currentChannelHash()) continue;
+                int meta = bb.getInt(); // seq or speaking flag
+                if (peer == localPeerId || chan != currentChannelHash()) continue;
 
-                activePeers.put(peer, System.currentTimeMillis());
+                // Learn remote peer IP:port for 2-way modless P2P/Relay communication
+                try {
+                    InetAddress srcAddr = dp.getAddress();
+                    if (srcAddr != null && !srcAddr.isAnyLocalAddress() && !srcAddr.isLoopbackAddress() && !srcAddr.isMulticastAddress()) {
+                        learnedPeers.add(new InetSocketAddress(srcAddr, VOICE_PORT));
+                    }
+                } catch (Throwable ignored) {}
+
+                long now = System.currentTimeMillis();
+                if (magic == MAGIC_HELLO) {
+                    if (len >= 17) {
+                        int nLen = bb.get() & 0xFF;
+                        if (17 + nLen <= len) {
+                            String pName = new String(buf, 17, nLen, StandardCharsets.UTF_8);
+                            PeerEntry pe = peerEntries.get(peer);
+                            if (pe == null) {
+                                pe = new PeerEntry();
+                                peerEntries.put(peer, pe);
+                            }
+                            pe.name = pName;
+                            pe.lastSeenMs = now;
+                            if (meta == 1) pe.lastSpokeMs = now;
+                            notifyState();
+                        }
+                    }
+                    continue;
+                }
+
+                if (magic != MAGIC || len <= 16) continue;
+
+                activePeers.put(peer, now);
+                PeerEntry pe = peerEntries.get(peer);
+                if (pe == null) {
+                    pe = new PeerEntry();
+                    pe.name = "Player";
+                    peerEntries.put(peer, pe);
+                }
+                pe.lastSeenMs = now;
+                pe.lastSpokeMs = now;
+                notifyState();
                 int samples = Math.min(FRAME_SAMPLES, len - 16);
                 float spkGain = spkGainPct / 100f;
                 for (int i = 0; i < samples; i++) {
@@ -520,6 +675,52 @@ public final class PubgVoiceChatManager {
                 if (!running) break;
             }
         }
+    }
+
+    private void broadcastPacket(byte[] data, int len) {
+        if (sendSocket == null) return;
+        try {
+            InetAddress mcast = InetAddress.getByName(MULTICAST_ADDR);
+            sendSocket.send(new DatagramPacket(data, len, mcast, VOICE_PORT));
+        } catch (Throwable ignored) {}
+        try {
+            InetAddress bcast = InetAddress.getByName("255.255.255.255");
+            sendSocket.send(new DatagramPacket(data, len, bcast, VOICE_PORT));
+        } catch (Throwable ignored) {}
+        String rel = relayAddr;
+        if (!rel.isEmpty()) {
+            try {
+                String host = rel;
+                int port = VOICE_PORT;
+                int colon = rel.indexOf(':');
+                if (colon > 0) {
+                    host = rel.substring(0, colon);
+                    port = Integer.parseInt(rel.substring(colon + 1));
+                }
+                sendSocket.send(new DatagramPacket(data, len, new InetSocketAddress(host, port)));
+            } catch (Throwable ignored) {}
+        }
+        for (InetSocketAddress peerAddr : learnedPeers) {
+            try {
+                sendSocket.send(new DatagramPacket(data, len, peerAddr));
+            } catch (Throwable ignored) {}
+        }
+    }
+
+    private void sendHelloPacket(boolean speaking) {
+        try {
+            byte[] nameBytes = getLocalPlayerName().getBytes(StandardCharsets.UTF_8);
+            int nLen = Math.min(32, nameBytes.length);
+            byte[] pkt = new byte[17 + nLen];
+            ByteBuffer bb = ByteBuffer.wrap(pkt);
+            bb.putInt(MAGIC_HELLO);
+            bb.putInt(currentChannelHash());
+            bb.putInt(localPeerId);
+            bb.putInt(speaking ? 1 : 0);
+            bb.put((byte) nLen);
+            System.arraycopy(nameBytes, 0, pkt, 17, nLen);
+            broadcastPacket(pkt, pkt.length);
+        } catch (Throwable ignored) {}
     }
 
     public synchronized void stopEngine() {

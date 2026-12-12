@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -22,6 +24,7 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
@@ -33,6 +36,13 @@ import androidx.appcompat.widget.SwitchCompat;
 import com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper;
 
 import java.io.File;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * PUBG-style Icon-Only Floating Mic & Speaker HUD + Independent Draggable Shortcut Buttons.
@@ -56,6 +66,9 @@ public class PubgMicOverlay {
     private final PubgVoiceChatManager manager;
     private final SharedPreferences prefs;
     private final LinearLayout pill;
+    private final LinearLayout groupHeadsBar;
+    private static final Map<String, Bitmap> SKIN_CACHE = new ConcurrentHashMap<>();
+    private static final Set<String> SKIN_FETCHING = java.util.Collections.newSetFromMap(new ConcurrentHashMap<>());
     private final MicIconView micIcon;
     private final SpeakerIconView spkIcon;
     private final GearIconView gearIcon;
@@ -80,6 +93,15 @@ public class PubgMicOverlay {
         this.manager = PubgVoiceChatManager.get(activity);
         this.manager.checkModsDirectory(gameDir);
         if (this.manager.getSpkGainPct() > 0) this.lastSavedSpkGain = this.manager.getSpkGainPct();
+
+        // Top-Left Simple Voice Chat style Group Heads Bar
+        this.groupHeadsBar = new LinearLayout(activity);
+        this.groupHeadsBar.setOrientation(LinearLayout.VERTICAL);
+        FrameLayout.LayoutParams ghlp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        ghlp.gravity = Gravity.TOP | Gravity.START;
+        ghlp.setMargins(dp(12), dp(48), 0, 0);
+        parent.addView(this.groupHeadsBar, ghlp);
 
         // Main icon-only floating pill (no words!)
         this.pill = new LinearLayout(activity);
@@ -193,10 +215,7 @@ public class PubgMicOverlay {
 
     private void setupPillInteractions() {
         // Drag anywhere via long-drag on any icon, or tap for action
-        attachDragOrTap(micIcon, () -> {
-            if (manager.isSimpleVoiceChatDetected()) showPanel();
-            else toggleMicQuick();
-        }, true);
+        attachDragOrTap(micIcon, this::toggleMicQuick, true);
 
         attachDragOrTap(spkIcon, this::toggleSpeakerQuick, false);
         attachDragOrTap(gearIcon, this::showPanel, false);
@@ -257,7 +276,8 @@ public class PubgMicOverlay {
 
     private void toggleMicQuick() {
         if (manager.isSimpleVoiceChatDetected()) {
-            showPanel();
+            manager.toggleSvcMicMuted();
+            refreshHud();
             return;
         }
         int next = (manager.getMicMode() == PubgVoiceChatManager.MIC_MUTED)
@@ -325,17 +345,19 @@ public class PubgMicOverlay {
     }
 
     public void refreshHud() {
-        pill.setVisibility(manager.isHudVisible() ? View.VISIBLE : View.GONE);
-        scMicBtn.setVisibility(manager.isShortcutMic() ? View.VISIBLE : View.GONE);
-        scSpkBtn.setVisibility(manager.isShortcutSpk() ? View.VISIBLE : View.GONE);
-        scPttBtn.setVisibility(manager.isShortcutPtt() ? View.VISIBLE : View.GONE);
+        boolean visible = manager.isHudVisible();
+        pill.setVisibility(visible ? View.VISIBLE : View.GONE);
+        scMicBtn.setVisibility(visible && manager.isShortcutMic() ? View.VISIBLE : View.GONE);
+        scSpkBtn.setVisibility(visible && manager.isShortcutSpk() ? View.VISIBLE : View.GONE);
+        scPttBtn.setVisibility(visible && manager.isShortcutPtt() ? View.VISIBLE : View.GONE);
 
         boolean voiceOff = manager.getVoiceMode() == PubgVoiceChatManager.VOICE_OFF;
-        boolean micMuted = !manager.isSimpleVoiceChatDetected()
-                && (voiceOff || manager.getMicMode() == PubgVoiceChatManager.MIC_MUTED);
+        boolean micMuted = manager.isSimpleVoiceChatDetected()
+                ? manager.isSvcMicMuted()
+                : (voiceOff || manager.getMicMode() == PubgVoiceChatManager.MIC_MUTED);
         boolean micSpeaking = manager.isSimpleVoiceChatDetected()
-                || manager.isLocalSpeaking()
-                || (manager.getMicMode() == PubgVoiceChatManager.MIC_PTT && manager.isPttPressed());
+                ? !manager.isSvcMicMuted()
+                : (manager.isLocalSpeaking() || (manager.getMicMode() == PubgVoiceChatManager.MIC_PTT && manager.isPttPressed()));
         boolean spkMuted = (manager.getSpkGainPct() <= 0) || (voiceOff && !manager.isSimpleVoiceChatDetected());
         boolean spkActive = !spkMuted && (manager.getActiveSpeakerCount() > 0 || manager.isSimpleVoiceChatDetected());
 
@@ -347,6 +369,8 @@ public class PubgMicOverlay {
         scSpkIcon.setState(spkMuted, spkActive);
 
         float sc = Math.max(0.6f, Math.min(1.6f, manager.getShortcutSizePct() / 100f));
+        refreshGroupHeads(visible && manager.isShowGroupHeads());
+
         pill.setScaleX(sc);
         pill.setScaleY(sc);
         scMicBtn.setScaleX(sc);
@@ -545,7 +569,7 @@ public class PubgMicOverlay {
         relayEt.setText(manager.getRelayAddr());
         relayEt.setTextColor(Color.WHITE);
         relayEt.setHintTextColor(0x77FFFFFF);
-        relayEt.setHint("Leave empty for LAN / Hotspot / VPN");
+        relayEt.setHint("Friend IP or Relay IP:Port (empty = LAN/Hotspot)");
         relayEt.setSingleLine(true);
         relayEt.setPadding(dp(10), dp(7), dp(10), dp(7));
         relayEt.setBackground(makeBox(0x99161620, 0x44FFFFFF, 8));
@@ -560,6 +584,14 @@ public class PubgMicOverlay {
         });
 
         // Toggles
+        SwitchCompat headsSw = new SwitchCompat(activity);
+        headsSw.setText("Show Group Heads & Names (Top-Left)");
+        headsSw.setTextColor(Color.WHITE);
+        headsSw.setChecked(manager.isShowGroupHeads());
+        ScreenThemeHelper.tintSwitch(headsSw, accentColor);
+        headsSw.setOnCheckedChangeListener((b, ch) -> { manager.setShowGroupHeads(ch); refreshHud(); });
+        body.addView(headsSw);
+
         SwitchCompat hudSw = new SwitchCompat(activity);
         hudSw.setText("Show Floating Mic & Speaker HUD");
         hudSw.setTextColor(Color.WHITE);
@@ -639,6 +671,28 @@ public class PubgMicOverlay {
         scroll.addView(body);
         card.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
+        LinearLayout btnRow = new LinearLayout(activity);
+        btnRow.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams brlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        brlp.topMargin = dp(10);
+
+        TextView hideOff = new TextView(activity);
+        hideOff.setText("Hide & Turn Off");
+        hideOff.setTextColor(Color.WHITE);
+        hideOff.setTypeface(null, Typeface.BOLD);
+        hideOff.setGravity(Gravity.CENTER);
+        hideOff.setPadding(dp(10), dp(9), dp(10), dp(9));
+        hideOff.setBackground(makeBox(0xCC991B1B, 0xFFEF4444, 8));
+        hideOff.setOnClickListener(v -> {
+            manager.turnOffAndHideCompletely();
+            refreshHud();
+            d.dismiss();
+            Toast.makeText(activity, "Mic HUD hidden & turned off. Re-enable anytime from Cloud Menu.", Toast.LENGTH_SHORT).show();
+        });
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        hlp.rightMargin = dp(6);
+        btnRow.addView(hideOff, hlp);
+
         TextView close = new TextView(activity);
         close.setText("Done");
         close.setTextColor(Color.WHITE);
@@ -646,15 +700,15 @@ public class PubgMicOverlay {
         close.setGravity(Gravity.CENTER);
         close.setPadding(dp(12), dp(9), dp(12), dp(9));
         close.setBackground(ScreenThemeHelper.accentButton(activity, accentColor, 8));
-        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        clp.topMargin = dp(10);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         close.setOnClickListener(v -> {
             manager.setRoomCode(roomEt.getText().toString());
             manager.setRelayAddr(relayEt.getText().toString());
             refreshHud();
             d.dismiss();
         });
-        card.addView(close, clp);
+        btnRow.addView(close, clp);
+        card.addView(btnRow, brlp);
 
         d.setContentView(card);
         if (d.getWindow() != null) {
@@ -694,6 +748,96 @@ public class PubgMicOverlay {
         gd.setCornerRadius(dp(radiusDp));
         gd.setStroke(dp(1), stroke);
         return gd;
+    }
+
+    private void refreshGroupHeads(boolean show) {
+        if (!show) {
+            groupHeadsBar.setVisibility(View.GONE);
+            groupHeadsBar.removeAllViews();
+            return;
+        }
+        List<PubgVoiceChatManager.PeerInfo> peers = manager.getPeersSnapshot();
+        if (peers.isEmpty()) {
+            groupHeadsBar.setVisibility(View.GONE);
+            groupHeadsBar.removeAllViews();
+            return;
+        }
+        groupHeadsBar.setVisibility(View.VISIBLE);
+        groupHeadsBar.removeAllViews();
+
+        for (PubgVoiceChatManager.PeerInfo p : peers) {
+            LinearLayout row = new LinearLayout(activity);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rlp.bottomMargin = dp(5);
+
+            // Head container with white border when speaking (Simple Voice Chat style)
+            FrameLayout headFrame = new FrameLayout(activity);
+            int pad = dp(2);
+            headFrame.setPadding(pad, pad, pad, pad);
+            GradientDrawable border = new GradientDrawable();
+            border.setCornerRadius(dp(4));
+            border.setColor(0xCC181822);
+            border.setStroke(dp(p.speaking ? 2 : 1), p.speaking ? 0xFFFFFFFF : 0x44FFFFFF);
+            headFrame.setBackground(border);
+
+            ImageView iv = new ImageView(activity);
+            iv.setScaleType(ImageView.ScaleType.FIT_XY);
+            Bitmap bmp = SKIN_CACHE.get(p.name);
+            if (bmp != null) {
+                iv.setImageBitmap(bmp);
+            } else {
+                iv.setBackgroundColor(p.isSelf ? accentColor : 0xFF3B82F6);
+                fetchSkinHeadAsync(p.name);
+            }
+            headFrame.addView(iv, new FrameLayout.LayoutParams(dp(26), dp(26)));
+            row.addView(headFrame);
+
+            TextView nameTv = new TextView(activity);
+            nameTv.setText(p.name);
+            nameTv.setTextColor(p.speaking ? 0xFFFFFFFF : 0xCCFFFFFF);
+            nameTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+            nameTv.setTypeface(null, p.speaking ? Typeface.BOLD : Typeface.NORMAL);
+            nameTv.setPadding(dp(6), dp(2), dp(8), dp(2));
+            GradientDrawable pillBg = new GradientDrawable();
+            pillBg.setCornerRadius(dp(6));
+            pillBg.setColor(p.speaking ? 0xAA000000 : 0x77000000);
+            nameTv.setBackground(pillBg);
+            LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            nlp.leftMargin = dp(5);
+            row.addView(nameTv, nlp);
+
+            groupHeadsBar.addView(row, rlp);
+        }
+    }
+
+    private void fetchSkinHeadAsync(final String username) {
+        if (username == null || username.isEmpty() || SKIN_CACHE.containsKey(username)) return;
+        if (!SKIN_FETCHING.add(username)) return;
+        new Thread(() -> {
+            try {
+                URL url = new URL("https://mc-heads.net/avatar/" + android.net.Uri.encode(username) + "/64");
+                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                conn.setConnectTimeout(4000);
+                conn.setReadTimeout(4000);
+                if (conn.getResponseCode() == 200) {
+                    try (InputStream is = conn.getInputStream()) {
+                        Bitmap bmp = BitmapFactory.decodeStream(is);
+                        if (bmp != null) {
+                            SKIN_CACHE.put(username, bmp);
+                            handler.post(() -> refreshGroupHeads(manager.isHudVisible() && manager.isShowGroupHeads()));
+                        }
+                    }
+                }
+                conn.disconnect();
+            } catch (Throwable ignored) {
+            } finally {
+                SKIN_FETCHING.remove(username);
+            }
+        }, "SkinHeadFetch").start();
     }
 
     private int dp(int v) {

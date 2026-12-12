@@ -159,6 +159,7 @@
     <string name="customctrl_export">حفظ ومشاركة</string>
     <string name="customctrl_passthru">تمرير الماوس</string>
     <string name="customctrl_swipeable">قابل للتمرير</string>
+    <string name="customctrl_auto_repeat">تكرار تلقائي (ضغط مطوّل)</string>
     <string name="customctrl_forward_lock">قفل التقدم</string>
     <string name="customctrl_absolute_tracking">تتبع الإصبع بالقوة</string>
     <string name="controls_tip">انقر على نافذة التروس العائمة لفتح القائمة ⚙\nانقر على زر للتخصيص: تحرير، تكبير/تصغير، حذف أو تخصيص تعييناته</string>

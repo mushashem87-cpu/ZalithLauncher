@@ -97,11 +97,28 @@ public final class VideoBackground {
                 if (lifecycle != null) lifecycle.removeObserver(this);
             } catch (Throwable ignored) {
             }
-            releasePlayer();
             if (textureView != null) {
-                textureView.setSurfaceTextureListener(null);
-                parent.removeView(textureView);
+                final TextureView tv = textureView;
                 textureView = null;
+                tv.setSurfaceTextureListener(null);
+                Runnable hideAndDetach = () -> {
+                    try {
+                        tv.setVisibility(android.view.View.GONE);
+                        if (tv.getParent() == parent && parent.isAttachedToWindow()) {
+                            parent.removeView(tv);
+                        }
+                    } catch (Throwable ignored) {
+                    } finally {
+                        releasePlayer();
+                    }
+                };
+                if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) {
+                    parent.post(hideAndDetach);
+                } else {
+                    new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> parent.post(hideAndDetach));
+                }
+            } else {
+                releasePlayer();
             }
         }
 

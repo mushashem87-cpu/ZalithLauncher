@@ -8,12 +8,19 @@
     android:background="@drawable/no_focus_shown"
     android:keepScreenOn="true">
 
-    <ImageView
-        android:id="@+id/background_view"
+    <FrameLayout
+        android:id="@+id/background_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:translationZ="-2dp"
-        tools:ignore="ContentDescription" />
+        android:translationZ="-2dp">
+
+        <ImageView
+            android:id="@+id/background_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            tools:ignore="ContentDescription" />
+
+    </FrameLayout>
 
     <FrameLayout
         android:id="@+id/content_frame"

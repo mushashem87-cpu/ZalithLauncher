@@ -36,6 +36,22 @@ public class ControlButton extends TextView implements ControlInterface {
 
     protected boolean mIsToggled = false;
     protected boolean mIsPointerOutOfBounds = false;
+    private final android.os.Handler mRepeatHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private boolean mAutoRepeatActive = false;
+    private final Runnable mRepeatRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (!mAutoRepeatActive || !isAttachedToWindow()) {
+                stopAutoRepeat();
+                return;
+            }
+            fireAutoRepeatPulse();
+            int interval = (mProperties != null && mProperties.actionSpeedMs > 0)
+                    ? Math.max(40, mProperties.actionSpeedMs)
+                    : 90;
+            mRepeatHandler.postDelayed(this, interval);
+        }
+    };
 
     public ControlButton(ControlLayout layout, ControlData properties) {
         super(layout.getContext());
@@ -189,6 +205,56 @@ public class ControlButton extends TextView implements ControlInterface {
     }
 
     public void sendKeyPresses(boolean isDown){
+        if (mProperties.isAutoRepeat && !mProperties.isToggle) {
+            if (isDown) {
+                startAutoRepeat();
+            } else {
+                stopAutoRepeat();
+            }
+            return;
+        }
+        sendKeyPressesDirect(isDown);
+    }
+
+    private void startAutoRepeat() {
+        stopAutoRepeat();
+        mAutoRepeatActive = true;
+        setActivated(true);
+        fireAutoRepeatPulse();
+        int interval = (mProperties != null && mProperties.actionSpeedMs > 0)
+                ? Math.max(40, mProperties.actionSpeedMs)
+                : 90;
+        mRepeatHandler.postDelayed(mRepeatRunnable, interval);
+    }
+
+    private void fireAutoRepeatPulse() {
+        if (!mAutoRepeatActive) return;
+        sendKeyPressesDirect(true);
+        mRepeatHandler.postDelayed(() -> {
+            if (mAutoRepeatActive) {
+                sendKeyPressesDirect(false);
+                setActivated(true);
+            }
+        }, 25);
+    }
+
+    private void stopAutoRepeat() {
+        boolean wasActive = mAutoRepeatActive;
+        mAutoRepeatActive = false;
+        mRepeatHandler.removeCallbacksAndMessages(null);
+        if (wasActive) {
+            sendKeyPressesDirect(false);
+        }
+        setActivated(false);
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        stopAutoRepeat();
+        super.onDetachedFromWindow();
+    }
+
+    private void sendKeyPressesDirect(boolean isDown){
         setActivated(isDown);
         if (!mProperties.isToggle && mProperties.isSequenceMode()) {
             handleSequencePress(isDown);

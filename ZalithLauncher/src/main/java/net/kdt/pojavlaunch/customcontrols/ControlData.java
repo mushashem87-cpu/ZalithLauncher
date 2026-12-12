@@ -78,6 +78,7 @@ public class ControlData {
     public float strokeWidth;     // Dp instead of % now
     public float cornerRadius;  //0-100%
     public boolean isSwipeable;
+    public boolean isAutoRepeat = false;
     public boolean displayInGame;
     public boolean displayInMenu;
     private float width;         //Dp instead of Px now
@@ -168,6 +169,7 @@ public class ControlData {
                 controlData.passThruEnabled
         );
         this.actionSpeedMs = controlData.actionSpeedMs;
+        this.isAutoRepeat = controlData.isAutoRepeat;
     }
 
     public static ControlData[] getSpecialButtons(Context context) {

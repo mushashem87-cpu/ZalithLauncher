@@ -160,6 +160,7 @@
     <string name="customctrl_export">Save and Share</string>
     <string name="customctrl_passthru">Mouse Passthrough</string>
     <string name="customctrl_swipeable">Swipeable</string>
+    <string name="customctrl_auto_repeat">Auto-repeat (hold)</string>
     <string name="customctrl_forward_lock">Forward Lock</string>
     <string name="customctrl_absolute_tracking">Force Finger Tracking</string>
     <string name="controls_tip">Tap the gear icon to open the menu ⚙\nTap a button to customize: edit, resize, delete, or remap</string>

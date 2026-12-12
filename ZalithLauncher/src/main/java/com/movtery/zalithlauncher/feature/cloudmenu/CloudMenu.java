@@ -291,6 +291,31 @@ public class CloudMenu {
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             vlp.topMargin = Math.round(8 * activity.getResources().getDisplayMetrics().density);
             parent.addView(voiceBtn, vlp);
+
+            final com.movtery.zalithlauncher.feature.voice.PubgVoiceChatManager vm =
+                    com.movtery.zalithlauncher.feature.voice.PubgVoiceChatManager.get(activity);
+            final TextView toggleHudBtn = new TextView(activity);
+            toggleHudBtn.setText(vm.isHudVisible() ? "Mic System: ON (Tap to Hide & Turn Off)" : "Mic System: OFF (Tap to Show)");
+            toggleHudBtn.setTextColor(0xFFFFFFFF);
+            toggleHudBtn.setTextSize(12f);
+            toggleHudBtn.setTypeface(Typeface.DEFAULT_BOLD);
+            toggleHudBtn.setGravity(android.view.Gravity.CENTER);
+            toggleHudBtn.setPadding(pad, pad, pad, pad);
+            toggleHudBtn.setBackground(com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.glassCard(
+                    activity, com.movtery.zalithlauncher.feature.theme.ThemeManager.accent(activity), 10, false));
+            toggleHudBtn.setOnClickListener(v -> {
+                if (vm.isHudVisible()) {
+                    vm.turnOffAndHideCompletely();
+                    toggleHudBtn.setText("Mic System: OFF (Tap to Show)");
+                } else {
+                    vm.showHudAndRestore();
+                    toggleHudBtn.setText("Mic System: ON (Tap to Hide & Turn Off)");
+                }
+            });
+            LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            tlp.topMargin = Math.round(6 * activity.getResources().getDisplayMetrics().density);
+            parent.addView(toggleHudBtn, tlp);
         }
         if (vkBtn != null) {
             vkBtn.setOnClickListener(v -> {
