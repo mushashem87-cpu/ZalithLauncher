@@ -168,6 +168,26 @@ public final class FpsBoost {
         }
         if (changed) writeLines(options, lines);
         tuneSodiumOptions(options.getParentFile());
+        tuneImmediatelyFast(options.getParentFile());
+    }
+
+
+    private static void tuneImmediatelyFast(File gameDir) {
+        try {
+            File cfgDir = new File(gameDir, "config");
+            if (!cfgDir.exists()) return;
+            File ifFile = new File(cfgDir, "immediatelyfast.json");
+            if (!ifFile.exists()) return;
+            String raw = new String(java.nio.file.Files.readAllBytes(ifFile.toPath()), java.nio.charset.StandardCharsets.UTF_8);
+            org.json.JSONObject root = new org.json.JSONObject(raw);
+            root.put("font_atlas_resizing", true);
+            root.put("map_atlas_generation", true);
+            root.put("hud_batching", true);
+            root.put("fast_text_lookup", true);
+            root.put("fast_buffer_upload", true);
+            java.nio.file.Files.write(ifFile.toPath(), root.toString(2).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        } catch (Throwable ignored) {
+        }
     }
 
     private static void tuneSodiumOptions(File gameDir) {

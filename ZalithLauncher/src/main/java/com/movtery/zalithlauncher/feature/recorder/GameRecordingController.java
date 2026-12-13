@@ -263,6 +263,11 @@ public class GameRecordingController {
     }
 
     private void startRecording() {
+        if (androidx.core.app.ActivityCompat.checkSelfPermission(activity, android.Manifest.permission.RECORD_AUDIO)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            androidx.core.app.ActivityCompat.requestPermissions(
+                    activity, new String[]{android.Manifest.permission.RECORD_AUDIO}, 7732);
+        }
         View src = surfaceSupplier.get();
         if (src == null) {
             toast("Game surface is not ready yet");

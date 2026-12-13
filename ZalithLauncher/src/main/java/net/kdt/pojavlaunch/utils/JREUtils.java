@@ -393,6 +393,8 @@ public final class JREUtils {
         args.add("-XX:+PerfDisableSharedMem");
         args.add("-XX:+OptimizeStringConcat");
         args.add("-Djava.net.preferIPv4Stack=true");
+        args.add("-Dlog4j2.formatMsgNoLookups=true");
+        args.add("-Dfml.earlyprogresswindow=false");
     }
 
     private static void launchJavaVM(

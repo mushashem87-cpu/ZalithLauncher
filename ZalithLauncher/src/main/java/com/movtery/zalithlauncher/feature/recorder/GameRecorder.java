@@ -73,6 +73,8 @@ public class GameRecorder {
     private MediaCodec codec;
     private Surface inputSurface;
     private MediaMuxer muxer;
+    private final Object muxerLock = new Object();
+    private GameAudioCapturer audioCapturer;
     private volatile int trackIndex = -1;
     private volatile boolean muxerStarted = false;
 
@@ -271,6 +273,10 @@ public class GameRecorder {
 
         if (!isReplayMode()) {
             muxer = new MediaMuxer(outFile.getAbsolutePath(), MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
+            audioCapturer = new GameAudioCapturer();
+            if (!audioCapturer.start(null, muxer, muxerLock, () -> muxerStarted)) {
+                audioCapturer = null;
+            }
         }
         bitmap = Bitmap.createBitmap(encWidth, encHeight, Bitmap.Config.ARGB_8888);
         dstRect = new Rect(0, 0, encWidth, encHeight);
@@ -417,9 +423,15 @@ public class GameRecorder {
                     if (isReplayMode()) {
                         ringFormat = codec.getOutputFormat();
                     } else {
-                        trackIndex = muxer.addTrack(codec.getOutputFormat());
-                        muxer.start();
-                        muxerStarted = true;
+                        synchronized (muxerLock) {
+                            trackIndex = muxer.addTrack(codec.getOutputFormat());
+                            if (audioCapturer != null && audioCapturer.isRunning() && !audioCapturer.isTrackAdded()) {
+                                muxerLock.wait(350);
+                            }
+                            muxer.start();
+                            muxerStarted = true;
+                            muxerLock.notifyAll();
+                        }
                     }
                 } catch (Exception e) {
                     break;
@@ -445,7 +457,9 @@ public class GameRecorder {
                     buf.position(info.offset);
                     buf.limit(info.offset + info.size);
                     try {
-                        muxer.writeSampleData(trackIndex, buf, info);
+                        synchronized (muxerLock) {
+                            muxer.writeSampleData(trackIndex, buf, info);
+                        }
                     } catch (Exception ignored) {
                     }
                 }
@@ -580,6 +594,10 @@ public class GameRecorder {
                 } catch (InterruptedException ignored) {
                 }
 
+                if (audioCapturer != null) {
+                    audioCapturer.stop();
+                    audioCapturer = null;
+                }
                 boolean ok = isReplayMode() || (muxerStarted && framesDrawn > 0);
                 if (muxer != null) {
                     try {

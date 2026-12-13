@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.os.Build;
 import android.os.PowerManager;
+import android.os.PerformanceHintManager;
 import android.os.Process;
 import android.view.Display;
 import android.view.MotionEvent;
@@ -34,9 +35,24 @@ public final class PerfBoost {
             setRefreshRate(activity, window, on);
             if (on) {
                 try {
-                    Process.setThreadPriority(Process.THREAD_PRIORITY_DISPLAY);
+                    Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_DISPLAY);
+                    pinBigCores(activity);
                 } catch (Throwable ignored) {
                 }
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+
+    private static Object sHintSession;
+
+    private static void pinBigCores(Context context) {
+        if (Build.VERSION.SDK_INT < 31 || sHintSession != null) return;
+        try {
+            PerformanceHintManager phm = context.getSystemService(PerformanceHintManager.class);
+            if (phm != null) {
+                sHintSession = phm.createHintSession(new int[]{Process.myTid()}, 8_333_333L);
             }
         } catch (Throwable ignored) {
         }

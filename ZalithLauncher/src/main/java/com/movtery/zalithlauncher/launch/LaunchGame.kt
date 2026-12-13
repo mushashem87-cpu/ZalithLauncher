@@ -55,13 +55,30 @@ class LaunchGame {
                 version.offlineAccountLogin = setOfflineAccount
 
                 val versionName = version.getVersionName()
-                val mcVersion = AsyncMinecraftDownloader.getListedVersion(versionName)
                 val listener = ContextAwareDoneListener(context, version)
-                //若网络未连接，跳过下载任务直接启动
-                if (!networkAvailable) {
+                val versionDir = version.getVersionPath()
+                val verifiedMarker = java.io.File(versionDir, ".cloud_verified")
+                val versionJson = java.io.File(versionDir, "$versionName.json")
+                val canFastSkip = com.movtery.zalithlauncher.setting.AllSettings.fastLaunch.getValue() &&
+                    verifiedMarker.isFile && versionJson.isFile
+
+                // Skip redundant network/file verification if already verified once and Fast Launch is ON
+                if (!networkAvailable || canFastSkip) {
                     listener.onDownloadDone()
                 } else {
-                    MinecraftDownloader().start(mcVersion, versionName, listener)
+                    val mcVersion = AsyncMinecraftDownloader.getListedVersion(versionName)
+                    MinecraftDownloader().start(mcVersion, versionName, object : AsyncMinecraftDownloader.DoneListener {
+                        override fun onDownloadDone() {
+                            try {
+                                verifiedMarker.createNewFile()
+                            } catch (_: Throwable) {}
+                            listener.onDownloadDone()
+                        }
+
+                        override fun onDownloadFailed(throwable: Throwable) {
+                            listener.onDownloadFailed(throwable)
+                        }
+                    })
                 }
             }
 

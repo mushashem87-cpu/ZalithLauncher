@@ -32,7 +32,7 @@ class AllSettings {
         val sustainedPerformance = BooleanSettingUnit("sustainedPerformance", false)
 
         @JvmStatic
-        val alternateSurface = BooleanSettingUnit("alternate_surface", false)
+        val alternateSurface = BooleanSettingUnit("alternate_surface", true)
 
         @JvmStatic
         val forceVsync = BooleanSettingUnit("force_vsync", false)

@@ -26,7 +26,7 @@ import java.util.regex.Pattern;
  * Only files installed by this class are ever removed (they are listed in mods/.cloud_perf_mods).
  */
 public final class PerfMods {
-    public static final String[] SAFE_PACK = {"lithium", "ferrite-core", "modernfix", "entityculling"};
+    public static final String[] SAFE_PACK = {"lithium", "ferrite-core", "modernfix", "entityculling", "immediatelyfast", "moreculling"};
     public static final String[] SODIUM = {"sodium"};
     private static final String MARKER = ".cloud_perf_mods";
     private static final String UA = "CloudLauncher/1.0 (performance mods installer)";

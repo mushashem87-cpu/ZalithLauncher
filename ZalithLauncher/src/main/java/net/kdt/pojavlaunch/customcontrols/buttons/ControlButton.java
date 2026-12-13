@@ -320,8 +320,8 @@ public class ControlButton extends TextView implements ControlInterface {
      * Used only when the button has 2+ attack actions or 2+ place actions.
      * Every attack/place fires as its own click (down, short hold, up) so the server counts each one.
      * --------------------------------------------------------------------------------- */
-    private static final int SEQ_TICK_MS = 10;      // balanced ~1.5-tick Stun Slam (fast + reliable hit reg)
-    private static final int SEQ_TAP_HOLD_MS = 6;  // 1-frame hotbar slot tap
+    private static final int SEQ_TICK_MS = 22;      // balanced ~1.5-tick Stun Slam (fast + reliable hit reg)
+    private static final int SEQ_TAP_HOLD_MS = 14;  // 1-frame hotbar slot tap
 
     private static final int SEQ_SKIP = 0;
     private static final int SEQ_HELD = 1;
@@ -424,7 +424,7 @@ public class ControlButton extends TextView implements ControlInterface {
                     if (prevType != SEQ_SKIP) {
                         boolean sameClickType = type == prevType && (type == SEQ_CLICK_PRI || type == SEQ_CLICK_SEC);
                         // Apply fast speed across all sequence steps (e.g. Axe -> LMB -> Mace -> LMB Stun Slam)
-                        long stepTarget = sameClickType ? mSpeedMs : Math.min(SEQ_TICK_MS, mSpeedMs);
+                        long stepTarget = sameClickType ? Math.max(35, mSpeedMs) : Math.min(SEQ_TICK_MS, mSpeedMs);
                         long gap = Math.max(2, stepTarget - prevHold);
                         if (gap > 0) Thread.sleep(gap);
                     }
@@ -433,7 +433,7 @@ public class ControlButton extends TextView implements ControlInterface {
                         case SEQ_CLICK_PRI:
                         case SEQ_CLICK_SEC: {
                             int button = type == SEQ_CLICK_PRI ? LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT : LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_RIGHT;
-                            int hold = Math.max(8, Math.min(14, mSpeedMs / 2));
+                            int hold = Math.max(16, Math.min(22, mSpeedMs / 2));
                             sendMouseButton(button, true);
                             Thread.sleep(hold);
                             sendMouseButton(button, false);

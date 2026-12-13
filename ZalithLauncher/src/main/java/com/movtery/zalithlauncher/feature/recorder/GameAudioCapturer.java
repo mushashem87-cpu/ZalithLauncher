@@ -20,57 +20,113 @@ import com.movtery.zalithlauncher.feature.voice.PubgVoiceChatManager;
 import java.nio.ByteBuffer;
 
 /**
- * Captures internal game audio on Android 10+ via AudioPlaybackCaptureConfiguration
- * and mixes in the player's echo-cancelled microphone when enabled (including when
- * Simple Voice Chat is active so viewers hear the player in recorded videos).
+ * Captures game audio (via MediaProjection on Android 10+ when available) and/or
+ * microphone/speaker audio into an AAC track inside the video's MediaMuxer.
  */
 public final class GameAudioCapturer {
     private static final int SAMPLE_RATE = 44100;
     private static final int CHANNEL_COUNT = 2;
-    private static final int BITRATE = 128000;
+    private static final int BITRATE = 128_000;
+
+    public interface MuxerReadyCheck {
+        boolean isMuxerStarted();
+    }
 
     private AudioRecord audioRecord;
     private AudioRecord micRecord;
     private AcousticEchoCanceler micAec;
     private NoiseSuppressor micNs;
     private MediaCodec aacEncoder;
-    private volatile boolean running = false;
     private Thread thread;
-    private int audioTrackIndex = -1;
+    private volatile boolean running;
+    private volatile int audioTrackIndex = -1;
 
-    public boolean start(MediaProjection projection, final MediaMuxer muxer, final Object muxerLock) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || projection == null || muxer == null) {
-            return false;
-        }
+    public boolean isRunning() {
+        return running;
+    }
+
+    public boolean isTrackAdded() {
+        return audioTrackIndex >= 0;
+    }
+
+    public boolean start(MediaProjection projection, final MediaMuxer muxer, final Object muxerLock, final MuxerReadyCheck readyCheck) {
+        if (muxer == null || muxerLock == null) return false;
         try {
-            AudioPlaybackCaptureConfiguration config = new AudioPlaybackCaptureConfiguration.Builder(projection)
-                    .addMatchingUsage(AudioAttributes.USAGE_GAME)
-                    .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
-                    .addMatchingUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
-                    .build();
+            AudioRecord ar = null;
+            int bufSize;
 
-            AudioFormat format = new AudioFormat.Builder()
-                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                    .setSampleRate(SAMPLE_RATE)
-                    .setChannelMask(AudioFormat.CHANNEL_IN_STEREO)
-                    .build();
+            if (projection != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                AudioPlaybackCaptureConfiguration config = new AudioPlaybackCaptureConfiguration.Builder(projection)
+                        .addMatchingUsage(AudioAttributes.USAGE_GAME)
+                        .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
+                        .addMatchingUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
+                        .build();
 
-            int minBuf = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_STEREO, AudioFormat.ENCODING_PCM_16BIT);
-            int bufSize = Math.max(minBuf * 2, 8192);
+                AudioFormat format = new AudioFormat.Builder()
+                        .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                        .setSampleRate(SAMPLE_RATE)
+                        .setChannelMask(AudioFormat.CHANNEL_IN_STEREO)
+                        .build();
 
-            @SuppressLint("MissingPermission")
-            AudioRecord ar = new AudioRecord.Builder()
-                    .setAudioFormat(format)
-                    .setBufferSizeInBytes(bufSize)
-                    .setAudioPlaybackCaptureConfig(config)
-                    .build();
-            if (ar.getState() != AudioRecord.STATE_INITIALIZED) {
-                ar.release();
-                return false;
+                int minBuf = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_STEREO, AudioFormat.ENCODING_PCM_16BIT);
+                bufSize = Math.max(minBuf * 2, 8192);
+
+                @SuppressLint("MissingPermission")
+                AudioRecord playbackAr = new AudioRecord.Builder()
+                        .setAudioFormat(format)
+                        .setBufferSizeInBytes(bufSize)
+                        .setAudioPlaybackCaptureConfig(config)
+                        .build();
+                if (playbackAr.getState() == AudioRecord.STATE_INITIALIZED) {
+                    ar = playbackAr;
+                } else {
+                    playbackAr.release();
+                }
+            } else {
+                // Fallback when recording directly from game Surface without MediaProjection:
+                // record via MIC (captures voice + speaker game sound cleanly when RECORD_AUDIO is granted)
+                int micMin = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
+                if (micMin <= 0) return false;
+                int micBuf = Math.max(micMin * 2, 4096);
+                bufSize = micBuf * 2; // stereo buffer size for AAC encoder
+
+                int source = PubgVoiceChatManager.isAecPreferred()
+                        ? MediaRecorder.AudioSource.VOICE_COMMUNICATION
+                        : MediaRecorder.AudioSource.MIC;
+
+                @SuppressLint("MissingPermission")
+                AudioRecord mr = new AudioRecord(
+                        source,
+                        SAMPLE_RATE,
+                        AudioFormat.CHANNEL_IN_MONO,
+                        AudioFormat.ENCODING_PCM_16BIT,
+                        micBuf
+                );
+                if (mr.getState() == AudioRecord.STATE_INITIALIZED) {
+                    if (PubgVoiceChatManager.isAecPreferred()) {
+                        int sid = mr.getAudioSessionId();
+                        try {
+                            if (AcousticEchoCanceler.isAvailable()) {
+                                micAec = AcousticEchoCanceler.create(sid);
+                                if (micAec != null) micAec.setEnabled(true);
+                            }
+                        } catch (Throwable ignored) {}
+                        try {
+                            if (NoiseSuppressor.isAvailable()) {
+                                micNs = NoiseSuppressor.create(sid);
+                                if (micNs != null) micNs.setEnabled(true);
+                            }
+                        } catch (Throwable ignored) {}
+                    }
+                    this.micRecord = mr;
+                    mr.startRecording();
+                } else {
+                    mr.release();
+                    return false;
+                }
             }
 
-            // Optional mic capture for recording mix (e.g. Simple Voice Chat or PUBG Voice)
-            if (PubgVoiceChatManager.shouldMixMicIntoRecording()) {
+            if (ar != null && PubgVoiceChatManager.shouldMixMicIntoRecording()) {
                 try {
                     int micMin = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
                     int micBuf = Math.max(micMin * 2, 4096);
@@ -85,46 +141,33 @@ public final class GameAudioCapturer {
                             micBuf
                     );
                     if (mr.getState() == AudioRecord.STATE_INITIALIZED) {
-                        if (PubgVoiceChatManager.isAecPreferred()) {
-                            int sid = mr.getAudioSessionId();
-                            try {
-                                if (AcousticEchoCanceler.isAvailable()) {
-                                    micAec = AcousticEchoCanceler.create(sid);
-                                    if (micAec != null) micAec.setEnabled(true);
-                                }
-                            } catch (Throwable ignored) {}
-                            try {
-                                if (NoiseSuppressor.isAvailable()) {
-                                    micNs = NoiseSuppressor.create(sid);
-                                    if (micNs != null) micNs.setEnabled(true);
-                                }
-                            } catch (Throwable ignored) {}
-                        }
                         mr.startRecording();
                         this.micRecord = mr;
                     } else {
                         mr.release();
                     }
                 } catch (Throwable ignored) {
-                    // Mic permission missing or busy: gracefully record game audio only
                 }
             }
 
             MediaFormat encFmt = MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_AAC, SAMPLE_RATE, CHANNEL_COUNT);
             encFmt.setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC);
             encFmt.setInteger(MediaFormat.KEY_BIT_RATE, BITRATE);
-            encFmt.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, bufSize);
+            encFmt.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, Math.max(bufSize, 8192));
 
             MediaCodec enc = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_AAC);
             enc.configure(encFmt, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);
             enc.start();
 
-            ar.startRecording();
-            this.audioRecord = ar;
+            if (ar != null) {
+                ar.startRecording();
+                this.audioRecord = ar;
+            }
             this.aacEncoder = enc;
             this.running = true;
 
-            thread = new Thread(() -> pump(muxer, muxerLock, bufSize), "CloudRec-Audio");
+            final int finalBufSize = bufSize;
+            thread = new Thread(() -> pump(muxer, muxerLock, readyCheck, finalBufSize), "CloudRec-Audio");
             thread.start();
             return true;
         } catch (Throwable t) {
@@ -133,16 +176,17 @@ public final class GameAudioCapturer {
         }
     }
 
-    private void pump(MediaMuxer muxer, Object muxerLock, int bufSize) {
+    private void pump(MediaMuxer muxer, Object muxerLock, MuxerReadyCheck readyCheck, int bufSize) {
         byte[] pcm = new byte[bufSize];
         byte[] micMono = new byte[bufSize / 2];
         MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
         long startNs = System.nanoTime();
         while (running) {
             try {
-                int read = audioRecord.read(pcm, 0, pcm.length);
-                if (read > 0) {
-                    if (micRecord != null) {
+                int read = 0;
+                if (audioRecord != null) {
+                    read = audioRecord.read(pcm, 0, pcm.length);
+                    if (read > 0 && micRecord != null) {
                         int wantMono = read / 2;
                         int mRead = micRecord.read(micMono, 0, Math.min(wantMono, micMono.length));
                         if (mRead > 1) {
@@ -167,7 +211,29 @@ public final class GameAudioCapturer {
                             }
                         }
                     }
+                } else if (micRecord != null) {
+                    // Mono-only capture -> expand to stereo PCM
+                    int mRead = micRecord.read(micMono, 0, micMono.length);
+                    if (mRead > 1) {
+                        float gain = Math.max(1.0f, PubgVoiceChatManager.getMicGainForRecording() / 100f);
+                        int samples = mRead / 2;
+                        for (int i = 0; i < samples; i++) {
+                            int mIdx = i * 2;
+                            short s = (short) ((micMono[mIdx] & 0xFF) | (micMono[mIdx + 1] << 8));
+                            int boosted = Math.max(-32768, Math.min(32767, Math.round(s * gain)));
+                            byte lo = (byte) (boosted & 0xFF);
+                            byte hi = (byte) ((boosted >> 8) & 0xFF);
+                            int gIdx = i * 4;
+                            pcm[gIdx] = lo;
+                            pcm[gIdx + 1] = hi;
+                            pcm[gIdx + 2] = lo;
+                            pcm[gIdx + 3] = hi;
+                        }
+                        read = samples * 4;
+                    }
+                }
 
+                if (read > 0) {
                     int inIdx = aacEncoder.dequeueInputBuffer(10000);
                     if (inIdx >= 0) {
                         ByteBuffer ib = aacEncoder.getInputBuffer(inIdx);
@@ -180,23 +246,30 @@ public final class GameAudioCapturer {
                         }
                     }
                 }
+
                 int outIdx = aacEncoder.dequeueOutputBuffer(info, 0);
-                while (outIdx >= 0) {
-                    if ((info.flags & MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0 && info.size > 0 && audioTrackIndex >= 0) {
-                        ByteBuffer ob = aacEncoder.getOutputBuffer(outIdx);
-                        if (ob != null) {
-                            synchronized (muxerLock) {
-                                muxer.writeSampleData(audioTrackIndex, ob, info);
+                while (outIdx != MediaCodec.INFO_TRY_AGAIN_LATER) {
+                    if (outIdx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                        synchronized (muxerLock) {
+                            if (audioTrackIndex < 0 && !readyCheck.isMuxerStarted()) {
+                                audioTrackIndex = muxer.addTrack(aacEncoder.getOutputFormat());
+                                muxerLock.notifyAll();
                             }
                         }
+                    } else if (outIdx >= 0) {
+                        if ((info.flags & MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0 && info.size > 0 && audioTrackIndex >= 0) {
+                            ByteBuffer ob = aacEncoder.getOutputBuffer(outIdx);
+                            if (ob != null) {
+                                synchronized (muxerLock) {
+                                    if (readyCheck.isMuxerStarted()) {
+                                        muxer.writeSampleData(audioTrackIndex, ob, info);
+                                    }
+                                }
+                            }
+                        }
+                        aacEncoder.releaseOutputBuffer(outIdx, false);
                     }
-                    aacEncoder.releaseOutputBuffer(outIdx, false);
                     outIdx = aacEncoder.dequeueOutputBuffer(info, 0);
-                }
-                if (outIdx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED && audioTrackIndex < 0) {
-                    synchronized (muxerLock) {
-                        audioTrackIndex = muxer.addTrack(aacEncoder.getOutputFormat());
-                    }
                 }
             } catch (Throwable ignored) {
                 break;

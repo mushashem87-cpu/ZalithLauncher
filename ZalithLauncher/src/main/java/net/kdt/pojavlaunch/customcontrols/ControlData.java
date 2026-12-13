@@ -45,7 +45,7 @@ public class ControlData {
     /** Hard limit of actions per button (the "More actions" list can add up to this many). */
     public static final int MAX_KEYCODES = 256;
     /** Default gap (ms) between consecutive attack/attack or place/place actions in a macro. */
-    public static final int DEFAULT_ACTION_SPEED_MS = 25;
+    public static final int DEFAULT_ACTION_SPEED_MS = 32;
     public static final int MIN_ACTION_SPEED_MS = 5;
     public static final int MAX_ACTION_SPEED_MS = 500;
 
