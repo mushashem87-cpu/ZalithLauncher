@@ -10,6 +10,10 @@
     <string name="keycode_special_scrollup">ماوس العجلة - التمرير لأسفل</string>
     <string name="keycode_special_scrolldown">ماوس العجلة - التمرير لأعلى</string>
     <string name="keycode_special_menu">القائمة الرئيسية</string>
+    <string name="keycode_special_stunslam">ستن سلام</string>
+    <string name="keycode_special_spear_lunge">سبير لانج (ضغط مطول)</string>
+    <string name="keycode_special_pearl_catch">بيرل كاتش</string>
+    <string name="keycode_special_auto_totem">اوتو توتم</string>
     <string name="keycode_mouse_right">زر الفأرة الأيمن</string>
     <string name="keycode_mouse_middle">زر الفأرة الأوسط</string>
     <string name="keycode_mouse_left">زر الفأرة الأيسر</string>

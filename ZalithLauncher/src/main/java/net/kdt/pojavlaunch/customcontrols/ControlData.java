@@ -39,6 +39,10 @@ public class ControlData {
     public static final int SPECIALBTN_SCROLLUP = -7;
     public static final int SPECIALBTN_SCROLLDOWN = -8;
     public static final int SPECIALBTN_MENU = -9;
+    public static final int SPECIALBTN_STUNSLAM = -10;
+    public static final int SPECIALBTN_SPEARL_LUNGE = -11;
+    public static final int SPECIALBTN_PEARL_CATCH = -12;
+    public static final int SPECIALBTN_AUTO_TOTEM = -13;
 
     /** Number of action slots a button can hold (was 4 before the macro update). */
     public static final int KEYCODE_SLOTS = 6;
@@ -185,7 +189,11 @@ public class ControlData {
                     new ControlData(context.getString(R.string.keycode_special_mid), new int[]{SPECIALBTN_MOUSEMID}, "${margin}", "${margin}"),
                     new ControlData(context.getString(R.string.keycode_special_scrollup), new int[]{SPECIALBTN_SCROLLUP}, "${margin}", "${margin}"),
                     new ControlData(context.getString(R.string.keycode_special_scrolldown), new int[]{SPECIALBTN_SCROLLDOWN}, "${margin}", "${margin}"),
-                    new ControlData(context.getString(R.string.keycode_special_menu), new int[]{SPECIALBTN_MENU}, "${margin}", "${margin}")
+                    new ControlData(context.getString(R.string.keycode_special_menu), new int[]{SPECIALBTN_MENU}, "${margin}", "${margin}"),
+                    new ControlData(context.getString(R.string.keycode_special_stunslam), new int[]{SPECIALBTN_STUNSLAM}, "${margin}", "${margin}"),
+                    new ControlData(context.getString(R.string.keycode_special_spear_lunge), new int[]{SPECIALBTN_SPEARL_LUNGE}, "${margin}", "${margin}"),
+                    new ControlData(context.getString(R.string.keycode_special_pearl_catch), new int[]{SPECIALBTN_PEARL_CATCH}, "${margin}", "${margin}"),
+                    new ControlData(context.getString(R.string.keycode_special_auto_totem), new int[]{SPECIALBTN_AUTO_TOTEM}, "${margin}", "${margin}")
             };
         }
 
@@ -249,7 +257,15 @@ public class ControlData {
      * Macro (sequence) mode: only when the button has 2 or more ATTACK actions or 2 or more
      * PLACE/USE actions. In every other case the button keeps the normal behaviour.
      */
+    public boolean isDedicatedPvpSpecial() {
+        return containsKeycode(SPECIALBTN_STUNSLAM)
+                || containsKeycode(SPECIALBTN_SPEARL_LUNGE)
+                || containsKeycode(SPECIALBTN_PEARL_CATCH)
+                || containsKeycode(SPECIALBTN_AUTO_TOTEM);
+    }
+
     public boolean isSequenceMode() {
+        if (isDedicatedPvpSpecial()) return false;
         int pri = countKeycode(SPECIALBTN_MOUSEPRI);
         int sec = countKeycode(SPECIALBTN_MOUSESEC);
         if (pri >= 2 || sec >= 2 || (pri >= 1 && sec >= 1)) return true;

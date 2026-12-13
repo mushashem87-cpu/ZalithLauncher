@@ -205,6 +205,11 @@ public class ControlButton extends TextView implements ControlInterface {
     }
 
     public void sendKeyPresses(boolean isDown){
+        if (mProperties != null && mProperties.isDedicatedPvpSpecial()) {
+            setActivated(isDown);
+            handleDedicatedPvpAction(isDown);
+            return;
+        }
         if (mProperties.isAutoRepeat && !mProperties.isToggle) {
             if (mProperties.isSequenceMode()) {
                 mAutoRepeatActive = isDown;
@@ -274,6 +279,126 @@ public class ControlButton extends TextView implements ControlInterface {
                 sendSpecialKey(keycode, isDown);
             }
         }
+    }
+
+
+    private volatile boolean mPvpMacroRunning = false;
+    private volatile boolean mSpearLungeHeld = false;
+
+    private void tapKeyRaw(int keycode, int holdMs) throws InterruptedException {
+        sendKeyPress(keycode, CallbackBridge.getCurrentMods(), true);
+        com.movtery.zalithlauncher.feature.keyboard.OnScreenKeyboardOverlay.notifyKey(keycode, true);
+        CallbackBridge.setModifiers(keycode, true);
+        Thread.sleep(holdMs);
+        sendKeyPress(keycode, CallbackBridge.getCurrentMods(), false);
+        com.movtery.zalithlauncher.feature.keyboard.OnScreenKeyboardOverlay.notifyKey(keycode, false);
+        CallbackBridge.setModifiers(keycode, false);
+    }
+
+    private void clickMouseRaw(int button, int holdMs) throws InterruptedException {
+        sendMouseButton(button, true);
+        Thread.sleep(holdMs);
+        sendMouseButton(button, false);
+    }
+
+    private void handleDedicatedPvpAction(boolean isDown) {
+        final int[] keys = mProperties.keycodes != null ? mProperties.keycodes.clone() : new int[0];
+        for (int k : keys) {
+            if (classifyAction(k) == SEQ_HELD) {
+                sendKeyPress(k, CallbackBridge.getCurrentMods(), isDown);
+                com.movtery.zalithlauncher.feature.keyboard.OnScreenKeyboardOverlay.notifyKey(k, isDown);
+                CallbackBridge.setModifiers(k, isDown);
+            }
+        }
+
+        boolean isSpearLunge = mProperties.containsKeycode(ControlData.SPECIALBTN_SPEARL_LUNGE);
+        if (isSpearLunge) {
+            if (!isDown) {
+                mSpearLungeHeld = false;
+                sendMouseButton(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT, false);
+                return;
+            }
+            if (mSpearLungeHeld) return;
+            mSpearLungeHeld = true;
+            Thread t = new Thread(() -> {
+                try {
+                    for (int k : keys) {
+                        if (k >= LwjglGlfwKeycode.GLFW_KEY_1 && k <= LwjglGlfwKeycode.GLFW_KEY_9) {
+                            tapKeyRaw(k, 12);
+                            Thread.sleep(10);
+                            break;
+                        }
+                    }
+                    while (mSpearLungeHeld && isAttachedToWindow()) {
+                        clickMouseRaw(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT, 18);
+                        if (!mSpearLungeHeld) break;
+                        Thread.sleep(28);
+                    }
+                } catch (InterruptedException ignored) {
+                    Thread.currentThread().interrupt();
+                } finally {
+                    sendMouseButton(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT, false);
+                }
+            }, "CloudLauncher-SpearLunge");
+            t.setDaemon(true);
+            t.start();
+            return;
+        }
+
+        if (!isDown || mPvpMacroRunning) return;
+        mPvpMacroRunning = true;
+
+        final boolean isStunSlam = mProperties.containsKeycode(ControlData.SPECIALBTN_STUNSLAM);
+        final boolean isPearlCatch = mProperties.containsKeycode(ControlData.SPECIALBTN_PEARL_CATCH);
+        final boolean isAutoTotem = mProperties.containsKeycode(ControlData.SPECIALBTN_AUTO_TOTEM);
+
+        Thread t = new Thread(() -> {
+            try {
+                java.util.List<Integer> hotbarSlots = new java.util.ArrayList<>();
+                for (int k : keys) {
+                    if (k >= LwjglGlfwKeycode.GLFW_KEY_1 && k <= LwjglGlfwKeycode.GLFW_KEY_9) {
+                        hotbarSlots.add(k);
+                    }
+                }
+
+                if (isStunSlam) {
+                    int slotA = hotbarSlots.size() >= 1 ? hotbarSlots.get(0) : LwjglGlfwKeycode.GLFW_KEY_1;
+                    int slotB = hotbarSlots.size() >= 2 ? hotbarSlots.get(1) : LwjglGlfwKeycode.GLFW_KEY_3;
+                    tapKeyRaw(slotA, 14);
+                    Thread.sleep(16);
+                    clickMouseRaw(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT, 24);
+                    Thread.sleep(26);
+                    tapKeyRaw(slotB, 14);
+                    Thread.sleep(16);
+                    clickMouseRaw(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT, 24);
+                } else if (isPearlCatch) {
+                    if (!hotbarSlots.isEmpty()) {
+                        tapKeyRaw(hotbarSlots.get(0), 14);
+                        Thread.sleep(16);
+                    }
+                    clickMouseRaw(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_RIGHT, 32);
+                    if (hotbarSlots.size() >= 2) {
+                        Thread.sleep(18);
+                        tapKeyRaw(hotbarSlots.get(1), 14);
+                    }
+                } else if (isAutoTotem) {
+                    int restockSlot = !hotbarSlots.isEmpty() ? hotbarSlots.get(0) : LwjglGlfwKeycode.GLFW_KEY_9;
+                    tapKeyRaw(LwjglGlfwKeycode.GLFW_KEY_E, 18);
+                    Thread.sleep(65);
+                    tapKeyRaw(LwjglGlfwKeycode.GLFW_KEY_F, 22);
+                    Thread.sleep(40);
+                    tapKeyRaw(restockSlot, 22);
+                    Thread.sleep(35);
+                    tapKeyRaw(LwjglGlfwKeycode.GLFW_KEY_E, 18);
+                }
+            } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
+            } finally {
+                mPvpMacroRunning = false;
+            }
+        }, "CloudLauncher-SpecialPvP");
+        t.setDaemon(true);
+        t.start();
     }
 
     private void sendSpecialKey(int keycode, boolean isDown){

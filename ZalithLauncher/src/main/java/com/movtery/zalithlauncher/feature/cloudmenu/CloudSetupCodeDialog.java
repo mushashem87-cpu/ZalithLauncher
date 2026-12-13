@@ -15,6 +15,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper;
+import com.movtery.zalithlauncher.feature.theme.ThemeManager;
 import com.movtery.zalithlauncher.setting.AllSettings;
 import com.movtery.zalithlauncher.utils.path.PathManager;
 
@@ -39,18 +41,29 @@ public final class CloudSetupCodeDialog {
     private CloudSetupCodeDialog() {}
 
     public static void show(Activity activity) {
-        int pad = dp(activity, 14);
+        int accent = ThemeManager.accent(activity);
+        int pad = dp(activity, 16);
         LinearLayout root = new LinearLayout(activity);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(pad, pad, pad, pad);
-        root.setBackgroundColor(0xFF181A20);
+        root.setBackground(ScreenThemeHelper.glassCard(activity, accent, 16, true));
+
+        LinearLayout header = new LinearLayout(activity);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(android.view.Gravity.CENTER_VERTICAL);
 
         TextView title = new TextView(activity);
         title.setText("Control Layout Code (Share & Import)");
         title.setTextColor(Color.WHITE);
         title.setTextSize(16);
         title.setTypeface(null, Typeface.BOLD);
-        root.addView(title);
+        header.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        final AlertDialog[] dlgRef = new AlertDialog[1];
+        Button closeBtn = themedButton(activity, "✕", accent, false);
+        closeBtn.setOnClickListener(v -> { if (dlgRef[0] != null) dlgRef[0].dismiss(); });
+        header.addView(closeBtn);
+        root.addView(header);
 
         TextView desc = new TextView(activity);
         desc.setText("Export your active control buttons as one code, or paste a CLOUD1 code to import a friend's controls.");
@@ -63,7 +76,7 @@ public final class CloudSetupCodeDialog {
         codeBox.setHint("Paste CLOUD1:... code here or tap Generate");
         codeBox.setHintTextColor(0xFF6B7280);
         codeBox.setTextColor(Color.WHITE);
-        codeBox.setBackgroundColor(0xFF222630);
+        codeBox.setBackground(ScreenThemeHelper.glassCard(activity, accent, 10, false));
         codeBox.setPadding(dp(activity, 10), dp(activity, 10), dp(activity, 10), dp(activity, 10));
         codeBox.setMaxLines(4);
         root.addView(codeBox, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -72,7 +85,7 @@ public final class CloudSetupCodeDialog {
         btnRow.setOrientation(LinearLayout.HORIZONTAL);
         btnRow.setPadding(0, dp(activity, 10), 0, 0);
 
-        Button genBtn = styledButton(activity, "Generate & Copy", 0xFF1976D2);
+        Button genBtn = themedButton(activity, "Generate & Copy", accent, true);
         genBtn.setOnClickListener(v -> {
             try {
                 String code = exportCode();
@@ -90,7 +103,7 @@ public final class CloudSetupCodeDialog {
         b1.setMargins(0, 0, dp(activity, 6), 0);
         btnRow.addView(genBtn, b1);
 
-        Button applyBtn = styledButton(activity, "Import Controls", 0xFF2E7D32);
+        Button applyBtn = themedButton(activity, "Import Controls", accent, false);
         applyBtn.setOnClickListener(v -> {
             String raw = codeBox.getText().toString().trim();
             if (!raw.startsWith(PREFIX)) {
@@ -107,10 +120,13 @@ public final class CloudSetupCodeDialog {
         btnRow.addView(applyBtn, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         root.addView(btnRow);
 
-        new AlertDialog.Builder(activity)
+        dlgRef[0] = new AlertDialog.Builder(activity)
                 .setView(root)
-                .setNegativeButton("Close", null)
-                .show();
+                .create();
+        dlgRef[0].show();
+        if (dlgRef[0].getWindow() != null) {
+            dlgRef[0].getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+        }
     }
 
     private static String exportCode() throws Exception {

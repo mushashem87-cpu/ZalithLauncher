@@ -22,6 +22,8 @@ import android.widget.Toast;
 
 import com.movtery.zalithlauncher.event.single.AccountUpdateEvent;
 import com.movtery.zalithlauncher.feature.accounts.AccountsManager;
+import com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper;
+import com.movtery.zalithlauncher.feature.theme.ThemeManager;
 import com.movtery.zalithlauncher.feature.version.Version;
 import com.movtery.zalithlauncher.feature.version.VersionsManager;
 import com.movtery.zalithlauncher.utils.path.PathManager;
@@ -73,17 +75,18 @@ public class SkinManagerDialog {
     }
 
     public void show() {
-        int pad = dp(12);
+        int accent = ThemeManager.accent(activity);
+        int pad = dp(14);
         LinearLayout root = new LinearLayout(activity);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(pad, pad, pad, pad);
-        root.setBackgroundColor(0xFF181A20);
+        root.setBackground(ScreenThemeHelper.glassCard(activity, accent, 16, true));
 
         // Header row
         LinearLayout header = new LinearLayout(activity);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(0, 0, 0, dp(8));
+        header.setPadding(0, 0, 0, dp(10));
 
         headerTitle = new TextView(activity);
         headerTitle.setTextColor(Color.WHITE);
@@ -91,11 +94,23 @@ public class SkinManagerDialog {
         headerTitle.setTypeface(null, Typeface.BOLD);
         header.addView(headerTitle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        Button addBtn = styledButton("+ Add Skin", 0xFF2E7D32);
-        addBtn.setOnClickListener(v -> {
-            if (onPickSkinRequested != null) onPickSkinRequested.run();
+        if (onPickSkinRequested != null) {
+            Button addBtn = styledAccentButton("+ Add Skin", accent, true);
+            addBtn.setOnClickListener(v -> onPickSkinRequested.run());
+            LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            alp.setMargins(0, 0, dp(6), 0);
+            header.addView(addBtn, alp);
+        }
+
+        Button closeBtn = styledAccentButton("✕", accent, false);
+        closeBtn.setOnClickListener(v -> {
+            if (currentPreviewBmp != null && !currentPreviewBmp.isRecycled()) {
+                currentPreviewBmp.recycle();
+                currentPreviewBmp = null;
+            }
+            if (dialog != null) dialog.dismiss();
         });
-        header.addView(addBtn);
+        header.addView(closeBtn);
         root.addView(header);
 
         // Main horizontal split: 3D Preview on left, Saved Skins list on right
@@ -133,13 +148,17 @@ public class SkinManagerDialog {
 
         dialog = new AlertDialog.Builder(activity)
                 .setView(root)
-                .setNegativeButton("Close", (d, w) -> {
-                    if (currentPreviewBmp != null && !currentPreviewBmp.isRecycled()) {
-                        currentPreviewBmp.recycle();
-                        currentPreviewBmp = null;
-                    }
-                })
-                .show();
+                .create();
+        dialog.setOnDismissListener(d -> {
+            if (currentPreviewBmp != null && !currentPreviewBmp.isRecycled()) {
+                currentPreviewBmp.recycle();
+                currentPreviewBmp = null;
+            }
+        });
+        dialog.show();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+        }
     }
 
     public void onSkinPicked(Uri uri) {
@@ -227,7 +246,8 @@ public class SkinManagerDialog {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(dp(8), dp(6), dp(8), dp(6));
-        row.setBackgroundColor(0xFF222630);
+        int accent = ThemeManager.accent(activity);
+        row.setBackground(ScreenThemeHelper.glassCard(activity, accent, 10, false));
         row.setOnClickListener(v -> showIn3D(skinFile));
 
         LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
@@ -254,7 +274,7 @@ public class SkinManagerDialog {
         nameTv.setSingleLine(true);
         row.addView(nameTv, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        Button applyBtn = styledButton("Apply", 0xFF1976D2);
+        Button applyBtn = styledAccentButton("Apply", accent, true);
         applyBtn.setOnClickListener(v -> {
             showIn3D(skinFile);
             applySkin(skinFile);
@@ -433,14 +453,33 @@ public class SkinManagerDialog {
         c.drawBitmap(skin, src, dst, p);
     }
 
+    private Button styledAccentButton(String text, int accent, boolean filled) {
+        Button b = new Button(activity);
+        b.setText(text);
+        b.setAllCaps(false);
+        b.setTextColor(Color.WHITE);
+        b.setTextSize(12);
+        b.setBackground(filled
+                ? ScreenThemeHelper.accentButton(activity, accent, 8)
+                : ScreenThemeHelper.glassCard(activity, accent, 8, true));
+        b.setPadding(dp(10), dp(4), dp(10), dp(4));
+        b.setMinimumHeight(dp(30));
+        b.setMinimumWidth(0);
+        return b;
+    }
+
     private Button styledButton(String text, int bgColor) {
         Button b = new Button(activity);
         b.setText(text);
         b.setAllCaps(false);
         b.setTextColor(Color.WHITE);
-        b.setBackgroundColor(bgColor);
-        b.setPadding(dp(8), dp(2), dp(8), dp(2));
-        b.setMinimumHeight(dp(28));
+        b.setTextSize(12);
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setColor(bgColor);
+        g.setCornerRadius(dp(8));
+        b.setBackground(g);
+        b.setPadding(dp(9), dp(4), dp(9), dp(4));
+        b.setMinimumHeight(dp(30));
         b.setMinimumWidth(0);
         return b;
     }

@@ -901,43 +901,300 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         }
     }
 
+    private android.widget.Button themedAccBtn(String text, int accent, boolean filled) {
+        int dp = com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.dp(this, 1);
+        android.widget.Button b = new android.widget.Button(this);
+        b.setText(text);
+        b.setAllCaps(false);
+        b.setTextColor(android.graphics.Color.WHITE);
+        b.setTextSize(12);
+        b.setTypeface(null, android.graphics.Typeface.BOLD);
+        b.setBackground(filled
+                ? com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.accentButton(this, accent, 10)
+                : com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.glassCard(this, accent, 10, true));
+        b.setPadding(12 * dp, 6 * dp, 12 * dp, 6 * dp);
+        b.setMinimumHeight(32 * dp);
+        b.setMinimumWidth(0);
+        return b;
+    }
+
     private void showInGameAccountSwitcher() {
         try {
+            int accent = com.movtery.zalithlauncher.feature.theme.ThemeManager.accent(this);
+            int pad = com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.dp(this, 16);
+            int dp8 = com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.dp(this, 8);
+
+            android.widget.LinearLayout root = new android.widget.LinearLayout(this);
+            root.setOrientation(android.widget.LinearLayout.VERTICAL);
+            root.setPadding(pad, pad, pad, pad);
+            root.setBackground(com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.glassCard(this, accent, 16, true));
+
+            android.widget.LinearLayout header = new android.widget.LinearLayout(this);
+            header.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+            header.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            header.setPadding(0, 0, 0, dp8);
+
+            android.widget.TextView titleTv = new android.widget.TextView(this);
+            titleTv.setText(getString(R.string.game_menu_switch_account));
+            titleTv.setTextColor(android.graphics.Color.WHITE);
+            titleTv.setTextSize(17);
+            titleTv.setTypeface(null, android.graphics.Typeface.BOLD);
+            header.addView(titleTv, new android.widget.LinearLayout.LayoutParams(
+                    0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            final androidx.appcompat.app.AlertDialog[] dlgRef = new androidx.appcompat.app.AlertDialog[1];
+
+            android.widget.Button skinsBtn = themedAccBtn("3D Skins", accent, false);
+            skinsBtn.setOnClickListener(v -> {
+                if (dlgRef[0] != null) dlgRef[0].dismiss();
+                new com.movtery.zalithlauncher.utils.skin.SkinManagerDialog(this, null).show();
+            });
+            android.widget.LinearLayout.LayoutParams slp = new android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            slp.setMargins(0, 0, dp8, 0);
+            header.addView(skinsBtn, slp);
+
+            android.widget.Button addBtn = themedAccBtn("+ Add", accent, true);
+            addBtn.setOnClickListener(v -> {
+                if (dlgRef[0] != null) dlgRef[0].dismiss();
+                showInGameAddAccountDialog();
+            });
+            android.widget.LinearLayout.LayoutParams alp = new android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            alp.setMargins(0, 0, dp8, 0);
+            header.addView(addBtn, alp);
+
+            android.widget.Button closeBtn = themedAccBtn("✕", accent, false);
+            closeBtn.setOnClickListener(v -> { if (dlgRef[0] != null) dlgRef[0].dismiss(); });
+            header.addView(closeBtn);
+            root.addView(header);
+
+            android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+            android.widget.LinearLayout list = new android.widget.LinearLayout(this);
+            list.setOrientation(android.widget.LinearLayout.VERTICAL);
+            scroll.addView(list);
+            root.addView(scroll, new android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.dp(this, 240)));
+
             java.util.List<net.kdt.pojavlaunch.value.MinecraftAccount> accounts =
                     com.movtery.zalithlauncher.feature.accounts.AccountsManager.INSTANCE.getAllAccounts();
-            if (accounts == null || accounts.isEmpty()) {
-                android.widget.Toast.makeText(this, "No saved accounts found", android.widget.Toast.LENGTH_SHORT).show();
-                return;
-            }
             net.kdt.pojavlaunch.value.MinecraftAccount current =
                     com.movtery.zalithlauncher.feature.accounts.AccountsManager.INSTANCE.getCurrentAccount();
-            String[] names = new String[accounts.size()];
-            for (int i = 0; i < accounts.size(); i++) {
-                net.kdt.pojavlaunch.value.MinecraftAccount acc = accounts.get(i);
-                boolean isCur = current != null && acc.getUniqueUUID().equals(current.getUniqueUUID());
-                names[i] = acc.username + (isCur ? "  (Active)" : "");
+
+            if (accounts == null || accounts.isEmpty()) {
+                android.widget.TextView empty = new android.widget.TextView(this);
+                empty.setText("No saved accounts yet. Tap + Add to create one.");
+                empty.setTextColor(0xFFB0B8C4);
+                empty.setGravity(android.view.Gravity.CENTER);
+                empty.setPadding(pad, pad, pad, pad);
+                list.addView(empty);
+            } else {
+                int avSize = com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.dp(this, 36);
+                for (net.kdt.pojavlaunch.value.MinecraftAccount acc : accounts) {
+                    boolean isCur = current != null && acc.getUniqueUUID().equals(current.getUniqueUUID());
+                    android.widget.LinearLayout row = new android.widget.LinearLayout(this);
+                    row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+                    row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+                    row.setPadding(dp8 + 4, dp8, dp8 + 4, dp8);
+                    row.setBackground(com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.glassCard(this, accent, 12, isCur));
+                    android.widget.LinearLayout.LayoutParams rlp = new android.widget.LinearLayout.LayoutParams(
+                            android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+                    rlp.setMargins(0, 0, 0, dp8);
+                    row.setLayoutParams(rlp);
+
+                    android.widget.ImageView avatar = new android.widget.ImageView(this);
+                    try {
+                        avatar.setImageDrawable(com.movtery.zalithlauncher.utils.skin.SkinLoader.getAvatarDrawable(this, acc, avSize));
+                    } catch (Throwable ignored) {}
+                    android.widget.LinearLayout.LayoutParams avLp = new android.widget.LinearLayout.LayoutParams(avSize, avSize);
+                    avLp.setMargins(0, 0, dp8 + 2, 0);
+                    row.addView(avatar, avLp);
+
+                    android.widget.LinearLayout info = new android.widget.LinearLayout(this);
+                    info.setOrientation(android.widget.LinearLayout.VERTICAL);
+                    android.widget.TextView nameTv = new android.widget.TextView(this);
+                    nameTv.setText(acc.username);
+                    nameTv.setTextColor(android.graphics.Color.WHITE);
+                    nameTv.setTextSize(14);
+                    nameTv.setTypeface(null, android.graphics.Typeface.BOLD);
+                    info.addView(nameTv);
+
+                    android.widget.TextView typeTv = new android.widget.TextView(this);
+                    String kind = acc.accountType != null && !acc.accountType.isEmpty() ? acc.accountType : "Local";
+                    typeTv.setText(kind);
+                    typeTv.setTextColor(0xFFA0AABB);
+                    typeTv.setTextSize(11);
+                    info.addView(typeTv);
+                    row.addView(info, new android.widget.LinearLayout.LayoutParams(
+                            0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+                    if (isCur) {
+                        android.widget.TextView badge = new android.widget.TextView(this);
+                        badge.setText("ACTIVE");
+                        badge.setTextColor(android.graphics.Color.WHITE);
+                        badge.setTextSize(10);
+                        badge.setTypeface(null, android.graphics.Typeface.BOLD);
+                        badge.setPadding(dp8, 4, dp8, 4);
+                        badge.setBackground(com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.accentButton(this, accent, 8));
+                        row.addView(badge);
+                    }
+
+                    row.setOnClickListener(v -> {
+                        if (dlgRef[0] != null) dlgRef[0].dismiss();
+                        com.movtery.zalithlauncher.feature.accounts.AccountsManager.INSTANCE.setCurrentAccount(acc);
+                        showThemedRestartPrompt(acc.username);
+                    });
+                    list.addView(row);
+                }
             }
-            new androidx.appcompat.app.AlertDialog.Builder(this)
-                    .setTitle(getString(R.string.game_menu_switch_account))
-                    .setItems(names, (d, which) -> {
-                        net.kdt.pojavlaunch.value.MinecraftAccount picked = accounts.get(which);
-                        com.movtery.zalithlauncher.feature.accounts.AccountsManager.INSTANCE.setCurrentAccount(picked);
-                        new androidx.appcompat.app.AlertDialog.Builder(this)
-                                .setTitle(picked.username)
-                                .setMessage("Account switched! Restart launcher/game now to load into " + picked.username + "?")
-                                .setPositiveButton("Restart Now", (d2, w2) -> {
-                                    android.content.Intent intent = new android.content.Intent(this, com.movtery.zalithlauncher.ui.activity.SplashActivity.class);
-                                    intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                                    startActivity(intent);
-                                    ZHTools.killProcess();
-                                })
-                                .setNegativeButton("Later", null)
-                                .show();
-                    })
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .show();
+
+            dlgRef[0] = new androidx.appcompat.app.AlertDialog.Builder(this)
+                    .setView(root)
+                    .create();
+            dlgRef[0].show();
+            if (dlgRef[0].getWindow() != null) {
+                dlgRef[0].getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+            }
         } catch (Throwable e) {
             Tools.showError(this, e);
+        }
+    }
+
+    private void showInGameAddAccountDialog() {
+        try {
+            int accent = com.movtery.zalithlauncher.feature.theme.ThemeManager.accent(this);
+            int pad = com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.dp(this, 16);
+            int dp8 = com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.dp(this, 8);
+
+            android.widget.LinearLayout root = new android.widget.LinearLayout(this);
+            root.setOrientation(android.widget.LinearLayout.VERTICAL);
+            root.setPadding(pad, pad, pad, pad);
+            root.setBackground(com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.glassCard(this, accent, 16, true));
+
+            android.widget.TextView titleTv = new android.widget.TextView(this);
+            titleTv.setText("Add Local Account");
+            titleTv.setTextColor(android.graphics.Color.WHITE);
+            titleTv.setTextSize(16);
+            titleTv.setTypeface(null, android.graphics.Typeface.BOLD);
+            titleTv.setPadding(0, 0, 0, dp8);
+            root.addView(titleTv);
+
+            android.widget.EditText nameInput = new android.widget.EditText(this);
+            nameInput.setHint("Enter username...");
+            nameInput.setHintTextColor(0xFF8C96A4);
+            nameInput.setTextColor(android.graphics.Color.WHITE);
+            nameInput.setSingleLine(true);
+            nameInput.setPadding(dp8 + 4, dp8 + 2, dp8 + 4, dp8 + 2);
+            nameInput.setBackground(com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.glassCard(this, accent, 10, false));
+            root.addView(nameInput);
+
+            android.widget.LinearLayout btnRow = new android.widget.LinearLayout(this);
+            btnRow.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+            btnRow.setGravity(android.view.Gravity.END);
+            btnRow.setPadding(0, dp8 + 4, 0, 0);
+
+            final androidx.appcompat.app.AlertDialog[] dlgRef = new androidx.appcompat.app.AlertDialog[1];
+
+            android.widget.Button cancelBtn = themedAccBtn(getString(android.R.string.cancel), accent, false);
+            cancelBtn.setOnClickListener(v -> { if (dlgRef[0] != null) dlgRef[0].dismiss(); });
+            android.widget.LinearLayout.LayoutParams clp = new android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            clp.setMargins(0, 0, dp8, 0);
+            btnRow.addView(cancelBtn, clp);
+
+            android.widget.Button createBtn = themedAccBtn("Create & Switch", accent, true);
+            createBtn.setOnClickListener(v -> {
+                String name = nameInput.getText().toString().trim();
+                if (name.isEmpty()) {
+                    android.widget.Toast.makeText(this, "Enter a valid username", android.widget.Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                try {
+                    net.kdt.pojavlaunch.value.MinecraftAccount acc = new net.kdt.pojavlaunch.value.MinecraftAccount();
+                    acc.username = name;
+                    acc.accountType = "Local";
+                    acc.accessToken = "0";
+                    acc.clientToken = java.util.UUID.randomUUID().toString();
+                    acc.profileId = java.util.UUID.nameUUIDFromBytes(("OfflinePlayer:" + name).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
+                    acc.save();
+                    com.movtery.zalithlauncher.feature.accounts.AccountsManager.INSTANCE.reload();
+                    com.movtery.zalithlauncher.feature.accounts.AccountsManager.INSTANCE.setCurrentAccount(acc);
+                    if (dlgRef[0] != null) dlgRef[0].dismiss();
+                    showThemedRestartPrompt(acc.username);
+                } catch (Throwable ex) {
+                    Tools.showError(this, ex);
+                }
+            });
+            btnRow.addView(createBtn);
+            root.addView(btnRow);
+
+            dlgRef[0] = new androidx.appcompat.app.AlertDialog.Builder(this)
+                    .setView(root)
+                    .create();
+            dlgRef[0].show();
+            if (dlgRef[0].getWindow() != null) {
+                dlgRef[0].getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+            }
+        } catch (Throwable e) {
+            Tools.showError(this, e);
+        }
+    }
+
+    private void showThemedRestartPrompt(String username) {
+        int accent = com.movtery.zalithlauncher.feature.theme.ThemeManager.accent(this);
+        int pad = com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.dp(this, 16);
+        int dp8 = com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.dp(this, 8);
+
+        android.widget.LinearLayout root = new android.widget.LinearLayout(this);
+        root.setOrientation(android.widget.LinearLayout.VERTICAL);
+        root.setPadding(pad, pad, pad, pad);
+        root.setBackground(com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.glassCard(this, accent, 16, true));
+
+        android.widget.TextView titleTv = new android.widget.TextView(this);
+        titleTv.setText(username);
+        titleTv.setTextColor(android.graphics.Color.WHITE);
+        titleTv.setTextSize(16);
+        titleTv.setTypeface(null, android.graphics.Typeface.BOLD);
+        root.addView(titleTv);
+
+        android.widget.TextView msgTv = new android.widget.TextView(this);
+        msgTv.setText("Account switched! Restart launcher/game now to load into " + username + "?");
+        msgTv.setTextColor(0xFFD0D5DD);
+        msgTv.setTextSize(13);
+        msgTv.setPadding(0, dp8, 0, dp8 + 4);
+        root.addView(msgTv);
+
+        android.widget.LinearLayout btnRow = new android.widget.LinearLayout(this);
+        btnRow.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        btnRow.setGravity(android.view.Gravity.END);
+
+        final androidx.appcompat.app.AlertDialog[] dlgRef = new androidx.appcompat.app.AlertDialog[1];
+
+        android.widget.Button laterBtn = themedAccBtn("Later", accent, false);
+        laterBtn.setOnClickListener(v -> { if (dlgRef[0] != null) dlgRef[0].dismiss(); });
+        android.widget.LinearLayout.LayoutParams llp = new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        llp.setMargins(0, 0, dp8, 0);
+        btnRow.addView(laterBtn, llp);
+
+        android.widget.Button restartBtn = themedAccBtn("Restart Now", accent, true);
+        restartBtn.setOnClickListener(v -> {
+            if (dlgRef[0] != null) dlgRef[0].dismiss();
+            android.content.Intent intent = new android.content.Intent(this, com.movtery.zalithlauncher.ui.activity.SplashActivity.class);
+            intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            ZHTools.killProcess();
+        });
+        btnRow.addView(restartBtn);
+        root.addView(btnRow);
+
+        dlgRef[0] = new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setView(root)
+                .create();
+        dlgRef[0].show();
+        if (dlgRef[0].getWindow() != null) {
+            dlgRef[0].getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
         }
     }
 

@@ -66,8 +66,8 @@ public final class FpsBoost {
                 m.put("cutoutLeaves", "false");
                 break;
             case MAX_FPS:
-                m.put("renderDistance", "5");
-                m.put("simulationDistance", "5");
+                m.put("renderDistance", "4");
+                m.put("simulationDistance", "4");
                 m.put("graphicsMode", "0");
                 m.put("fancyGraphics", "false");
                 m.put("particles", "2");
@@ -185,6 +185,7 @@ public final class FpsBoost {
             root.put("hud_batching", true);
             root.put("fast_text_lookup", true);
             root.put("fast_buffer_upload", true);
+            root.put("experimental_disable_error_checking", true);
             java.nio.file.Files.write(ifFile.toPath(), root.toString(2).getBytes(java.nio.charset.StandardCharsets.UTF_8));
         } catch (Throwable ignored) {
         }
@@ -202,6 +203,7 @@ public final class FpsBoost {
             quality.put("weather_quality", "FAST");
             quality.put("leaves_quality", "FAST");
             quality.put("enable_vignette", false);
+            quality.put("cloud_quality", "OFF");
 
             org.json.JSONObject perf = root.optJSONObject("performance");
             if (perf == null) { perf = new org.json.JSONObject(); root.put("performance", perf); }
@@ -210,6 +212,7 @@ public final class FpsBoost {
             perf.put("use_entity_culling", true);
             perf.put("animate_only_visible_textures", true);
             perf.put("use_no_error_g_l_context", true);
+            perf.put("always_defer_chunk_updates", true);
 
             java.nio.file.Files.write(sodiumFile.toPath(), root.toString(2).getBytes(java.nio.charset.StandardCharsets.UTF_8));
         } catch (Throwable ignored) {
