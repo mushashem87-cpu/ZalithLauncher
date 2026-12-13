@@ -195,6 +195,21 @@ public final class CloudSetupCodeDialog {
         }
     }
 
+    private static Button themedButton(Activity activity, String text, int accent, boolean filled) {
+        Button b = new Button(activity);
+        b.setText(text);
+        b.setAllCaps(false);
+        b.setTextColor(Color.WHITE);
+        b.setTextSize(13);
+        b.setBackground(filled
+                ? ScreenThemeHelper.accentButton(activity, accent, 10)
+                : ScreenThemeHelper.glassCard(activity, accent, 10, true));
+        b.setPadding(dp(activity, 12), dp(activity, 6), dp(activity, 12), dp(activity, 6));
+        b.setMinimumHeight(dp(activity, 34));
+        b.setMinimumWidth(0);
+        return b;
+    }
+
     private static Button styledButton(Activity a, String text, int bgColor) {
         Button b = new Button(a);
         b.setText(text);
