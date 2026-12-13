@@ -24,11 +24,11 @@ public final class ThemedHome {
     }
 
     public static final int PLAY = 0, VERSIONS = 1, DOWNLOAD = 2, ACCOUNTS = 3, SETTINGS = 4,
-            WALLPAPERS = 5, CLIPS = 6, THEMES = 7, CONTROLS = 8, MORE = 9, SERVERS = 11;
+            WALLPAPERS = 5, CLIPS = 6, THEMES = 7, CONTROLS = 8, MORE = 9;
     private static final String[] LABELS = {"Play", "Versions", "Download", "Account", "Settings",
-            "Wallpapers", "My Clips", "Themes", "Controls", "More", "Wallpapers", "Servers"};
+            "Wallpapers", "My Clips", "Themes", "Controls", "More"};
     private static final String[] RAIL_BADGES = {"PLAY", "VER", "DL", "ACC", "SET",
-            "WALL", "CLIP", "THM", "CTRL", "MORE", "WALL", "SRV"};
+            "WALL", "CLIP", "THM", "CTRL", "MORE"};
     private static final int MATCH = ViewGroup.LayoutParams.MATCH_PARENT;
     private static final int WRAP = ViewGroup.LayoutParams.WRAP_CONTENT;
 
@@ -76,7 +76,7 @@ public final class ThemedHome {
         TextView brand = text("Cloud Launcher", 14, true);
         brand.setPadding(dp(8), dp(2), dp(8), dp(6));
         list.addView(brand);
-        for (int id : new int[]{VERSIONS, DOWNLOAD, ACCOUNTS, SERVERS, SETTINGS, WALLPAPERS, THEMES, CONTROLS, CLIPS, MORE})
+        for (int id : new int[]{VERSIONS, DOWNLOAD, ACCOUNTS, SETTINGS, WALLPAPERS, THEMES, CONTROLS, CLIPS, MORE})
             list.addView(item(id, true), new LinearLayout.LayoutParams(MATCH, dp(34)));
         side.addView(scroll(list));
         add(page, side, dp(156), MATCH, 0);
@@ -127,7 +127,7 @@ public final class ThemedHome {
 
         LinearLayout bar = cardWithAccent(CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_SIDEBAR));
         bar.setOrientation(LinearLayout.HORIZONTAL);
-        for (int id : new int[]{VERSIONS, DOWNLOAD, SERVERS, WALLPAPERS, CLIPS, THEMES, CONTROLS, SETTINGS, MORE})
+        for (int id : new int[]{VERSIONS, DOWNLOAD, WALLPAPERS, CLIPS, THEMES, CONTROLS, SETTINGS, MORE})
             bar.addView(item(id, false), new LinearLayout.LayoutParams(dp(74), dp(44)));
         HorizontalScrollView hs = new HorizontalScrollView(c);
         hs.addView(bar);
@@ -163,7 +163,7 @@ public final class ThemedHome {
         add(page, middle, MATCH, 0, 1);
 
         LinearLayout tiles = row();
-        for (int id : new int[]{CLIPS, SERVERS, CONTROLS, ACCOUNTS, MORE}) {
+        for (int id : new int[]{CLIPS, CONTROLS, ACCOUNTS, MORE}) {
             View t = id == ACCOUNTS ? wrapCard(account) : tile(id);
             add(tiles, t, 0, dp(58), 1);
         }
@@ -175,7 +175,7 @@ public final class ThemedHome {
         LinearLayout page = row();
         LinearLayout side = cardWithAccent(CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_SIDEBAR));
         LinearLayout list = column();
-        for (int id : new int[]{VERSIONS, DOWNLOAD, ACCOUNTS, SERVERS, WALLPAPERS, SETTINGS, MORE}) {
+        for (int id : new int[]{VERSIONS, DOWNLOAD, ACCOUNTS, WALLPAPERS, SETTINGS, MORE}) {
             TextView t = item(id, false);
             t.setText(RAIL_BADGES[id]);
             t.setTextSize(10);
@@ -197,7 +197,7 @@ public final class ThemedHome {
         add(middle, picture(), 0, MATCH, 2);
         add(main, middle, MATCH, 0, 1);
         LinearLayout tiles = row();
-        for (int id : new int[]{CLIPS, SERVERS, CONTROLS, THEMES}) add(tiles, tile(id), 0, dp(56), 1);
+        for (int id : new int[]{CLIPS, CONTROLS, THEMES}) add(tiles, tile(id), 0, dp(56), 1);
         main.addView(tiles);
         add(page, main, 0, MATCH, 1);
         root.addView(page, MATCH, MATCH);

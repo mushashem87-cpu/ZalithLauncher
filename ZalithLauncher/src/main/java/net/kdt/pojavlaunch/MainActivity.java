@@ -643,8 +643,10 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             this.binding.quickRecord.setOnClickListener(this);
             this.binding.quickReplayToggle.setOnClickListener(this);
             this.binding.quickSaveClip.setOnClickListener(this);
+            this.binding.quickAutoHighlight.setOnClickListener(this);
             this.binding.quickClips.setOnClickListener(this);
             this.binding.quickVirtualKeyboard.setOnClickListener(this);
+            this.binding.quickSwitchAccount.setOnClickListener(this);
             this.binding.openMemoryInfo.setOnCheckedChangeListener(this);
             this.binding.openMemoryInfoLayout.setOnClickListener(this);
             this.binding.openFpsInfo.setOnCheckedChangeListener(this);
@@ -759,7 +761,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             else if (v == binding.quickReplayToggle) { MainActivity.binding.mainDrawerOptions.closeDrawers(); getCloudMenu().quickToggleReplayBuffer(); }
             else if (v == binding.quickClips) { MainActivity.binding.mainDrawerOptions.closeDrawers(); new com.movtery.zalithlauncher.feature.recorder.ClipsDialog(MainActivity.this).show(); }
             else if (v == binding.quickVirtualKeyboard) { MainActivity.binding.mainDrawerOptions.closeDrawers(); if (mVirtualKeyboard != null) mVirtualKeyboard.toggleVisible(); }
+            else if (v == binding.quickSwitchAccount) { MainActivity.binding.mainDrawerOptions.closeDrawers(); showInGameAccountSwitcher(); }
             else if (v == binding.quickSaveClip) { MainActivity.binding.mainDrawerOptions.closeDrawers(); getCloudMenu().quickSaveClip(); }
+            else if (v == binding.quickAutoHighlight) { MainActivity.binding.mainDrawerOptions.closeDrawers(); getCloudMenu().quickToggleAutoHighlight(); }
             else if (v == binding.openMemoryInfoLayout) MenuUtils.toggleSwitchState(binding.openMemoryInfo);
             else if (v == binding.openFpsInfoLayout) MenuUtils.toggleSwitchState(binding.openFpsInfo);
             else if (v == binding.resolutionScalerRemove) MenuUtils.adjustSeekbar(binding.resolutionScaler, -1);
@@ -896,4 +900,45 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             binding.hotbarType.dismiss();
         }
     }
+
+    private void showInGameAccountSwitcher() {
+        try {
+            java.util.List<net.kdt.pojavlaunch.value.MinecraftAccount> accounts =
+                    com.movtery.zalithlauncher.feature.accounts.AccountsManager.INSTANCE.getAllAccounts();
+            if (accounts == null || accounts.isEmpty()) {
+                android.widget.Toast.makeText(this, "No saved accounts found", android.widget.Toast.LENGTH_SHORT).show();
+                return;
+            }
+            net.kdt.pojavlaunch.value.MinecraftAccount current =
+                    com.movtery.zalithlauncher.feature.accounts.AccountsManager.INSTANCE.getCurrentAccount();
+            String[] names = new String[accounts.size()];
+            for (int i = 0; i < accounts.size(); i++) {
+                net.kdt.pojavlaunch.value.MinecraftAccount acc = accounts.get(i);
+                boolean isCur = current != null && acc.getUniqueUUID().equals(current.getUniqueUUID());
+                names[i] = acc.username + (isCur ? "  (Active)" : "");
+            }
+            new androidx.appcompat.app.AlertDialog.Builder(this)
+                    .setTitle(getString(R.string.game_menu_switch_account))
+                    .setItems(names, (d, which) -> {
+                        net.kdt.pojavlaunch.value.MinecraftAccount picked = accounts.get(which);
+                        com.movtery.zalithlauncher.feature.accounts.AccountsManager.INSTANCE.setCurrentAccount(picked);
+                        new androidx.appcompat.app.AlertDialog.Builder(this)
+                                .setTitle(picked.username)
+                                .setMessage("Account switched! Restart launcher/game now to load into " + picked.username + "?")
+                                .setPositiveButton("Restart Now", (d2, w2) -> {
+                                    android.content.Intent intent = new android.content.Intent(this, com.movtery.zalithlauncher.ui.activity.SplashActivity.class);
+                                    intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                                    startActivity(intent);
+                                    ZHTools.killProcess();
+                                })
+                                .setNegativeButton("Later", null)
+                                .show();
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+        } catch (Throwable e) {
+            Tools.showError(this, e);
+        }
+    }
+
 }

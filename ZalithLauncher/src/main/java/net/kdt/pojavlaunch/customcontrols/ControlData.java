@@ -44,7 +44,7 @@ public class ControlData {
     /** Hard limit of actions per button (the "More actions" list can add up to this many). */
     public static final int MAX_KEYCODES = 256;
     /** Default gap (ms) between consecutive attack/attack or place/place actions in a macro. */
-    public static final int DEFAULT_ACTION_SPEED_MS = 40;
+    public static final int DEFAULT_ACTION_SPEED_MS = 25;
     public static final int MIN_ACTION_SPEED_MS = 5;
     public static final int MAX_ACTION_SPEED_MS = 500;
 
@@ -249,7 +249,18 @@ public class ControlData {
      * PLACE/USE actions. In every other case the button keeps the normal behaviour.
      */
     public boolean isSequenceMode() {
-        return countKeycode(SPECIALBTN_MOUSEPRI) >= 2 || countKeycode(SPECIALBTN_MOUSESEC) >= 2;
+        int pri = countKeycode(SPECIALBTN_MOUSEPRI);
+        int sec = countKeycode(SPECIALBTN_MOUSESEC);
+        if (pri >= 2 || sec >= 2 || (pri >= 1 && sec >= 1)) return true;
+        int hotbarCount = 0;
+        if (keycodes != null) {
+            for (int k : keycodes) {
+                if (k >= LwjglGlfwKeycode.GLFW_KEY_1 && k <= LwjglGlfwKeycode.GLFW_KEY_9) {
+                    hotbarCount++;
+                }
+            }
+        }
+        return hotbarCount >= 2 || (hotbarCount >= 1 && (pri >= 1 || sec >= 1));
     }
 
     /**

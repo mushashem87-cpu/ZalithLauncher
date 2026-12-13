@@ -675,4 +675,5 @@
     <string name="newbie_guide_game_menu">يمكنك سحب نافذة القائمة العائمة إلى أي مكان على الشاشة.</string>
     <!-- Sponsorship Related -->
     <string name="account_skins">السكنات</string>
+    <string name="game_menu_switch_account">تبديل الحساب</string>
 </resources>

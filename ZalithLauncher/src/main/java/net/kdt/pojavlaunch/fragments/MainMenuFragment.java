@@ -150,12 +150,11 @@ public class MainMenuFragment extends FragmentWithAnim {
             case 7: binding.themesButton.performClick(); break;
             case 8: binding.customControlButton.performClick(); break;
             case 10: picturePicker.launch("image/*"); break;
-            case 11: new com.movtery.zalithlauncher.feature.server.ServerListDialog(requireActivity()).show(); break;
             default:
                 com.movtery.zalithlauncher.feature.theme.ThemedHome.more(requireContext(),
-                        new String[]{"Themes", "Controls", "Open game folder", "Install .jar", "Install .jar (custom args)",
+                        new String[]{"Cloud Pro Code", "Themes", "Controls", "Open game folder", "Install .jar", "Install .jar (custom args)",
                                 "Share logs", "About", "Manage current version"},
-                        new Runnable[]{binding.themesButton::performClick, binding.customControlButton::performClick,
+                        new Runnable[]{() -> com.movtery.zalithlauncher.feature.cloudmenu.CloudSetupCodeDialog.show(requireActivity()), binding.themesButton::performClick, binding.customControlButton::performClick,
                                 binding.openMainDirButton::performClick, binding.installJarButton::performClick,
                                 binding.installJarButton::performLongClick, binding.shareLogsButton::performClick,
                                 binding.aboutButton::performClick, () -> {

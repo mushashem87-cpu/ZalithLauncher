@@ -387,7 +387,132 @@ public class GameRecordingController {
     /**
      * Call from Activity.onDestroy: never lose a video.
      */
+
+    // ---------------------------------------------------------------- auto-highlight (totem / kill)
+    private volatile boolean autoHighlightOn = false;
+    private Thread autoHighlightThread;
+    private long lastHighlightSavedMs = 0L;
+    private TextView quickAutoHighlightBtn;
+
+    public void attachAutoHighlightButton(TextView btn) {
+        this.quickAutoHighlightBtn = btn;
+        updateAutoHighlightButton();
+    }
+
+    private void updateAutoHighlightButton() {
+        if (quickAutoHighlightBtn != null) {
+            ui.post(() -> {
+                if (quickAutoHighlightBtn != null) {
+                    quickAutoHighlightBtn.setText(autoHighlightOn ? "Auto-Highlight: ON" : "Auto-Highlight: OFF");
+                }
+            });
+        }
+    }
+
+    public void toggleAutoHighlight() {
+        autoHighlightOn = !autoHighlightOn;
+        if (autoHighlightOn) {
+            if (replay == null) {
+                toggleReplayBuffer();
+            }
+            if (replay == null) {
+                autoHighlightOn = false;
+                updateAutoHighlightButton();
+                return;
+            }
+            startAutoHighlightWatcher();
+            toast("Auto-Highlight ON (Totem / Kill -> last 20s)");
+        } else {
+            stopAutoHighlightWatcher();
+            toast("Auto-Highlight OFF");
+        }
+        updateAutoHighlightButton();
+    }
+
+    private void startAutoHighlightWatcher() {
+        stopAutoHighlightWatcher();
+        autoHighlightThread = new Thread(() -> {
+            java.io.File logFile = new java.io.File(com.movtery.zalithlauncher.utils.path.PathManager.DIR_GAME_HOME, "latestlog.txt");
+            long pointer = logFile.exists() ? logFile.length() : 0L;
+            String username = "";
+            try {
+                net.kdt.pojavlaunch.value.MinecraftAccount acc = com.movtery.zalithlauncher.feature.accounts.AccountsManager.INSTANCE.getCurrentAccount();
+                if (acc != null && acc.username != null) username = acc.username.toLowerCase(Locale.US);
+            } catch (Throwable ignored) {}
+
+            while (autoHighlightOn && !Thread.currentThread().isInterrupted()) {
+                try {
+                    Thread.sleep(500);
+                    if (!logFile.exists()) continue;
+                    long len = logFile.length();
+                    if (len < pointer) pointer = 0L;
+                    if (len > pointer) {
+                        try (java.io.RandomAccessFile raf = new java.io.RandomAccessFile(logFile, "r")) {
+                            raf.seek(pointer);
+                            String line;
+                            while ((line = raf.readLine()) != null) {
+                                String lower = line.toLowerCase(Locale.US);
+                                boolean isTotem = lower.contains("totem of undying")
+                                        || lower.contains("popped a totem")
+                                        || lower.contains("used a totem");
+                                boolean isKill = !username.isEmpty() && (
+                                        lower.contains("was slain by " + username)
+                                        || lower.contains("was killed by " + username)
+                                        || lower.contains("was shot by " + username)
+                                        || lower.contains("was blown up by " + username)
+                                        || lower.contains("eliminated by " + username)
+                                        || lower.contains(username + " killed ")
+                                        || lower.contains(username + " defeated "));
+                                if (isTotem || isKill) {
+                                    long now = System.currentTimeMillis();
+                                    // Smart anti-spam: 25s cooldown + 2.5s debounce so multiple totems in the same fight merge into 1 clip
+                                    if (now - lastHighlightSavedMs >= 25_000L) {
+                                        lastHighlightSavedMs = now;
+                                        final String reason = isTotem ? "Totem Pop" : "Kill";
+                                        ui.removeCallbacksAndMessages("auto_hl_token");
+                                        ui.postAtTime(() -> saveAutoHighlight20s(reason),
+                                                "auto_hl_token",
+                                                android.os.SystemClock.uptimeMillis() + 2500L);
+                                    }
+                                }
+                            }
+                            pointer = raf.getFilePointer();
+                        }
+                    }
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    break;
+                } catch (Throwable ignored) {
+                }
+            }
+        }, "Cloud-AutoHighlight");
+        autoHighlightThread.setDaemon(true);
+        autoHighlightThread.start();
+    }
+
+    private void stopAutoHighlightWatcher() {
+        autoHighlightOn = false;
+        ui.removeCallbacksAndMessages("auto_hl_token");
+        if (autoHighlightThread != null) {
+            autoHighlightThread.interrupt();
+            autoHighlightThread = null;
+        }
+    }
+
+    private void saveAutoHighlight20s(String reason) {
+        if (replay == null || !autoHighlightOn) return;
+        String name = "Highlight_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date()) + ".mp4";
+        File out = new File(recordingsDir(), name);
+        replay.saveReplay(out, 20_000L, (file, ok, durationMs) -> {
+            if (ok) {
+                long sec = Math.max(1, Math.round(Math.min(durationMs, 22_000L) / 1000.0));
+                ClipNotice.show(activity, reason + " Highlight (" + sec + "s)", "recordings/" + file.getName());
+            }
+        });
+    }
+
     public void release() {
+        stopAutoHighlightWatcher();
         ui.removeCallbacks(tick);
         if (dialog != null && dialog.isShowing()) dialog.dismiss();
         if (pendingFile != null) {

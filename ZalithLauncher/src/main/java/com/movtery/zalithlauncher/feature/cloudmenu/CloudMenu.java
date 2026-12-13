@@ -105,6 +105,14 @@ public class CloudMenu {
         recording.saveReplay();
     }
 
+    public void attachAutoHighlightButton(TextView btn) {
+        recording.attachAutoHighlightButton(btn);
+    }
+
+    public void quickToggleAutoHighlight() {
+        recording.toggleAutoHighlight();
+    }
+
     public void show() {
         syncHudFromSettings();
         boostPanel.refresh();
