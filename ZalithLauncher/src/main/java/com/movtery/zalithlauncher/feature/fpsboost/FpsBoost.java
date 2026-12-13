@@ -167,7 +167,35 @@ public final class FpsBoost {
             }
         }
         if (changed) writeLines(options, lines);
+        tuneSodiumOptions(options.getParentFile());
     }
+
+    private static void tuneSodiumOptions(File gameDir) {
+        try {
+            File cfgDir = new File(gameDir, "config");
+            File sodiumFile = new File(cfgDir, "sodium-options.json");
+            if (!sodiumFile.exists()) return;
+            String raw = new String(java.nio.file.Files.readAllBytes(sodiumFile.toPath()), java.nio.charset.StandardCharsets.UTF_8);
+            org.json.JSONObject root = new org.json.JSONObject(raw);
+            org.json.JSONObject quality = root.optJSONObject("quality");
+            if (quality == null) { quality = new org.json.JSONObject(); root.put("quality", quality); }
+            quality.put("weather_quality", "FAST");
+            quality.put("leaves_quality", "FAST");
+            quality.put("enable_vignette", false);
+
+            org.json.JSONObject perf = root.optJSONObject("performance");
+            if (perf == null) { perf = new org.json.JSONObject(); root.put("performance", perf); }
+            perf.put("use_block_face_culling", true);
+            perf.put("use_fog_occlusion", true);
+            perf.put("use_entity_culling", true);
+            perf.put("animate_only_visible_textures", true);
+            perf.put("use_no_error_g_l_context", true);
+
+            java.nio.file.Files.write(sodiumFile.toPath(), root.toString(2).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        } catch (Throwable ignored) {
+        }
+    }
+
 
     private static void restore(File options, File backup) throws IOException {
         if (!options.exists()) {

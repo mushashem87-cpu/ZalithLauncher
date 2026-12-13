@@ -20,7 +20,12 @@ class CloudGluesRenderer : RendererInterface {
             val mgDir = File(ContextExecutor.getApplication().filesDir, "mobileglues")
             if (!mgDir.exists()) mgDir.mkdirs()
             val cfg = File(mgDir, "config.json")
-            if (!cfg.exists()) {
+            if (cfg.exists()) {
+                val txt = cfg.readText()
+                if (txt.contains("\"maxGlslCacheSize\": 32")) {
+                    cfg.writeText(txt.replace("\"maxGlslCacheSize\": 32", "\"maxGlslCacheSize\": 64"))
+                }
+            } else {
                 cfg.writeText(
                     """
                     {
@@ -28,7 +33,7 @@ class CloudGluesRenderer : RendererInterface {
                       "enableNoError": 1,
                       "enableExtGL43": 0,
                       "enableExtComputeShader": 0,
-                      "maxGlslCacheSize": 32,
+                      "maxGlslCacheSize": 64,
                       "multidrawMode": 2,
                       "customGLVersion": "4.0.0"
                     }

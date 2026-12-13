@@ -63,10 +63,12 @@ public class ControlLayout extends FrameLayout {
 
 	public ControlLayout(Context ctx) {
 		super(ctx);
+		setLayerType(LAYER_TYPE_HARDWARE, null);
 	}
 
 	public ControlLayout(Context ctx, AttributeSet attrs) {
 		super(ctx, attrs);
+		setLayerType(LAYER_TYPE_HARDWARE, null);
 	}
 
 
