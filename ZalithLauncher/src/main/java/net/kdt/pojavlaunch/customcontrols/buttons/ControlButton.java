@@ -322,17 +322,25 @@ public class ControlButton extends TextView implements ControlInterface {
             mSpearLungeHeld = true;
             Thread t = new Thread(() -> {
                 try {
+                    java.util.List<Integer> slots = new java.util.ArrayList<>();
                     for (int k : keys) {
                         if (k >= LwjglGlfwKeycode.GLFW_KEY_1 && k <= LwjglGlfwKeycode.GLFW_KEY_9) {
-                            tapKeyRaw(k, 12);
-                            Thread.sleep(10);
-                            break;
+                            slots.add(k);
                         }
                     }
+                    // Attribute-swap Lunge: swap to fast-cooldown item -> LMB -> instant swap to Spear
+                    int fastSlot = slots.size() >= 2 ? slots.get(0) : LwjglGlfwKeycode.GLFW_KEY_4;
+                    int spearSlot = slots.size() >= 2 ? slots.get(1)
+                            : (slots.size() == 1 ? slots.get(0) : LwjglGlfwKeycode.GLFW_KEY_2);
+
                     while (mSpearLungeHeld && isAttachedToWindow()) {
-                        clickMouseRaw(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT, 18);
+                        tapKeyRaw(fastSlot, 10);
+                        Thread.sleep(8);
+                        clickMouseRaw(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT, 14);
+                        Thread.sleep(6);
+                        tapKeyRaw(spearSlot, 10);
                         if (!mSpearLungeHeld) break;
-                        Thread.sleep(28);
+                        Thread.sleep(240);
                     }
                 } catch (InterruptedException ignored) {
                     Thread.currentThread().interrupt();
@@ -364,23 +372,21 @@ public class ControlButton extends TextView implements ControlInterface {
                 if (isStunSlam) {
                     int slotA = hotbarSlots.size() >= 1 ? hotbarSlots.get(0) : LwjglGlfwKeycode.GLFW_KEY_1;
                     int slotB = hotbarSlots.size() >= 2 ? hotbarSlots.get(1) : LwjglGlfwKeycode.GLFW_KEY_3;
-                    tapKeyRaw(slotA, 14);
+                    tapKeyRaw(slotA, 8);
+                    Thread.sleep(8);
+                    clickMouseRaw(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT, 16);
                     Thread.sleep(16);
-                    clickMouseRaw(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT, 24);
-                    Thread.sleep(26);
-                    tapKeyRaw(slotB, 14);
-                    Thread.sleep(16);
-                    clickMouseRaw(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT, 24);
+                    tapKeyRaw(slotB, 8);
+                    Thread.sleep(8);
+                    clickMouseRaw(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT, 16);
                 } else if (isPearlCatch) {
-                    if (!hotbarSlots.isEmpty()) {
-                        tapKeyRaw(hotbarSlots.get(0), 14);
-                        Thread.sleep(16);
-                    }
-                    clickMouseRaw(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_RIGHT, 32);
-                    if (hotbarSlots.size() >= 2) {
-                        Thread.sleep(18);
-                        tapKeyRaw(hotbarSlots.get(1), 14);
-                    }
+                    int pearlSlot = !hotbarSlots.isEmpty() ? hotbarSlots.get(0) : LwjglGlfwKeycode.GLFW_KEY_6;
+                    int returnSlot = hotbarSlots.size() >= 2 ? hotbarSlots.get(1) : LwjglGlfwKeycode.GLFW_KEY_1;
+                    tapKeyRaw(pearlSlot, 10);
+                    Thread.sleep(14);
+                    clickMouseRaw(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_RIGHT, 36);
+                    Thread.sleep(18);
+                    tapKeyRaw(returnSlot, 10);
                 } else if (isAutoTotem) {
                     int restockSlot = !hotbarSlots.isEmpty() ? hotbarSlots.get(0) : LwjglGlfwKeycode.GLFW_KEY_9;
                     tapKeyRaw(LwjglGlfwKeycode.GLFW_KEY_E, 18);

@@ -3,6 +3,7 @@ package com.movtery.zalithlauncher.renderer
 import android.content.Context
 import com.movtery.zalithlauncher.feature.log.Logging
 import com.movtery.zalithlauncher.renderer.renderers.CloudGluesRenderer
+import com.movtery.zalithlauncher.renderer.renderers.CloudUltraRenderer
 import com.movtery.zalithlauncher.renderer.renderers.FreedrenoRenderer
 import com.movtery.zalithlauncher.renderer.renderers.GL4ESRenderer
 import com.movtery.zalithlauncher.renderer.renderers.PanfrostRenderer
@@ -32,6 +33,7 @@ object Renderers {
 
         addRenderers(
             CloudGluesRenderer(),
+            CloudUltraRenderer(),
             GL4ESRenderer(),
             VulkanZinkRenderer(),
             VirGLRenderer(),
