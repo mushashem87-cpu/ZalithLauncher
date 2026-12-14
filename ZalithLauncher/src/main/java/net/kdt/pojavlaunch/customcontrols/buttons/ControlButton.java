@@ -334,13 +334,13 @@ public class ControlButton extends TextView implements ControlInterface {
                             : (slots.size() == 1 ? slots.get(0) : LwjglGlfwKeycode.GLFW_KEY_2);
 
                     while (mSpearLungeHeld && isAttachedToWindow()) {
-                        tapKeyRaw(fastSlot, 10);
-                        Thread.sleep(8);
-                        clickMouseRaw(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT, 14);
-                        Thread.sleep(6);
-                        tapKeyRaw(spearSlot, 10);
+                        tapKeyRaw(fastSlot, 14);
+                        Thread.sleep(16);
+                        clickMouseRaw(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT, 16);
+                        Thread.sleep(10);
+                        tapKeyRaw(spearSlot, 14);
                         if (!mSpearLungeHeld) break;
-                        Thread.sleep(240);
+                        Thread.sleep(340);
                     }
                 } catch (InterruptedException ignored) {
                     Thread.currentThread().interrupt();
@@ -359,6 +359,7 @@ public class ControlButton extends TextView implements ControlInterface {
         final boolean isStunSlam = mProperties.containsKeycode(ControlData.SPECIALBTN_STUNSLAM);
         final boolean isPearlCatch = mProperties.containsKeycode(ControlData.SPECIALBTN_PEARL_CATCH);
         final boolean isAutoTotem = mProperties.containsKeycode(ControlData.SPECIALBTN_AUTO_TOTEM);
+        final boolean isSwordMace = mProperties.containsKeycode(ControlData.SPECIALBTN_SWORD_MACE);
 
         Thread t = new Thread(() -> {
             try {
@@ -369,16 +370,16 @@ public class ControlButton extends TextView implements ControlInterface {
                     }
                 }
 
-                if (isStunSlam) {
+                if (isStunSlam || isSwordMace) {
                     int slotA = hotbarSlots.size() >= 1 ? hotbarSlots.get(0) : LwjglGlfwKeycode.GLFW_KEY_1;
                     int slotB = hotbarSlots.size() >= 2 ? hotbarSlots.get(1) : LwjglGlfwKeycode.GLFW_KEY_3;
-                    tapKeyRaw(slotA, 8);
-                    Thread.sleep(8);
-                    clickMouseRaw(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT, 16);
-                    Thread.sleep(16);
-                    tapKeyRaw(slotB, 8);
-                    Thread.sleep(8);
-                    clickMouseRaw(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT, 16);
+                    tapKeyRaw(slotA, 10);
+                    Thread.sleep(10);
+                    clickMouseRaw(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT, 14);
+                    Thread.sleep(28);
+                    tapKeyRaw(slotB, 10);
+                    Thread.sleep(10);
+                    clickMouseRaw(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT, 14);
                 } else if (isPearlCatch) {
                     int pearlSlot = !hotbarSlots.isEmpty() ? hotbarSlots.get(0) : LwjglGlfwKeycode.GLFW_KEY_6;
                     int returnSlot = hotbarSlots.size() >= 2 ? hotbarSlots.get(1) : LwjglGlfwKeycode.GLFW_KEY_1;
@@ -388,14 +389,21 @@ public class ControlButton extends TextView implements ControlInterface {
                     Thread.sleep(18);
                     tapKeyRaw(returnSlot, 10);
                 } else if (isAutoTotem) {
-                    int restockSlot = !hotbarSlots.isEmpty() ? hotbarSlots.get(0) : LwjglGlfwKeycode.GLFW_KEY_9;
-                    tapKeyRaw(LwjglGlfwKeycode.GLFW_KEY_E, 18);
-                    Thread.sleep(65);
-                    tapKeyRaw(LwjglGlfwKeycode.GLFW_KEY_F, 22);
-                    Thread.sleep(40);
-                    tapKeyRaw(restockSlot, 22);
-                    Thread.sleep(35);
-                    tapKeyRaw(LwjglGlfwKeycode.GLFW_KEY_E, 18);
+                    int slot1 = !hotbarSlots.isEmpty() ? hotbarSlots.get(0) : LwjglGlfwKeycode.GLFW_KEY_9;
+                    int slot2 = hotbarSlots.size() >= 2 ? hotbarSlots.get(1) : -1;
+                    tapKeyRaw(LwjglGlfwKeycode.GLFW_KEY_E, 12);
+                    Thread.sleep(50);
+                    tapKeyRaw(slot1, 14);
+                    Thread.sleep(24);
+                    tapKeyRaw(LwjglGlfwKeycode.GLFW_KEY_F, 14);
+                    if (slot2 != -1) {
+                        Thread.sleep(24);
+                        tapKeyRaw(slot2, 14);
+                        Thread.sleep(24);
+                        tapKeyRaw(slot1, 14);
+                    }
+                    Thread.sleep(20);
+                    tapKeyRaw(LwjglGlfwKeycode.GLFW_KEY_E, 12);
                 }
             } catch (InterruptedException ignored) {
                 Thread.currentThread().interrupt();

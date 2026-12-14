@@ -14,6 +14,7 @@
     <string name="keycode_special_spear_lunge">Spear Lunge (Hold)</string>
     <string name="keycode_special_pearl_catch">Pearl Catch</string>
     <string name="keycode_special_auto_totem">Auto Totem</string>
+    <string name="keycode_special_sword_mace">Sword Mace</string>
     <string name="keycode_mouse_right">Right Mouse</string>
     <string name="keycode_mouse_middle">Middle Mouse</string>
     <string name="keycode_mouse_left">Left Mouse</string>

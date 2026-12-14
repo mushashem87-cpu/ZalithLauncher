@@ -666,6 +666,127 @@ public class EditControlPopup {
 
     /* UNLIMITED ACTIONS: actions 7+ live in this list dialog (the first 6 stay in the panel) */
 
+
+    private void buildSpecialSlotPicker(ControlData props) {
+        mExtraActionsContainer.setVisibility(VISIBLE);
+        float d = context.getResources().getDisplayMetrics().density;
+        int accent = com.movtery.zalithlauncher.feature.theme.ThemeManager.accent(context);
+
+        android.widget.LinearLayout card = new android.widget.LinearLayout(context);
+        card.setOrientation(android.widget.LinearLayout.VERTICAL);
+        card.setPadding((int) (8 * d), (int) (8 * d), (int) (8 * d), (int) (8 * d));
+        card.setBackground(com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.glassCard(context, accent, 10, true));
+        android.widget.LinearLayout.LayoutParams clp = new android.widget.LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        clp.bottomMargin = (int) (6 * d);
+        card.setLayoutParams(clp);
+
+        String label1 = "Slot 1 (1-9)";
+        String label2 = "Slot 2 (1-9)";
+        if (props.containsKeycode(ControlData.SPECIALBTN_AUTO_TOTEM)) {
+            label1 = "Main Totem Slot (default 9)";
+            label2 = "2nd Totem -> Back to Slot 1 (optional)";
+        } else if (props.containsKeycode(ControlData.SPECIALBTN_STUNSLAM)) {
+            label1 = "Axe Slot (default 1)";
+            label2 = "Mace Slot (default 3)";
+        } else if (props.containsKeycode(ControlData.SPECIALBTN_SWORD_MACE)) {
+            label1 = "Sword Slot (default 1)";
+            label2 = "Mace Slot (default 3)";
+        } else if (props.containsKeycode(ControlData.SPECIALBTN_SPEARL_LUNGE)) {
+            label1 = "Low-CD Item Slot (default 4)";
+            label2 = "Spear Slot (default 2)";
+        } else if (props.containsKeycode(ControlData.SPECIALBTN_PEARL_CATCH)) {
+            label1 = "Pearl Slot (default 6)";
+            label2 = "Return Slot (default 1)";
+        }
+
+        int cur1 = getHotbarSlotAt(props, 0);
+        int cur2 = getHotbarSlotAt(props, 1);
+
+        card.addView(buildSlotRow(props, label1, 0, cur1, accent, d));
+        card.addView(buildSlotRow(props, label2, 1, cur2, accent, d));
+        mExtraActionsContainer.addView(card);
+    }
+
+    private int getHotbarSlotAt(ControlData props, int which) {
+        if (props.keycodes == null) return 0;
+        int found = 0;
+        for (int k : props.keycodes) {
+            if (k >= net.kdt.pojavlaunch.LwjglGlfwKeycode.GLFW_KEY_1
+                    && k <= net.kdt.pojavlaunch.LwjglGlfwKeycode.GLFW_KEY_9) {
+                if (found == which) return (k - net.kdt.pojavlaunch.LwjglGlfwKeycode.GLFW_KEY_1) + 1;
+                found++;
+            }
+        }
+        return 0;
+    }
+
+    private void setHotbarSlotAt(ControlData props, int which, int slotNumber) {
+        props.ensureKeycodeSlots();
+        int specialKey = 0;
+        int slot1 = 0;
+        int slot2 = 0;
+        int found = 0;
+        for (int k : props.keycodes) {
+            if (k < 0 && specialKey == 0) specialKey = k;
+            else if (k >= net.kdt.pojavlaunch.LwjglGlfwKeycode.GLFW_KEY_1
+                    && k <= net.kdt.pojavlaunch.LwjglGlfwKeycode.GLFW_KEY_9) {
+                if (found == 0) slot1 = k;
+                else if (found == 1) slot2 = k;
+                found++;
+            }
+        }
+        int newKey = (slotNumber >= 1 && slotNumber <= 9)
+                ? (net.kdt.pojavlaunch.LwjglGlfwKeycode.GLFW_KEY_1 + slotNumber - 1)
+                : 0;
+        if (which == 0) slot1 = newKey;
+        else slot2 = newKey;
+
+        props.keycodes[0] = specialKey;
+        props.keycodes[1] = slot1;
+        props.keycodes[2] = slot2;
+        for (int i = 0; i < Math.min(3, mKeycodeSpinners.length); i++) {
+            mKeycodeSpinners[i].setSelection(positionForKeycode(props.keycodes[i]));
+        }
+        rebuildInlineExtraActions();
+    }
+
+    private View buildSlotRow(ControlData props, String title, int which, int activeSlot, int accent, float d) {
+        android.widget.LinearLayout wrap = new android.widget.LinearLayout(context);
+        wrap.setOrientation(android.widget.LinearLayout.VERTICAL);
+        wrap.setPadding(0, (int) (3 * d), 0, (int) (4 * d));
+
+        TextView tv = new TextView(context);
+        tv.setText(title);
+        tv.setTextColor(Color.WHITE);
+        tv.setTextSize(11);
+        wrap.addView(tv);
+
+        android.widget.LinearLayout pills = new android.widget.LinearLayout(context);
+        pills.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        pills.setPadding(0, (int) (3 * d), 0, 0);
+
+        for (int n = 1; n <= 9; n++) {
+            final int num = n;
+            TextView p = new TextView(context);
+            p.setText(String.valueOf(num));
+            p.setTextColor(Color.WHITE);
+            p.setTextSize(11);
+            p.setGravity(android.view.Gravity.CENTER);
+            boolean sel = (num == activeSlot);
+            p.setBackground(sel
+                    ? com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.accentButton(context, accent, 6)
+                    : com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.glassCard(context, accent, 6, false));
+            android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
+                    0, (int) (24 * d), 1f);
+            lp.setMargins((int) (1.5f * d), 0, (int) (1.5f * d), 0);
+            p.setOnClickListener(v -> setHotbarSlotAt(props, which, sel ? 0 : num));
+            pills.addView(p, lp);
+        }
+        wrap.addView(pills);
+        return wrap;
+    }
+
     private void updateMoreActionsText(int total) {
         int extra = Math.max(0, total - ControlData.KEYCODE_SLOTS);
         mMoreActionsButton.setText(extra == 0 ? "+ Add Key Action" : "+ Add Key Action (" + total + " total)");
@@ -699,8 +820,11 @@ public class EditControlPopup {
         mExtraActionsContainer.removeAllViews();
         if (mCurrentlyEditedButton == null) return;
         ControlData props = mCurrentlyEditedButton.getProperties();
+        if (props.isDedicatedPvpSpecial()) {
+            buildSpecialSlotPicker(props);
+        }
         if (props.keycodes == null || props.keycodes.length <= ControlData.KEYCODE_SLOTS) {
-            mExtraActionsContainer.setVisibility(GONE);
+            mExtraActionsContainer.setVisibility(props.isDedicatedPvpSpecial() ? VISIBLE : GONE);
             return;
         }
         mExtraActionsContainer.setVisibility(VISIBLE);
@@ -908,6 +1032,9 @@ public class EditControlPopup {
             mCurrentlyEditedButton.getProperties().keycodes[finalI] = EfficientAndroidLWJGLKeycode.getValueByIndex(mKeycodeSpinners[finalI].getSelectedItemPosition() - mSpecialArray.size());
         }
         mKeycodeTextviews[finalI].setText((String) mKeycodeSpinners[finalI].getSelectedItem());
+        if (mCurrentlyEditedButton != null && mCurrentlyEditedButton.getProperties().isDedicatedPvpSpecial()) {
+            rebuildInlineExtraActions();
+        }
     }
 
     private float safeParseFloat(String string) {

@@ -14,6 +14,7 @@
     <string name="keycode_special_spear_lunge">سبير لانج (ضغط مطول)</string>
     <string name="keycode_special_pearl_catch">بيرل كاتش</string>
     <string name="keycode_special_auto_totem">اوتو توتم</string>
+    <string name="keycode_special_sword_mace">سيف ميس</string>
     <string name="keycode_mouse_right">زر الفأرة الأيمن</string>
     <string name="keycode_mouse_middle">زر الفأرة الأوسط</string>
     <string name="keycode_mouse_left">زر الفأرة الأيسر</string>

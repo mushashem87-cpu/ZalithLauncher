@@ -43,6 +43,7 @@ public class ControlData {
     public static final int SPECIALBTN_SPEARL_LUNGE = -11;
     public static final int SPECIALBTN_PEARL_CATCH = -12;
     public static final int SPECIALBTN_AUTO_TOTEM = -13;
+    public static final int SPECIALBTN_SWORD_MACE = -14;
 
     /** Number of action slots a button can hold (was 4 before the macro update). */
     public static final int KEYCODE_SLOTS = 6;
@@ -193,7 +194,8 @@ public class ControlData {
                     new ControlData(context.getString(R.string.keycode_special_stunslam), new int[]{SPECIALBTN_STUNSLAM}, "${margin}", "${margin}"),
                     new ControlData(context.getString(R.string.keycode_special_spear_lunge), new int[]{SPECIALBTN_SPEARL_LUNGE}, "${margin}", "${margin}"),
                     new ControlData(context.getString(R.string.keycode_special_pearl_catch), new int[]{SPECIALBTN_PEARL_CATCH}, "${margin}", "${margin}"),
-                    new ControlData(context.getString(R.string.keycode_special_auto_totem), new int[]{SPECIALBTN_AUTO_TOTEM}, "${margin}", "${margin}")
+                    new ControlData(context.getString(R.string.keycode_special_auto_totem), new int[]{SPECIALBTN_AUTO_TOTEM}, "${margin}", "${margin}"),
+                    new ControlData(context.getString(R.string.keycode_special_sword_mace), new int[]{SPECIALBTN_SWORD_MACE}, "${margin}", "${margin}")
             };
         }
 
@@ -261,7 +263,8 @@ public class ControlData {
         return containsKeycode(SPECIALBTN_STUNSLAM)
                 || containsKeycode(SPECIALBTN_SPEARL_LUNGE)
                 || containsKeycode(SPECIALBTN_PEARL_CATCH)
-                || containsKeycode(SPECIALBTN_AUTO_TOTEM);
+                || containsKeycode(SPECIALBTN_AUTO_TOTEM)
+                || containsKeycode(SPECIALBTN_SWORD_MACE);
     }
 
     public boolean isSequenceMode() {

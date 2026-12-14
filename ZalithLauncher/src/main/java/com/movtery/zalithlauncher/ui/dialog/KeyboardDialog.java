@@ -92,6 +92,7 @@ public class KeyboardDialog extends FullScreenDialog implements View.OnClickList
             specialButtons.add(getKey(getString(R.string.keycode_special_spear_lunge)));
             specialButtons.add(getKey(getString(R.string.keycode_special_pearl_catch)));
             specialButtons.add(getKey(getString(R.string.keycode_special_auto_totem)));
+            specialButtons.add(getKey(getString(R.string.keycode_special_sword_mace)));
         }
 
         List<View> buttons = new ArrayList<>(List.of(
