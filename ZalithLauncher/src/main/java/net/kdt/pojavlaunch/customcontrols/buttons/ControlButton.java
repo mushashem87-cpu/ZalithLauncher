@@ -137,8 +137,8 @@ public class ControlButton extends TextView implements ControlInterface {
                 }
 
                 //If out of bounds
-                if(event.getX() < getControlView().getLeft() || event.getX() > getControlView().getRight() ||
-                        event.getY() < getControlView().getTop()  || event.getY() > getControlView().getBottom()){
+                if(event.getX() < 0 || event.getX() > getControlView().getWidth() ||
+                        event.getY() < 0 || event.getY() > getControlView().getHeight()){
                     if(getProperties().isSwipeable && !mIsPointerOutOfBounds){
                         //Remove keys
                         if(!triggerToggle()) {

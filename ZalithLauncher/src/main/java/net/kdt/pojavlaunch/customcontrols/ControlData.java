@@ -280,7 +280,7 @@ public class ControlData {
                 }
             }
         }
-        return hotbarCount >= 2 || (hotbarCount >= 1 && (pri >= 1 || sec >= 1));
+        return hotbarCount >= 2;
     }
 
     /**
