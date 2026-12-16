@@ -76,7 +76,7 @@ public class EditControlPopup {
     };
     protected EditText mNameEditText, mWidthEditText, mHeightEditText;
     @SuppressLint("UseSwitchCompatOrMaterialCode")
-    protected Switch mToggleSwitch, mPassthroughSwitch, mSwipeableSwitch, mAutoRepeatSwitch, mForwardLockSwitch, mAbsoluteTrackingSwitch;
+    protected Switch mToggleSwitch, mPassthroughSwitch, mSwipeableSwitch, mAutoRepeatSwitch, mNormalButtonSwitch, mForwardLockSwitch, mAbsoluteTrackingSwitch;
     protected Spinner mOrientationSpinner;
     protected TextView[] mKeycodeTextviews = new TextView[ControlData.KEYCODE_SLOTS];
     private final View[] mMappingPlusViews = new View[3];
@@ -301,6 +301,7 @@ public class EditControlPopup {
         mPassthroughSwitch.setChecked(data.passThruEnabled);
         mSwipeableSwitch.setChecked(data.isSwipeable);
         mAutoRepeatSwitch.setChecked(data.isAutoRepeat);
+        mNormalButtonSwitch.setChecked(data.isNormalButton);
 
         mDisplayInGameCheckbox.setChecked(data.displayInGame);
         mDisplayInMenuCheckbox.setChecked(data.displayInMenu);
@@ -346,6 +347,7 @@ public class EditControlPopup {
 
         mSwipeableSwitch.setVisibility(View.GONE);
         mAutoRepeatSwitch.setVisibility(View.GONE);
+        mNormalButtonSwitch.setVisibility(View.GONE);
         mPassthroughSwitch.setVisibility(View.GONE);
         mToggleSwitch.setVisibility(View.GONE);
     }
@@ -372,6 +374,7 @@ public class EditControlPopup {
 
         mSwipeableSwitch.setVisibility(View.GONE);
         mAutoRepeatSwitch.setVisibility(View.GONE);
+        mNormalButtonSwitch.setVisibility(View.GONE);
         mPassthroughSwitch.setVisibility(View.GONE);
         mToggleSwitch.setVisibility(View.GONE);
 
@@ -412,6 +415,7 @@ public class EditControlPopup {
         mPassthroughSwitch = mScrollView.findViewById(R.id.checkboxPassThrough);
         mSwipeableSwitch = mScrollView.findViewById(R.id.checkboxSwipeable);
         mAutoRepeatSwitch = mScrollView.findViewById(R.id.checkboxAutoRepeat);
+        mNormalButtonSwitch = mScrollView.findViewById(R.id.checkboxNormalButton);
         mForwardLockSwitch = mScrollView.findViewById(R.id.checkboxForwardLock);
         mAbsoluteTrackingSwitch = mScrollView.findViewById(R.id.checkboxAbsoluteFingerTracking);
         mKeycodeSpinners[0] = mScrollView.findViewById(R.id.editMapping_spinner_1);
@@ -520,6 +524,10 @@ public class EditControlPopup {
         mAutoRepeatSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (internalChanges) return;
             mCurrentlyEditedButton.getProperties().isAutoRepeat = isChecked;
+        });
+        mNormalButtonSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (internalChanges) return;
+            mCurrentlyEditedButton.getProperties().isNormalButton = isChecked;
         });
         mToggleSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (internalChanges) return;

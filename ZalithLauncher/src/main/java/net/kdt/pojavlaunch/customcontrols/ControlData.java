@@ -85,6 +85,7 @@ public class ControlData {
     public float cornerRadius;  //0-100%
     public boolean isSwipeable;
     public boolean isAutoRepeat = false;
+    public boolean isNormalButton = false;
     public boolean displayInGame;
     public boolean displayInMenu;
     private float width;         //Dp instead of Px now
@@ -176,6 +177,7 @@ public class ControlData {
         );
         this.actionSpeedMs = controlData.actionSpeedMs;
         this.isAutoRepeat = controlData.isAutoRepeat;
+        this.isNormalButton = controlData.isNormalButton;
     }
 
     public static ControlData[] getSpecialButtons(Context context) {
@@ -260,6 +262,7 @@ public class ControlData {
      * PLACE/USE actions. In every other case the button keeps the normal behaviour.
      */
     public boolean isDedicatedPvpSpecial() {
+        if (isNormalButton) return false;
         return containsKeycode(SPECIALBTN_STUNSLAM)
                 || containsKeycode(SPECIALBTN_SPEARL_LUNGE)
                 || containsKeycode(SPECIALBTN_PEARL_CATCH)
@@ -268,6 +271,7 @@ public class ControlData {
     }
 
     public boolean isSequenceMode() {
+        if (isNormalButton) return false;
         if (isDedicatedPvpSpecial()) return false;
         int pri = countKeycode(SPECIALBTN_MOUSEPRI);
         int sec = countKeycode(SPECIALBTN_MOUSESEC);

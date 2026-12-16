@@ -205,6 +205,10 @@ public class ControlButton extends TextView implements ControlInterface {
     }
 
     public void sendKeyPresses(boolean isDown){
+        if (mProperties != null && mProperties.isNormalButton) {
+            sendKeyPressesDirect(isDown);
+            return;
+        }
         if (mProperties != null && mProperties.isDedicatedPvpSpecial()) {
             setActivated(isDown);
             handleDedicatedPvpAction(isDown);

@@ -413,6 +413,16 @@
             app:layout_constraintTop_toBottomOf="@id/checkboxSwipeable"
             tools:ignore="UseSwitchCompatOrMaterialXml" />
 
+        <!-- NORMAL BUTTON SECTION -->
+        <Switch
+            android:id="@+id/checkboxNormalButton"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_36sdp"
+            android:text="@string/customctrl_normal_button"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/checkboxAutoRepeat"
+            tools:ignore="UseSwitchCompatOrMaterialXml" />
+
         <!-- FORWARD LOCK SECTION -->
         <Switch
             android:id="@+id/checkboxForwardLock"
@@ -420,7 +430,7 @@
             android:layout_height="@dimen/_36sdp"
             android:text="@string/customctrl_forward_lock"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/checkboxAutoRepeat"
+            app:layout_constraintTop_toBottomOf="@id/checkboxNormalButton"
             tools:ignore="UseSwitchCompatOrMaterialXml" />
 
         <Switch
