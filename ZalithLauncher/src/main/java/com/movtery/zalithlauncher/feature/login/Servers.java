@@ -1,9 +1,11 @@
 package com.movtery.zalithlauncher.feature.login;
 
+import androidx.annotation.Keep;
 import com.google.gson.annotations.SerializedName;
 
 import java.util.List;
 
+@Keep
 public class Servers {
 
     @SerializedName("server")
@@ -27,6 +29,7 @@ public class Servers {
         this.info = info;
     }
 
+    @Keep
     public static class Server {
         @SerializedName("baseUrl")
         private String baseUrl;

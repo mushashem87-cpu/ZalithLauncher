@@ -1,9 +1,11 @@
 package com.movtery.zalithlauncher.feature.login;
 
+import androidx.annotation.Keep;
 import com.google.gson.annotations.SerializedName;
 
 import java.util.List;
 
+@Keep
 public class AuthResult {
     @SerializedName("accessToken")
     private String accessToken;
@@ -56,6 +58,7 @@ public class AuthResult {
         this.selectedProfile = selectedProfile;
     }
 
+    @Keep
     public static class User {
         @SerializedName("id")
         private String id;
@@ -79,6 +82,7 @@ public class AuthResult {
         }
     }
 
+    @Keep
     public static class SelectedProfile {
         @SerializedName("id")
         private String id;
@@ -102,6 +106,7 @@ public class AuthResult {
         }
     }
 
+    @Keep
     public static class AvailableProfiles {
         @SerializedName("id")
         private String id;

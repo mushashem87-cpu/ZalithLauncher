@@ -1,7 +1,9 @@
 package com.movtery.zalithlauncher.feature.login;
 
+import androidx.annotation.Keep;
 import com.google.gson.annotations.SerializedName;
 
+@Keep
 public class AuthRequest {
     @SerializedName("agent")
     private Agent agent;
@@ -54,6 +56,7 @@ public class AuthRequest {
         this.requestUser = requestUser;
     }
 
+    @Keep
     public static class Agent {
         @SerializedName("name")
         private String name;

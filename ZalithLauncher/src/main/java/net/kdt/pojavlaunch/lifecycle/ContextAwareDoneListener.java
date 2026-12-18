@@ -49,6 +49,7 @@ public class ContextAwareDoneListener implements AsyncMinecraftDownloader.DoneLi
 
     @Override
     public void onDownloadDone() {
+        ProgressLayout.clearProgress(ProgressLayout.DOWNLOAD_MINECRAFT);
         AtomicInteger progressCount = new AtomicInteger(0);
         ModParser.checkAllMods(mVersion, new ModParserListener() {
             @Override

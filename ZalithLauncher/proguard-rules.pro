@@ -27,8 +27,15 @@
 -keep class com.movtery.zalithlauncher.InfoDistributor { *; }
 -keep class com.movtery.zalithlauncher.setting.** { *; }
 -keep class com.movtery.zalithlauncher.feature.accounts.** { *; }
+-keep class com.movtery.zalithlauncher.feature.login.** { *; }
+-keep class com.movtery.zalithlauncher.feature.notice.** { *; }
+-keep class com.movtery.zalithlauncher.feature.mod.models.** { *; }
 -keep class com.movtery.zalithlauncher.feature.download.** { *; }
 -keep class com.movtery.zalithlauncher.feature.version.** { *; }
+-keepclassmembers class * {
+    @com.google.gson.annotations.SerializedName <fields>;
+    public <init>();
+}
 
 # Protect Android Views & Parcels
 -keepclassmembers class * extends android.view.View {

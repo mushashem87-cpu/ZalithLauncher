@@ -1,8 +1,10 @@
 package com.movtery.zalithlauncher.feature.login;
 
+import androidx.annotation.Keep;
 import com.google.gson.annotations.SerializedName;
 
 //https://github.com/Vera-Firefly/Pojav-Glow-Worm/commit/933dcd1d275616d21fb2bccacbfbfc174b785333
+@Keep
 public class Refresh {
     @SerializedName("selectedProfile")
     private SelectedProfile selectedProfile;
@@ -35,6 +37,7 @@ public class Refresh {
         this.selectedProfile = selectedProfile;
     }
 
+    @Keep
     public static class SelectedProfile {
         @SerializedName("name")
         private String name;

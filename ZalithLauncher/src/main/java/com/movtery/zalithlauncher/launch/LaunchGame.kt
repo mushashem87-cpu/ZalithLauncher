@@ -64,6 +64,8 @@ class LaunchGame {
 
                 // Skip redundant network/file verification if already verified once and Fast Launch is ON
                 if (!networkAvailable || canFastSkip) {
+                    ProgressLayout.clearProgress(ProgressLayout.DOWNLOAD_MINECRAFT)
+                    ProgressLayout.clearProgress(ProgressLayout.CHECKING_MODS)
                     listener.onDownloadDone()
                 } else {
                     val mcVersion = AsyncMinecraftDownloader.getListedVersion(versionName)
@@ -107,6 +109,8 @@ class LaunchGame {
             AccountsManager.performLogin(
                 context, AccountsManager.currentAccount!!,
                 { _ ->
+                    ProgressLayout.clearProgress(ProgressLayout.LOGIN_ACCOUNT)
+                    ProgressLayout.clearProgress(ProgressLayout.DOWNLOAD_MINECRAFT)
                     EventBus.getDefault().post(AccountUpdateEvent())
                     TaskExecutors.runInUIThread {
                         Toast.makeText(context, context.getString(R.string.account_login_done), Toast.LENGTH_SHORT).show()
@@ -128,10 +132,11 @@ class LaunchGame {
                             .showDialog()
                     }
 
+                    ProgressLayout.clearProgress(ProgressLayout.LOGIN_ACCOUNT)
                     setGameProgress(false)
                 }
             )
-            setGameProgress(true)
+            ProgressKeeper.submitProgress(ProgressLayout.LOGIN_ACCOUNT, 0, R.string.account_login_start)
         }
 
         @Throws(Throwable::class)

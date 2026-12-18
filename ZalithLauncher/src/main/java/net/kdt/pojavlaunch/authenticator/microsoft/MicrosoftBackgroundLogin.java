@@ -113,8 +113,10 @@ public class MicrosoftBackgroundLogin {
 
             return acc;
         }).ended(TaskExecutors.getAndroidUI(), acc -> {
+            ProgressLayout.clearProgress(ProgressLayout.LOGIN_ACCOUNT);
             if (doneListener != null && acc != null) doneListener.onLoginDone(acc);
         }).onThrowable(TaskExecutors.getAndroidUI(), e -> {
+            ProgressLayout.clearProgress(ProgressLayout.LOGIN_ACCOUNT);
             Logging.e("MicroAuth", "Exception thrown during authentication", e);
             if(errorListener != null) errorListener.onLoginError(e);
         }).finallyTask(() -> {
