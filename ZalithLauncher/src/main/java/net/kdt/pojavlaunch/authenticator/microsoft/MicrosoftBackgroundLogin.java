@@ -123,6 +123,9 @@ public class MicrosoftBackgroundLogin {
     }
 
     public String acquireAccessToken(boolean isRefresh, String authcode) throws IOException, JSONException {
+        if (authcode == null || authcode.isEmpty()) {
+            throw new IllegalArgumentException("Microsoft authorization code/refresh token is missing.");
+        }
         URL url = new URL(authTokenUrl);
         Logging.i("MicrosoftLogin", "isRefresh=" + isRefresh);
 
@@ -130,7 +133,7 @@ public class MicrosoftBackgroundLogin {
                 "client_id", "00000000402b5328",
                 isRefresh ? "refresh_token" : "code", authcode,
                 "grant_type", isRefresh ? "refresh_token" : "authorization_code",
-                "redirect_url", "https://login.live.com/oauth20_desktop.srf",
+                "redirect_uri", "https://login.live.com/oauth20_desktop.srf",
                 "scope", "service::user.auth.xboxlive.com::MBI_SSL"
         );
 
@@ -263,12 +266,13 @@ public class MicrosoftBackgroundLogin {
         conn.setRequestProperty("Authorization", "Bearer " + mcAccessToken);
         conn.setUseCaches(false);
         conn.connect();
-        if(conn.getResponseCode() < 200 || conn.getResponseCode() >= 300) {
-            throw getResponseThrowable(conn);
+        int code = conn.getResponseCode();
+        conn.disconnect();
+        if(code < 200 || code >= 300) {
+            Logging.w("MicrosoftLogin", "fetchOwnedItems returned HTTP " + code + " (continuing to profile check)");
         }
         // We don't need any data from this request, it just needs to happen in order for
-        // the MS servers to work properly. The data from this is practically useless
-        // as it does not indicate whether the user owns the game through Game Pass.
+        // the MS servers to work properly. Actual ownership is verified by checkMcProfile().
     }
 
     private void checkMcProfile(String mcAccessToken) throws IOException, JSONException {
@@ -339,10 +343,18 @@ public class MicrosoftBackgroundLogin {
     }
 
     private RuntimeException getResponseThrowable(HttpURLConnection conn) throws IOException {
-        Logging.i("MicrosoftLogin", "Error code: " + conn.getResponseCode() + ": " + conn.getResponseMessage());
-        if(conn.getResponseCode() == 429) {
+        int code = conn.getResponseCode();
+        String message = conn.getResponseMessage();
+        String errBody = "";
+        try {
+            if (conn.getErrorStream() != null) {
+                errBody = Tools.read(conn.getErrorStream());
+            }
+        } catch (Exception ignored) {}
+        Logging.i("MicrosoftLogin", "Error code: " + code + ": " + message + (errBody.isEmpty() ? "" : " | " + errBody));
+        if (code == 429) {
             return new PresentedException(R.string.microsoft_login_retry_later, false);
         }
-        return new RuntimeException(conn.getResponseMessage());
+        return new RuntimeException("HTTP " + code + ": " + message + (errBody.isEmpty() ? "" : "\n" + errBody));
     }
 }

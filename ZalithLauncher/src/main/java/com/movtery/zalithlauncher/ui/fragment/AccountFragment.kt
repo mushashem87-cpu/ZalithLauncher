@@ -248,14 +248,6 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
     private fun reloadAccounts() {
         Task.runTask {
             AccountsManager.reload()
-            val hasEly = mOtherServerList.any { it.baseUrl?.contains("ely.by", ignoreCase = true) == true }
-            if (!hasEly) {
-                mOtherServerList.add(0, Server().apply {
-                    serverName = "Ely.by"
-                    baseUrl = "https://authserver.ely.by/api/authlib-injector"
-                    register = "https://account.ely.by/register"
-                })
-            }
         }.ended(TaskExecutors.getAndroidUI()) {
             reloadRecyclerView()
             mAccountViewWrapper.refreshAccountInfo()
@@ -315,6 +307,7 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
     }
 
     private fun otherLogin(index: Int) {
+        if (index !in mOtherServerList.indices) return
         val server = mOtherServerList[index]
         OtherLoginDialog(requireActivity(), server,
             object : OtherLoginHelper.OnLoginListener {
@@ -364,6 +357,14 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
                         mOtherServerList.add(server)
                     }
                 }
+            }
+            val hasEly = mOtherServerList.any { it.baseUrl?.contains("ely.by", ignoreCase = true) == true }
+            if (!hasEly) {
+                mOtherServerList.add(0, Server().apply {
+                    serverName = "Ely.by"
+                    baseUrl = "https://authserver.ely.by/api/authlib-injector"
+                    register = "https://account.ely.by/register"
+                })
             }
         }.ended(TaskExecutors.getAndroidUI()) {
             //将外置服务器添加到账号类别选择栏上

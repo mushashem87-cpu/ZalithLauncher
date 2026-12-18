@@ -56,6 +56,7 @@ class LaunchArgs(
                 argsList.add("-Dnide8auth.client=true")
             } else {
                 argsList.add("-javaagent:${LibPath.AUTHLIB_INJECTOR.absolutePath}=${account.otherBaseUrl}")
+                argsList.add("-Dauthlibinjector.side=client")
             }
         }
 
@@ -110,13 +111,17 @@ class LaunchArgs(
         verArgMap["auth_access_token"] = account.accessToken
         verArgMap["auth_player_name"] = account.username
         verArgMap["auth_uuid"] = account.profileId.replace("-", "")
-        verArgMap["auth_xuid"] = account.xuid
+        verArgMap["auth_xuid"] = account.xuid ?: "0"
         verArgMap["assets_root"] = ProfilePathHome.getAssetsHome()
         verArgMap["assets_index_name"] = versionInfo.assets
         verArgMap["game_assets"] = ProfilePathHome.getAssetsHome()
         verArgMap["game_directory"] = gameDirPath.absolutePath
         verArgMap["user_properties"] = "{}"
-        verArgMap["user_type"] = "msa"
+        verArgMap["user_type"] = when {
+            AccountUtils.isMicrosoftAccount(account) -> "msa"
+            AccountUtils.isOtherLoginAccount(account) -> "mojang"
+            else -> "legacy"
+        }
         verArgMap["version_name"] = versionInfo.inheritsFrom ?: versionInfo.id
 
         setLauncherInfo(verArgMap)

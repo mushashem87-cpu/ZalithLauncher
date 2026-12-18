@@ -7,6 +7,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.CookieManager;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -28,6 +29,7 @@ public class MicrosoftLoginFragment extends BaseFragment {
     private FragmentMicrosoftLoginBinding binding;
     // Technically the client is blank (or there is none) when the fragment is initialized
     private boolean mBlankClient = true;
+    private boolean mAuthHandled = false;
 
     public MicrosoftLoginFragment() {
         super(R.layout.fragment_microsoft_login);
@@ -56,21 +58,24 @@ public class MicrosoftLoginFragment extends BaseFragment {
     private void setWebViewSettings() {
         WebSettings settings = binding.webView.getSettings();
         settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setDatabaseEnabled(true);
+        settings.setJavaScriptCanOpenWindowsAutomatically(true);
         binding.webView.setWebViewClient(new WebViewTrackClient());
         mBlankClient = false;
     }
 
     private void startNewSession() {
+        mAuthHandled = false;
         CookieManager.getInstance().removeAllCookies((b)->{
             binding.webView.clearHistory();
             binding.webView.clearCache(true);
             binding.webView.clearFormData();
-            binding.webView.clearHistory();
             binding.webView.loadUrl("https://login.live.com/oauth20_authorize.srf" +
                     "?client_id=00000000402b5328" +
                     "&response_type=code" +
                     "&scope=service%3A%3Auser.auth.xboxlive.com%3A%3AMBI_SSL" +
-                    "&redirect_url=https%3A%2F%2Flogin.live.com%2Foauth20_desktop.srf");
+                    "&redirect_uri=https%3A%2F%2Flogin.live.com%2Foauth20_desktop.srf");
         });
     }
 
@@ -125,24 +130,49 @@ public class MicrosoftLoginFragment extends BaseFragment {
 
     /** Client to track when to sent the data to the launcher */
     class WebViewTrackClient extends WebViewClient {
+        private boolean handleUrl(WebView view, String url) {
+            if (url == null) return false;
+            if (mAuthHandled) return true;
+
+            if (url.startsWith("ms-xal-00000000402b5328")
+                    || (url.startsWith("https://login.live.com/oauth20_desktop.srf") && url.contains("code="))) {
+                Uri uri = Uri.parse(url);
+                if (uri.getQueryParameter("code") != null) {
+                    mAuthHandled = true;
+                    EventBus.getDefault().post(new MicrosoftLoginEvent(uri));
+                    Toast.makeText(view.getContext(), getString(R.string.account_login_start), Toast.LENGTH_SHORT).show();
+                    forceBack();
+                    return true;
+                }
+            }
+
+            // Sometimes, the user just clicked cancel or an error occurred
+            if (url.contains("res=cancel")
+                    || (url.startsWith("https://login.live.com/oauth20_desktop.srf") && url.contains("error="))) {
+                mAuthHandled = true;
+                forceBack();
+                return true;
+            }
+
+            return false;
+        }
+
+        @Override
+        public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+            if (handleUrl(view, request.getUrl().toString())) return true;
+            return super.shouldOverrideUrlLoading(view, request);
+        }
+
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, String url) {
-            if (url.startsWith("ms-xal-00000000402b5328")) {
-                // Should be captured by the activity to kill the fragment and get
-                EventBus.getDefault().post(new MicrosoftLoginEvent(Uri.parse(url)));
-                Toast.makeText(view.getContext(), getString(R.string.account_login_start), Toast.LENGTH_SHORT).show();
-                forceBack();
-
-                return true;
-            }
-
-            // Sometimes, the user just clicked cancel
-            if (url.contains("res=cancel")) {
-                forceBack();
-                return true;
-            }
-
+            if (handleUrl(view, url)) return true;
             return super.shouldOverrideUrlLoading(view, url);
+        }
+
+        @Override
+        public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+            if (handleUrl(view, url)) return;
+            super.onPageStarted(view, url, favicon);
         }
     }
 }

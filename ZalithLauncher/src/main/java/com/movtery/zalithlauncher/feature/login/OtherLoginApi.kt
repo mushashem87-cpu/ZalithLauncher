@@ -22,9 +22,12 @@ object OtherLoginApi {
     private var baseUrl: String? = null
 
     fun setBaseUrl(baseUrl: String) {
-        var url = baseUrl
-        if (baseUrl.endsWith("/")) {
-            url = baseUrl.substring(0, baseUrl.length - 1)
+        var url = baseUrl.trim()
+        if (!url.startsWith("http://", ignoreCase = true) && !url.startsWith("https://", ignoreCase = true)) {
+            url = "https://$url"
+        }
+        while (url.endsWith("/")) {
+            url = url.substring(0, url.length - 1)
         }
         this.baseUrl = url
     }
@@ -72,8 +75,12 @@ object OtherLoginApi {
     }
 
     private fun callLogin(data: String, url: String, listener: Listener) {
-        val body = data.toRequestBody("application/json".toMediaTypeOrNull())
-        val call = client.newCall(createRequestBuilder(baseUrl + url, body).build())
+        val body = data.toRequestBody("application/json; charset=utf-8".toMediaTypeOrNull())
+        val request = createRequestBuilder(baseUrl + url, body)
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json; charset=utf-8")
+            .build()
+        val call = client.newCall(request)
 
         call.execute().use { response ->
             val res = response.body?.string()
