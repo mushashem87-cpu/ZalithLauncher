@@ -212,12 +212,7 @@ public class LauncherActivity extends BaseActivity {
 
     @Subscribe()
     public void event(MicrosoftLoginEvent event) {
-        String code = event.getUri().getQueryParameter("code");
-        if (code == null || code.isEmpty()) {
-            Logging.e("MicroAuth", "Microsoft redirect URI did not contain an authorization code: " + event.getUri());
-            return;
-        }
-        new MicrosoftBackgroundLogin(false, code).performLogin(
+        new MicrosoftBackgroundLogin(false, event.getUri().getQueryParameter("code")).performLogin(
                 this, null,
                 AccountsManager.INSTANCE.getDoneListener(),
                 AccountsManager.INSTANCE.getErrorListener()

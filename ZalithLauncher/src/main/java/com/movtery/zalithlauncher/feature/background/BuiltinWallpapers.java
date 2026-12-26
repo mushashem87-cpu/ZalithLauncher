@@ -14,32 +14,23 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * The 15 built-in animated wallpapers (res/raw/cloud_wall_1..15.mp4):
- * 1..7 core Cloud themes + 8 anime girl themes (Crimson Rose .. Midnight Moon).
+ * The 8 built-in animated wallpapers (res/raw/cloud_wall_1..8.mp4):
+ * 1..4 core themes + 5..8 anime girl themes.
  */
 public final class BuiltinWallpapers {
     private static final int[] RAW = {
             R.raw.cloud_wall_1, R.raw.cloud_wall_2, R.raw.cloud_wall_3, R.raw.cloud_wall_4,
-            R.raw.cloud_wall_5, R.raw.cloud_wall_6, R.raw.cloud_wall_7,
-            R.raw.cloud_wall_8, R.raw.cloud_wall_9, R.raw.cloud_wall_10, R.raw.cloud_wall_11,
-            R.raw.cloud_wall_12, R.raw.cloud_wall_13, R.raw.cloud_wall_14, R.raw.cloud_wall_15
+            R.raw.cloud_wall_5, R.raw.cloud_wall_6, R.raw.cloud_wall_7, R.raw.cloud_wall_8
     };
     public static final String[] FILE_NAMES = {
-            "Cloud 1 Crimson Glass.mp4",
-            "Cloud 2 Crimson Horizon.mp4",
-            "Cloud 3 Neon Grid.mp4",
-            "Cloud 4 Violet Aurora.mp4",
-            "Cloud 5 Ember.mp4",
-            "Cloud 6 Frost.mp4",
-            "Cloud 7 Toxic Rain.mp4",
-            "Cloud 8 Crimson Rose.mp4",
-            "Cloud 9 Frost Queen.mp4",
-            "Cloud 10 Neon Cyber.mp4",
-            "Cloud 11 Violet Witch.mp4",
-            "Cloud 12 Ember Fox.mp4",
-            "Cloud 13 Emerald Wind.mp4",
-            "Cloud 14 Golden Sunset.mp4",
-            "Cloud 15 Midnight Moon.mp4"
+            "Cloud 1 Sung Jin-Woo.mp4",
+            "Cloud 2 Ryomen Sukuna.mp4",
+            "Cloud 3 Gojo Satoru.mp4",
+            "Cloud 4 Killua Zoldyck.mp4",
+            "Cloud 5 Raiden Shogun.mp4",
+            "Cloud 6 Makima.mp4",
+            "Cloud 7 2B.mp4",
+            "Cloud 8 Boa Hancock.mp4"
     };
 
     private BuiltinWallpapers() {

@@ -79,7 +79,8 @@ public final class ThemedHome {
         for (int id : new int[]{VERSIONS, DOWNLOAD, ACCOUNTS, SETTINGS, WALLPAPERS, THEMES, CONTROLS, CLIPS, MORE})
             list.addView(item(id, true), new LinearLayout.LayoutParams(MATCH, dp(34)));
         side.addView(scroll(list));
-        add(page, side, dp(156), MATCH, 0);
+        add(page, ThemeCardArt.wrapWithArt(c, side, style, ThemeCardArt.SLOT_SIDEBAR,
+                CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_SIDEBAR), corners(false)), dp(156), MATCH, 0);
 
         LinearLayout left = column(), right = column();
         LinearLayout current = versionCard("MINECRAFT VERSION", true);
@@ -87,13 +88,15 @@ public final class ThemedHome {
         welcome.addView(text("Welcome back,", 11, false));
         welcome.addView(text("Minecraft Java", 26, true));
         welcome.addView(text("HIGH FPS  |  REPLAY READY", 10, true));
-        add(left, welcome, MATCH, 0, 1);
+        add(left, ThemeCardArt.wrapWithArt(c, welcome, style, ThemeCardArt.SLOT_WELCOME, accent, corners(false)), MATCH, 0, 1);
         add(left, picture(), MATCH, 0, 1);
-        add(right, current, MATCH, 0, 1);
+        add(right, ThemeCardArt.wrapWithArt(c, current, style, ThemeCardArt.SLOT_VERSION,
+                CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_VERSION), corners(false)), MATCH, 0, 1);
         LinearLayout acc = cardWithAccent(CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_ACCOUNT));
         acc.addView(text("ACCOUNT", 10, true));
         acc.addView(account, new LinearLayout.LayoutParams(WRAP, WRAP));
-        add(right, acc, MATCH, 0, 1);
+        add(right, ThemeCardArt.wrapWithArt(c, acc, style, ThemeCardArt.SLOT_ACCOUNT,
+                CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_ACCOUNT), corners(false)), MATCH, 0, 1);
         add(page, left, 0, MATCH, 3);
         add(page, right, 0, MATCH, 2);
         root.addView(page, MATCH, MATCH);
@@ -252,8 +255,6 @@ public final class ThemedHome {
     }
 
     private View picture() {
-        if (style >= 7) return new View(c); // keep the anime girl wallpaper clear
-
         FrameLayout box = new FrameLayout(c);
         box.setBackground(card().getBackground());
         box.setClipToOutline(true);
@@ -268,6 +269,7 @@ public final class ThemedHome {
             } else if (file.isFile()) d = Drawable.createFromPath(file.getPath());
         } catch (Throwable ignored) {
         }
+        if (d == null) d = ThemeCardArt.load(c, style, ThemeCardArt.SLOT_PICTURE);
         if (d != null) {
             ImageView image = new ImageView(c);
             image.setScaleType(ImageView.ScaleType.CENTER_CROP);
@@ -321,12 +323,17 @@ public final class ThemedHome {
         t.setGravity(Gravity.CENTER);
         t.setLetterSpacing(0.08f);
         int playAcc = CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_PLAY);
-        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{blend(playAcc, Color.WHITE, .22f), blend(playAcc, Color.BLACK, .28f)});
-        g.setCornerRadii(corners(true));
-        g.setStroke(dp(1), alpha(Color.WHITE, 90));
-        t.setBackground(g);
-        t.setElevation(dp(4));
+        if (LiquidGlass.isEnabled(c)) {
+            t.setBackground(LiquidGlass.buildButton(c, playAcc, corners(true)));
+            LiquidGlass.attachPressSpring(t);
+        } else {
+            GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                    new int[]{blend(playAcc, Color.WHITE, .22f), blend(playAcc, Color.BLACK, .28f)});
+            g.setCornerRadii(corners(true));
+            g.setStroke(dp(1), alpha(Color.WHITE, 90));
+            t.setBackground(g);
+        }
+        t.setElevation(dp(6));
         t.setOnClickListener(v -> actions.home(PLAY));
         return t;
     }
@@ -335,7 +342,15 @@ public final class ThemedHome {
         TextView t = text(LABELS[id], inline ? 12 : 11, true);
         t.setGravity(inline ? Gravity.CENTER_VERTICAL : Gravity.CENTER);
         t.setPadding(dp(10), 0, dp(10), 0);
-        if (id == VERSIONS) {
+        if (LiquidGlass.isEnabled(c)) {
+            if (id == VERSIONS) {
+                int vAcc = CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_VERSION);
+                t.setBackground(LiquidGlass.buildPill(c, vAcc, corners(true), true));
+            } else if (id == MORE) {
+                t.setBackground(LiquidGlass.buildPill(c, accent, corners(true), false));
+            }
+            LiquidGlass.attachPressSpring(t);
+        } else if (id == VERSIONS) {
             int vAcc = CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_VERSION);
             GradientDrawable tint = new GradientDrawable();
             tint.setColor(alpha(vAcc, 95));
@@ -369,12 +384,17 @@ public final class ThemedHome {
 
     private LinearLayout cardWithAccent(int cardAccent) {
         LinearLayout l = column();
-        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{
-                alpha(blend(cardAccent, Color.BLACK, neon ? .86f : .62f), neon ? 205 : 155),
-                alpha(blend(cardAccent, Color.BLACK, .88f), neon ? 215 : 175)});
-        g.setCornerRadii(corners(false));
-        g.setStroke(dp(1), neon ? alpha(cardAccent, 165) : alpha(cardAccent, 110));
-        l.setBackground(g);
+        if (LiquidGlass.isEnabled(c)) {
+            l.setBackground(LiquidGlass.buildCard(c, cardAccent, corners(false), neon, false));
+            l.setElevation(dp(4));
+        } else {
+            GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{
+                    alpha(blend(cardAccent, Color.BLACK, neon ? .86f : .62f), neon ? 205 : 155),
+                    alpha(blend(cardAccent, Color.BLACK, .88f), neon ? 215 : 175)});
+            g.setCornerRadii(corners(false));
+            g.setStroke(dp(1), neon ? alpha(cardAccent, 165) : alpha(cardAccent, 110));
+            l.setBackground(g);
+        }
         l.setPadding(dp(10), dp(8), dp(10), dp(8));
         return l;
     }

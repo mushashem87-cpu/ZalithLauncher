@@ -14,8 +14,9 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * The 15 Cloud Launcher themes (7 core + 8 anime girl themes).
- * A theme = one ThemeOverlay style (?attr/cl_xxx + colorAccent) + one built-in animated wallpaper.
+ * The 8 Cloud Launcher themes:
+ *   Core (4):        Sung Jin-Woo, Ryomen Sukuna, Gojo Satoru, Killua Zoldyck
+ *   Anime Girls (4): Raiden Shogun, Makima, 2B, Boa Hancock
  */
 public final class ThemeManager {
     public static final String PREFS = "cloud_theme";
@@ -23,26 +24,25 @@ public final class ThemeManager {
     public static final String KEY_ANIMATED = "animated";
 
     public static final String[] NAMES = {
-            "Crimson Glass", "Crimson Horizon", "Neon Grid", "Violet Aurora", "Ember", "Frost", "Toxic Rain",
-            "Crimson Rose", "Frost Queen", "Neon Cyber", "Violet Witch", "Ember Fox", "Emerald Wind", "Golden Sunset", "Midnight Moon"
+            "Sung Jin-Woo", "Ryomen Sukuna", "Gojo Satoru", "Killua Zoldyck",
+            "Raiden Shogun", "Makima", "2B", "Boa Hancock"
     };
 
     public static final String[] CATEGORIES = {
-            "Core", "Core", "Core", "Core", "Core", "Core", "Core",
-            "Anime", "Anime", "Anime", "Anime", "Anime", "Anime", "Anime", "Anime"
+            "Core", "Core", "Core", "Core",
+            "Anime", "Anime", "Anime", "Anime"
     };
 
     public static final int[] ACCENTS = {
-            0xFFB51E3A, 0xFFFF2D55, 0xFF00D9FF, 0xFF8B5CF6, 0xFFFF7A1A, 0xFF4C8DFF, 0xFF22E060,
-            0xFFD9264A, 0xFF56B4FF, 0xFF00E5FF, 0xFF9D4EDD, 0xFFFF6D1F, 0xFF22D36B, 0xFFFFB732, 0xFFE0489A
+            0xFF7C3AED, 0xFFDC2626, 0xFF6366F1, 0xFF06B6D4,
+            0xFF9333EA, 0xFFE11D48, 0xFFCBD5E1, 0xFFF43F5E
     };
 
     private static final int[] OVERLAYS = {
-            R.style.ThemeOverlay_Cloud1, R.style.ThemeOverlay_Cloud2, R.style.ThemeOverlay_Cloud3,
-            R.style.ThemeOverlay_Cloud4, R.style.ThemeOverlay_Cloud5, R.style.ThemeOverlay_Cloud6,
-            R.style.ThemeOverlay_Cloud7, R.style.ThemeOverlay_Cloud8, R.style.ThemeOverlay_Cloud9,
-            R.style.ThemeOverlay_Cloud10, R.style.ThemeOverlay_Cloud11, R.style.ThemeOverlay_Cloud12,
-            R.style.ThemeOverlay_Cloud13, R.style.ThemeOverlay_Cloud14, R.style.ThemeOverlay_Cloud15
+            R.style.ThemeOverlay_Cloud1, R.style.ThemeOverlay_Cloud2,
+            R.style.ThemeOverlay_Cloud3, R.style.ThemeOverlay_Cloud4,
+            R.style.ThemeOverlay_Cloud8, R.style.ThemeOverlay_Cloud9,
+            R.style.ThemeOverlay_Cloud10, R.style.ThemeOverlay_Cloud11
     };
 
     private ThemeManager() {
@@ -55,7 +55,6 @@ public final class ThemeManager {
     public static int getStyle(Context c) {
         try {
             int s = prefs(c).getInt(KEY_STYLE, 0);
-            if (s >= 15 && s <= 22) s -= 8; // migrate old 16..23 anime girl indices
             return (s < 0 || s >= OVERLAYS.length) ? 0 : s;
         } catch (Throwable t) {
             return 0;

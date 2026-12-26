@@ -298,12 +298,8 @@ public class MinecraftGLSurface extends View implements GrabListener {
                 && ( (event.getSource() & InputDevice.SOURCE_MOUSE_RELATIVE) == InputDevice.SOURCE_MOUSE_RELATIVE
                 ||   (event.getSource() & InputDevice.SOURCE_MOUSE) == InputDevice.SOURCE_MOUSE)  ){
 
-            boolean isDown = event.getAction() == KeyEvent.ACTION_DOWN;
             if(eventKeycode == KeyEvent.KEYCODE_BACK){
-                sendMouseButton(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_4, isDown);
-                return true;
-            } else if(eventKeycode == KeyEvent.KEYCODE_FORWARD){
-                sendMouseButton(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_5, isDown);
+                sendMouseButton(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_RIGHT, event.getAction() == KeyEvent.ACTION_DOWN);
                 return true;
             }
         }
@@ -339,12 +335,6 @@ public class MinecraftGLSurface extends View implements GrabListener {
                 break;
             case MotionEvent.BUTTON_SECONDARY:
                 glfwButton = LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_RIGHT;
-                break;
-            case MotionEvent.BUTTON_BACK:
-                glfwButton = LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_4;
-                break;
-            case MotionEvent.BUTTON_FORWARD:
-                glfwButton = LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_5;
                 break;
         }
         if(glfwButton == -256) return false;

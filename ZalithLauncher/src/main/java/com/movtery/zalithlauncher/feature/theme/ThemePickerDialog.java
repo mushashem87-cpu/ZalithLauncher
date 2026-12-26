@@ -28,6 +28,7 @@ public final class ThemePickerDialog {
 
     public static void show(final Activity activity) {
         try {
+            ThemeAutoSorter.autoSortAll(activity);
             final int current = ThemeManager.getStyle(activity);
             final int accent = ThemeManager.ACCENTS[current];
             final Dialog dialog = new Dialog(activity, R.style.CustomDialogStyle);
@@ -69,10 +70,19 @@ public final class ThemePickerDialog {
                 ThemePresetsDialog.show(activity);
             });
 
+            TextView browseBtn = makeTopChip(activity, "Theme Store", accent);
+            browseBtn.setOnClickListener(v -> {
+                dialog.dismiss();
+                ThemeStoreDialog.show(activity);
+            });
+
             LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
             mlp.setMarginEnd(dp(activity, 6));
+            LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            plp.setMarginEnd(dp(activity, 6));
             topActions.addView(mixBtn, mlp);
-            topActions.addView(presetsBtn, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            topActions.addView(presetsBtn, plp);
+            topActions.addView(browseBtn, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.1f));
             LinearLayout.LayoutParams talp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             talp.bottomMargin = dp(activity, 8);
@@ -81,21 +91,37 @@ public final class ThemePickerDialog {
             LinearLayout list = new LinearLayout(activity);
             list.setOrientation(LinearLayout.VERTICAL);
 
-            list.addView(sectionHeader(activity, "Core Themes", accent));
-            for (int i = 0; i < 7; i++) {
+            list.addView(sectionHeader(activity, "Core Themes (Jin-Woo / Sukuna / Gojo / Killua)", accent));
+            for (int i = 0; i < 4; i++) {
                 list.addView(themeRow(activity, dialog, i, current));
             }
 
-            TextView animeHeader = sectionHeader(activity, "Anime Themes", accent);
+            TextView animeHeader = sectionHeader(activity, "Anime Girl Themes (Raiden / Makima / 2B / Boa)", accent);
             animeHeader.setPadding(dp(activity, 2), dp(activity, 12), 0, dp(activity, 2));
             list.addView(animeHeader);
-            for (int i = 7; i < ThemeManager.NAMES.length; i++) {
+            for (int i = 4; i < ThemeManager.NAMES.length; i++) {
                 list.addView(themeRow(activity, dialog, i, current));
             }
 
             ScrollView scroll = new ScrollView(activity);
             scroll.addView(list);
             root.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+            SwitchCompat glassSw = new SwitchCompat(activity);
+            glassSw.setText("Liquid Glass (iOS Style)");
+            glassSw.setTextColor(Color.WHITE);
+            glassSw.setChecked(LiquidGlass.isEnabled(activity));
+            ScreenThemeHelper.tintSwitch(glassSw, accent);
+            glassSw.setOnCheckedChangeListener((b, checked) -> {
+                LiquidGlass.setEnabled(activity, checked);
+                try {
+                    activity.recreate();
+                } catch (Throwable ignored) {
+                }
+            });
+            LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            glp.topMargin = dp(activity, 10);
+            root.addView(glassSw, glp);
 
             SwitchCompat animated = new SwitchCompat(activity);
             animated.setText("Animated background");

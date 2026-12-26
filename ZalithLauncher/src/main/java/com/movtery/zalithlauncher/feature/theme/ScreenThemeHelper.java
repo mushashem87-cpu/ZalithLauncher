@@ -49,7 +49,11 @@ public final class ScreenThemeHelper {
         );
     }
 
-    public static GradientDrawable glassCard(Context c, int accent, int radiusDp, boolean strongBorder) {
+    public static android.graphics.drawable.Drawable glassCard(Context c, int accent, int radiusDp, boolean strongBorder) {
+        if (LiquidGlass.isEnabled(c)) {
+            float px = dp(c, radiusDp);
+            return LiquidGlass.buildCard(c, accent, new float[]{px, px, px, px, px, px, px, px}, strongBorder, true);
+        }
         GradientDrawable g = new GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
                 new int[]{
@@ -62,7 +66,10 @@ public final class ScreenThemeHelper {
         return g;
     }
 
-    public static GradientDrawable accentButton(Context c, int accent, int radiusDp) {
+    public static android.graphics.drawable.Drawable accentButton(Context c, int accent, int radiusDp) {
+        if (LiquidGlass.isEnabled(c)) {
+            return LiquidGlass.buildButton(c, accent, radiusDp);
+        }
         GradientDrawable g = new GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
                 new int[]{blend(accent, Color.WHITE, 0.18f), blend(accent, Color.BLACK, 0.25f)}
@@ -207,7 +214,13 @@ public final class ScreenThemeHelper {
                 rowBg.setColor(0x1EFFFFFF);
                 rowBg.setCornerRadius(dp(c, 10));
                 rowBg.setStroke(dp(c, 1), 0x26FFFFFF);
-                row.setBackground(rowBg);
+                if (LiquidGlass.isEnabled(c)) {
+                    float rpx = dp(c, 12);
+                    row.setBackground(LiquidGlass.buildPill(c, accent, new float[]{rpx, rpx, rpx, rpx, rpx, rpx, rpx, rpx}, false));
+                    LiquidGlass.attachPressSpring(row);
+                } else {
+                    row.setBackground(rowBg);
+                }
 
                 View bar = new View(c);
                 GradientDrawable barBg = new GradientDrawable();
