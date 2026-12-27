@@ -1,3 +1,38 @@
+# BATCH 34 (written before changing)
+User: remove the claw slashes from control keys and keyboards. Keep theme ring, cutscene effects, Java progress. No gear or turbo restyle.
+
+---
+# BATCH 33 (written before changing)
+User: keep batches 30-32, remove only the custom gear icon and the game-turbo menu style. Keep claws, theme ring, cutscene effects, Java progress.
+
+---
+# BATCH 32 PLAN (written before coding)
+Replace key frame with three staggered cracked lion-claw slashes (theme colour) on control keys and both keyboards. Restyle the gear menu contents like a RedMagic game-turbo panel: action tile grid, cut-corner cards. Preview without WASD. Not compiled.
+
+---
+# BATCH 31 PLAN (written before coding)
+Repo ZIP checked: batches 28-30 were NOT applied; this update.zip carries them.
+Add: themed in-game gear (static, one spin, no FPS cost), themed frame on every control key, real byte progress for Java 8/17/21/25.
+Later: video on a key, card layout/symbols on other pages. Nothing compiled or device tested.
+
+---
+# BATCH 30 PLAN (written before coding)
+3D theme ring (Home > Themes). Theme welcome art + per-theme effect in the welcome cutscene.
+Blocked: card layout and symbol removal on other pages (their sources are not in update.zip; need the full repo ZIP). Batch 29 result: not built yet.
+
+---
+# BATCH 29 PLAN (written before coding)
+Liquid glass + theme accent on every screen through the shared background drawables, including the in-game gear button and game menu.
+Real progress on the first-run install screen. Themed burst after the intro and on PLAY. Not yet: 3D theme ring.
+
+---
+# BATCH 28 PLAN (written before coding, 2026-12-27)
+User approved bringing the new preview design into the app (this replaces the old "no design change" rule for this redesign).
+Part 1 (this batch): stronger liquid glass; Home navigation on the right; words only (no symbols); theme art shown whole (never cropped);
+cards pop in; entry cutscene colours follow the chosen theme. Title stays white with black outline. No feature removed.
+Later: other pages, 3D theme ring, first-run Java screen wired to real install progress, second cutscene, PLAY animation.
+
+---
 # BATCH 27 PLAN (written before coding)
 Worlds copied into saves do not show: auto-repair nested world folders on the home screen, and add "Fix Worlds" (extracts zips left in saves, flags Bedrock worlds, shows the real saves path).
 

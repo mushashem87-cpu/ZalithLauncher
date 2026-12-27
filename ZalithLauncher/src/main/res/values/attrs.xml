@@ -25,6 +25,9 @@
     <attr name="cl_menu_overlay" format="color"/>
     <attr name="cl_menu_progress" format="color"/>
     <attr name="cl_background_item" format="color"/>
+    <attr name="cl_accent" format="color"/>
+    <attr name="cl_accent_glow" format="color"/>
+    <attr name="cl_accent_rim" format="color"/>
     <attr name="cl_background_item_selected" format="color"/>
     <attr name="cl_background_item_disabled" format="color"/>
     <attr name="cl_background_sponsor_intermediate" format="color"/>

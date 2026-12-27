@@ -70,24 +70,24 @@ public final class LiquidGlass {
         // Layer 0: translucent frosted liquid body
         int topBg = dialogMode
                 ? alpha(blend(accent, Color.rgb(18, 22, 34), 0.78f), 178)
-                : alpha(blend(accent, Color.rgb(20, 24, 38), 0.72f), 118);
+                : alpha(blend(accent, Color.rgb(20, 24, 38), 0.62f), 86);
         int botBg = dialogMode
                 ? alpha(blend(accent, Color.rgb(8, 10, 18), 0.88f), 196)
-                : alpha(blend(accent, Color.rgb(10, 12, 22), 0.85f), 148);
+                : alpha(blend(accent, Color.rgb(10, 12, 22), 0.80f), 120);
         GradientDrawable body = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{topBg, botBg});
         body.setCornerRadii(radii);
 
         // Layer 1: top curved specular glass sheen (white reflection fading downward)
         GradientDrawable sheen = new GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0x48FFFFFF, 0x16FFFFFF, 0x00FFFFFF}
+                new int[]{0x66FFFFFF, 0x12FFFFFF, 0x00FFFFFF}
         );
         sheen.setCornerRadii(radii);
 
         // Layer 2: subtle bottom accent refraction glow
         GradientDrawable glow = new GradientDrawable(
                 GradientDrawable.Orientation.BOTTOM_TOP,
-                new int[]{alpha(blend(accent, Color.WHITE, 0.25f), 58), 0x00000000}
+                new int[]{alpha(blend(accent, Color.WHITE, 0.25f), 96), 0x00000000}
         );
         glow.setCornerRadii(radii);
 
@@ -99,14 +99,14 @@ public final class LiquidGlass {
         rim.setCornerRadii(radii);
         int strokeColor = strongBorder
                 ? alpha(blend(accent, Color.WHITE, 0.58f), 190)
-                : alpha(Color.WHITE, 118);
+                : alpha(Color.WHITE, 165);
         rim.setStroke(Math.max(1, dp(c, 1)), strokeColor);
 
         // Layer 4: soft inner hairline highlight
         GradientDrawable innerRim = new GradientDrawable();
         innerRim.setColor(0x00000000);
         innerRim.setCornerRadii(radii);
-        innerRim.setStroke(Math.max(1, dp(c, 1)), 0x30FFFFFF);
+        innerRim.setStroke(Math.max(2, dp(c, 3)), 0x1CFFFFFF);
 
         LayerDrawable ld = new LayerDrawable(new Drawable[]{body, sheen, glow, innerRim, rim});
         int inset = Math.max(1, dp(c, 1));

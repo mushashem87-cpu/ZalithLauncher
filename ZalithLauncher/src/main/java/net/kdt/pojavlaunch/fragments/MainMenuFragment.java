@@ -199,7 +199,13 @@ public class MainMenuFragment extends FragmentWithAnim {
 
     private void onHomeAction(int id) {
         switch (id) {
-            case 0: binding.playButton.performClick(); break;
+            case 0:
+                if (com.movtery.zalithlauncher.feature.theme.ThemeManager.isAnimated(requireContext())) {
+                    com.movtery.zalithlauncher.feature.cutscene.BurstView.show(requireActivity(),
+                            com.movtery.zalithlauncher.feature.theme.ThemeManager.accent(requireContext()), 900);
+                }
+                binding.playButton.performClick();
+                break;
             case 1: binding.version.performClick(); break;
             case 2: clickActivity(R.id.download_button); break;
             case 3: binding.viewAccount.getRoot().performClick(); break;

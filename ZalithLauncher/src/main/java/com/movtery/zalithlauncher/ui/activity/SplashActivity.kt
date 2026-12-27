@@ -42,6 +42,15 @@ class SplashActivity : BaseActivity() {
         com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.applyThemeRecursive(binding.root, this)
 
         binding.titleText.text = InfoDistributor.APP_NAME
+        binding.splashPercent.text = "0%"
+        installableAdapter.onProgress = { done, total ->
+            val percent = if (total > 0) done * 100 / total else 0
+            binding.splashPercent.text = "$percent%"
+            binding.splashProgress.progress = percent
+        }
+        com.movtery.zalithlauncher.feature.unpack.UnpackJreTask.onBytes = { name, percent ->
+            runOnUiThread { binding.splashPercent.text = "$name  $percent%" }
+        }
         binding.recyclerView.apply {
             layoutManager = LinearLayoutManager(this@SplashActivity)
             adapter = installableAdapter

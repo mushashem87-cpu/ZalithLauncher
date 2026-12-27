@@ -43,7 +43,10 @@ public final class ThemedHome {
 
     public ThemedHome(Context context, View account, Actions a) {
         c = context;
-        actions = a;
+        actions = id -> {
+            if (id == THEMES) ThemeRing.show(context, () -> a.home(THEMES));
+            else a.home(id);
+        };
         style = ThemeManager.getStyle(c);
         accent = ThemeManager.accent(c);
         neon = style == 2 || style == 6 || style == 9;
@@ -85,8 +88,8 @@ public final class ThemedHome {
         for (int id : new int[]{VERSIONS, DOWNLOAD, ACCOUNTS, SETTINGS, WALLPAPERS, THEMES, CONTROLS, CLIPS, MORE})
             list.addView(item(id, true), new LinearLayout.LayoutParams(MATCH, dp(36)));
         side.addView(scroll(list));
-        add(page, ThemeCardArt.wrapWithArt(c, side, style, ThemeCardArt.SLOT_SIDEBAR,
-                CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_SIDEBAR), corners(false)), dp(158), MATCH, 0);
+        View nav = ThemeCardArt.wrapWithArt(c, side, style, ThemeCardArt.SLOT_SIDEBAR,
+                CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_SIDEBAR), corners(false));
 
         LinearLayout main = column();
         LinearLayout launch = launchConsole();
@@ -101,7 +104,7 @@ public final class ThemedHome {
         accountHint.setPadding(0, dp(2), 0, dp(7));
         acc.addView(accountHint);
         acc.addView(account, new LinearLayout.LayoutParams(MATCH, WRAP));
-        TextView manage = text("MANAGE ACCOUNT  →", 10, true);
+        TextView manage = text("MANAGE ACCOUNT", 10, true);
         manage.setGravity(Gravity.CENTER);
         manage.setPadding(dp(6), dp(8), dp(6), dp(8));
         manage.setOnClickListener(v -> actions.home(ACCOUNTS));
@@ -115,11 +118,12 @@ public final class ThemedHome {
                 CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_ACCOUNT), corners(false)), 0, MATCH, .88f);
         add(main, lower, MATCH, 0, 1f);
 
-        TextView status = text("CLOUD SYSTEM  •  JAVA EDITION  •  READY WHEN YOU ARE", 8, false);
+        TextView status = text("CLOUD SYSTEM   JAVA EDITION   READY WHEN YOU ARE", 8, false);
         status.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
         status.setPadding(0, dp(2), dp(8), 0);
         add(main, status, MATCH, dp(20), 0);
         add(page, main, 0, MATCH, 1);
+        add(page, nav, dp(158), MATCH, 0);
         root.addView(page, MATCH, MATCH);
     }
 
@@ -167,7 +171,7 @@ public final class ThemedHome {
         details.addView(versionInfo);
         add(profile, details, 0, WRAP, 1);
 
-        TextView change = text("CHANGE  →", 9, true);
+        TextView change = text("CHANGE", 9, true);
         change.setGravity(Gravity.CENTER);
         change.setPadding(dp(8), dp(8), dp(8), dp(8));
         change.setOnClickListener(v -> actions.home(VERSIONS));
@@ -181,7 +185,7 @@ public final class ThemedHome {
 
         LinearLayout bottom = row();
         bottom.setGravity(Gravity.CENTER_VERTICAL);
-        TextView ready = text("●  CURRENT PROFILE", 9, true);
+        TextView ready = text("CURRENT PROFILE", 9, true);
         ready.setTextColor(blend(accent, Color.WHITE, .35f));
         add(bottom, ready, 0, WRAP, 1);
         TextView play = play();
@@ -328,7 +332,8 @@ public final class ThemedHome {
                 v.setScaleY(.92f);
             }
             v.animate().alpha(1f).translationX(0).translationY(0).scaleX(1f).scaleY(1f)
-                    .setStartDelay(60L * i).setDuration(320).start();
+                    .setInterpolator(new android.view.animation.OvershootInterpolator(1.3f))
+                    .setStartDelay(90L * i).setDuration(460).start();
         }
     }
 
@@ -340,7 +345,7 @@ public final class ThemedHome {
                 {20, 6, 20, 6}, {24, 24, 24, 24}, {4, 14, 4, 14}, {26, 10, 26, 10},
                 {20, 20, 6, 20}, {8, 24, 8, 24}, {22, 22, 22, 22}, {24, 8, 24, 8}
         };
-        int idx = Math.min(style, shapes.length - 1);
+        int idx = 3; // one soft shape for every theme
         float[] r = new float[8];
         for (int i = 0; i < 8; i++) r[i] = dp(shapes[idx][i / 2]) * (button ? .8f : 1f);
         return r;
@@ -372,11 +377,12 @@ public final class ThemedHome {
         if (d == null) d = ThemeCardArt.load(c, style, ThemeCardArt.SLOT_PICTURE);
         if (d != null) {
             ImageView image = new ImageView(c);
-            image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            ThemeCardArt.addBacking(c, box, d);
+            image.setScaleType(ImageView.ScaleType.FIT_CENTER);
             image.setImageDrawable(d);
             box.addView(image, MATCH, MATCH);
         } else {
-            TextView hint = text("+  My picture\n(image or GIF)", 12, true);
+            TextView hint = text("My picture\n(image or GIF)", 12, true);
             hint.setGravity(Gravity.CENTER);
             box.addView(hint, MATCH, MATCH);
         }

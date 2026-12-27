@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="ThemeOverlay.Cloud1" parent="">
+        <item name="cl_accent">#FF7C3AED</item>
+        <item name="cl_accent_glow">#4D7C3AED</item>
+        <item name="cl_accent_rim">#B37C3AED</item>
         <item name="cl_background_app">@color/background_app</item>
         <item name="cl_background_app_error">@color/background_app_error</item>
         <item name="cl_background_overlay">@color/background_overlay</item>
@@ -35,6 +38,9 @@
         <item name="colorControlActivated">@color/settings_category</item>
     </style>
     <style name="ThemeOverlay.Cloud2" parent="">
+        <item name="cl_accent">#FFDC2626</item>
+        <item name="cl_accent_glow">#4DDC2626</item>
+        <item name="cl_accent_rim">#B3DC2626</item>
         <item name="cl_background_app">@color/t2_background_app</item>
         <item name="cl_background_app_error">@color/t2_background_app_error</item>
         <item name="cl_background_overlay">@color/t2_background_overlay</item>
@@ -69,6 +75,9 @@
         <item name="colorControlActivated">@color/t2_settings_category</item>
     </style>
     <style name="ThemeOverlay.Cloud3" parent="">
+        <item name="cl_accent">#FF6366F1</item>
+        <item name="cl_accent_glow">#4D6366F1</item>
+        <item name="cl_accent_rim">#B36366F1</item>
         <item name="cl_background_app">@color/t3_background_app</item>
         <item name="cl_background_app_error">@color/t3_background_app_error</item>
         <item name="cl_background_overlay">@color/t3_background_overlay</item>
@@ -103,6 +112,9 @@
         <item name="colorControlActivated">@color/t3_settings_category</item>
     </style>
     <style name="ThemeOverlay.Cloud4" parent="">
+        <item name="cl_accent">#FF06B6D4</item>
+        <item name="cl_accent_glow">#4D06B6D4</item>
+        <item name="cl_accent_rim">#B306B6D4</item>
         <item name="cl_background_app">@color/t4_background_app</item>
         <item name="cl_background_app_error">@color/t4_background_app_error</item>
         <item name="cl_background_overlay">@color/t4_background_overlay</item>
@@ -137,6 +149,9 @@
         <item name="colorControlActivated">@color/t4_settings_category</item>
     </style>
     <style name="ThemeOverlay.Cloud5" parent="">
+        <item name="cl_accent">#FF7C3AED</item>
+        <item name="cl_accent_glow">#4D7C3AED</item>
+        <item name="cl_accent_rim">#B37C3AED</item>
         <item name="cl_background_app">@color/t5_background_app</item>
         <item name="cl_background_app_error">@color/t5_background_app_error</item>
         <item name="cl_background_overlay">@color/t5_background_overlay</item>
@@ -171,6 +186,9 @@
         <item name="colorControlActivated">@color/t5_settings_category</item>
     </style>
     <style name="ThemeOverlay.Cloud6" parent="">
+        <item name="cl_accent">#FF7C3AED</item>
+        <item name="cl_accent_glow">#4D7C3AED</item>
+        <item name="cl_accent_rim">#B37C3AED</item>
         <item name="cl_background_app">@color/t6_background_app</item>
         <item name="cl_background_app_error">@color/t6_background_app_error</item>
         <item name="cl_background_overlay">@color/t6_background_overlay</item>
@@ -205,6 +223,9 @@
         <item name="colorControlActivated">@color/t6_settings_category</item>
     </style>
     <style name="ThemeOverlay.Cloud7" parent="">
+        <item name="cl_accent">#FF7C3AED</item>
+        <item name="cl_accent_glow">#4D7C3AED</item>
+        <item name="cl_accent_rim">#B37C3AED</item>
         <item name="cl_background_app">@color/t7_background_app</item>
         <item name="cl_background_app_error">@color/t7_background_app_error</item>
         <item name="cl_background_overlay">@color/t7_background_overlay</item>
@@ -239,6 +260,9 @@
         <item name="colorControlActivated">@color/t7_settings_category</item>
     </style>
     <style name="ThemeOverlay.Cloud8" parent="">
+        <item name="cl_accent">#FF9333EA</item>
+        <item name="cl_accent_glow">#4D9333EA</item>
+        <item name="cl_accent_rim">#B39333EA</item>
         <item name="cl_background_app">@color/t16_background_app</item>
         <item name="cl_background_app_error">@color/t16_background_app_error</item>
         <item name="cl_background_overlay">@color/t16_background_overlay</item>
@@ -273,6 +297,9 @@
         <item name="colorControlActivated">@color/t16_settings_category</item>
     </style>
     <style name="ThemeOverlay.Cloud9" parent="">
+        <item name="cl_accent">#FFE11D48</item>
+        <item name="cl_accent_glow">#4DE11D48</item>
+        <item name="cl_accent_rim">#B3E11D48</item>
         <item name="cl_background_app">@color/t17_background_app</item>
         <item name="cl_background_app_error">@color/t17_background_app_error</item>
         <item name="cl_background_overlay">@color/t17_background_overlay</item>
@@ -307,6 +334,9 @@
         <item name="colorControlActivated">@color/t17_settings_category</item>
     </style>
     <style name="ThemeOverlay.Cloud10" parent="">
+        <item name="cl_accent">#FFCBD5E1</item>
+        <item name="cl_accent_glow">#4DCBD5E1</item>
+        <item name="cl_accent_rim">#B3CBD5E1</item>
         <item name="cl_background_app">@color/t18_background_app</item>
         <item name="cl_background_app_error">@color/t18_background_app_error</item>
         <item name="cl_background_overlay">@color/t18_background_overlay</item>
@@ -341,6 +371,9 @@
         <item name="colorControlActivated">@color/t18_settings_category</item>
     </style>
     <style name="ThemeOverlay.Cloud11" parent="">
+        <item name="cl_accent">#FFF43F5E</item>
+        <item name="cl_accent_glow">#4DF43F5E</item>
+        <item name="cl_accent_rim">#B3F43F5E</item>
         <item name="cl_background_app">@color/t19_background_app</item>
         <item name="cl_background_app_error">@color/t19_background_app_error</item>
         <item name="cl_background_overlay">@color/t19_background_overlay</item>
@@ -375,6 +408,9 @@
         <item name="colorControlActivated">@color/t19_settings_category</item>
     </style>
     <style name="ThemeOverlay.Cloud12" parent="">
+        <item name="cl_accent">#FF7C3AED</item>
+        <item name="cl_accent_glow">#4D7C3AED</item>
+        <item name="cl_accent_rim">#B37C3AED</item>
         <item name="cl_background_app">@color/t20_background_app</item>
         <item name="cl_background_app_error">@color/t20_background_app_error</item>
         <item name="cl_background_overlay">@color/t20_background_overlay</item>
@@ -409,6 +445,9 @@
         <item name="colorControlActivated">@color/t20_settings_category</item>
     </style>
     <style name="ThemeOverlay.Cloud13" parent="">
+        <item name="cl_accent">#FF7C3AED</item>
+        <item name="cl_accent_glow">#4D7C3AED</item>
+        <item name="cl_accent_rim">#B37C3AED</item>
         <item name="cl_background_app">@color/t21_background_app</item>
         <item name="cl_background_app_error">@color/t21_background_app_error</item>
         <item name="cl_background_overlay">@color/t21_background_overlay</item>
@@ -443,6 +482,9 @@
         <item name="colorControlActivated">@color/t21_settings_category</item>
     </style>
     <style name="ThemeOverlay.Cloud14" parent="">
+        <item name="cl_accent">#FF7C3AED</item>
+        <item name="cl_accent_glow">#4D7C3AED</item>
+        <item name="cl_accent_rim">#B37C3AED</item>
         <item name="cl_background_app">@color/t22_background_app</item>
         <item name="cl_background_app_error">@color/t22_background_app_error</item>
         <item name="cl_background_overlay">@color/t22_background_overlay</item>
@@ -477,6 +519,9 @@
         <item name="colorControlActivated">@color/t22_settings_category</item>
     </style>
     <style name="ThemeOverlay.Cloud15" parent="">
+        <item name="cl_accent">#FF7C3AED</item>
+        <item name="cl_accent_glow">#4D7C3AED</item>
+        <item name="cl_accent_rim">#B37C3AED</item>
         <item name="cl_background_app">@color/t23_background_app</item>
         <item name="cl_background_app_error">@color/t23_background_app_error</item>
         <item name="cl_background_overlay">@color/t23_background_overlay</item>

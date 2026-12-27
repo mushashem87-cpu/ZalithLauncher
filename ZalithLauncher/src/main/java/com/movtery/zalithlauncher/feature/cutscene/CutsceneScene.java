@@ -119,7 +119,7 @@ public final class CutsceneScene {
                     int drip = 4 + (int) (hash(x, 3, 91) * 3);
                     kind = y < drip ? TEX_SNOW : TEX_STONE;
                 }
-                out[y * TEX_SIZE + x] = mix(texel(kind, x, y), accent, kind == TEX_SNOW ? 0.07f : 0.09f);
+                out[y * TEX_SIZE + x] = mix(texel(kind, x, y), accent, kind == TEX_SNOW ? 0.14f : 0.30f);
             }
         }
         return out;
@@ -164,23 +164,23 @@ public final class CutsceneScene {
         this.legacy = legacy;
         this.hat = hat;
         int a = accent | 0xFF000000;
-        skyTop = mix(0xFF02050F, a, 0.05f);
-        skyMid = mix(0xFF050E20, a, 0.07f);
-        skyLow = mix(0xFF091B36, a, 0.11f);
-        iceFar = mix(0xFF9BDDF6, a, 0.14f);
-        iceMid = mix(0xFF4596CC, a, 0.16f);
-        iceNear = mix(0xFF1C4F86, a, 0.18f);
+        skyTop = mix(0xFF02050F, a, 0.12f);
+        skyMid = mix(0xFF050E20, a, 0.22f);
+        skyLow = mix(0xFF091B36, a, 0.34f);
+        iceFar = mix(0xFF9BDDF6, a, 0.45f);
+        iceMid = mix(0xFF4596CC, a, 0.52f);
+        iceNear = mix(0xFF1C4F86, a, 0.55f);
         // Lower hem stays polar green/teal, the tall tail takes the theme colour.
-        auroraLow = mix(0xFF3DFFAE, a, 0.14f);
-        auroraHigh = mix(a, 0xFF2FB7D8, 0.10f);
+        auroraLow = mix(0xFF3DFFAE, a, 0.82f);
+        auroraHigh = mix(a, 0xFFFFFFFF, 0.06f);
         glowColor = mix(a, 0xFFFFFFFF, 0.22f);
         // Pale accents would vanish on the white flash, so darken them for the rings.
         float luma = (0.299f * ((a >> 16) & 255) + 0.587f * ((a >> 8) & 255) + 0.114f * (a & 255)) / 255f;
         ringColor = luma > 0.62f ? mix(a, 0xFF35507A, 0.55f) : a;
-        flashColor = mix(0xFFFFFFFF, a, 0.09f);
-        snowCap = mix(0xFF9FBBDD, a, 0.16f);
-        ridgeFar = mix(0xFF1D3760, a, 0.18f);
-        ridgeNear = mix(0xFF0A1530, a, 0.12f);
+        flashColor = mix(0xFFFFFFFF, a, 0.22f);
+        snowCap = mix(0xFF9FBBDD, a, 0.40f);
+        ridgeFar = mix(0xFF1D3760, a, 0.48f);
+        ridgeNear = mix(0xFF0A1530, a, 0.30f);
         buildPeak();
         buildMounds();
     }

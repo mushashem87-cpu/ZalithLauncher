@@ -24,6 +24,9 @@
         <item name="cl_menu_bar">@color/menu_bar</item>
         <item name="cl_menu_overlay">@color/menu_overlay</item>
         <item name="cl_menu_progress">@color/menu_progress</item>
+        <item name="cl_accent">#FF7C3AED</item>
+        <item name="cl_accent_glow">#4D7C3AED</item>
+        <item name="cl_accent_rim">#B37C3AED</item>
         <item name="cl_background_item">@color/background_item</item>
         <item name="cl_background_item_selected">@color/background_item_selected</item>
         <item name="cl_background_item_disabled">@color/background_item_disabled</item>

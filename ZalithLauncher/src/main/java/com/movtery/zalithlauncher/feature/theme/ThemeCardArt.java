@@ -229,6 +229,21 @@ public final class ThemeCardArt {
         }
     }
 
+    /** A dimmed, filled copy behind a FIT_CENTER picture, so nothing is cut and no bars show. */
+    static void addBacking(Context c, FrameLayout frame, Drawable art) {
+        if (art.getConstantState() == null) return;
+        ImageView back = new ImageView(c);
+        back.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        back.setImageDrawable(art.getConstantState().newDrawable().mutate());
+        back.setAlpha(0.35f);
+        if (Build.VERSION.SDK_INT >= 31) {
+            back.setRenderEffect(android.graphics.RenderEffect.createBlurEffect(
+                    28f, 28f, android.graphics.Shader.TileMode.CLAMP));
+        }
+        frame.addView(back, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
     /**
      * Wraps a glass card LinearLayout inside a rounded FrameLayout carrying
      * the slot's dedicated character pose artwork underneath the glass sheen.
@@ -248,8 +263,10 @@ public final class ThemeCardArt {
         android.graphics.drawable.Drawable glassOverlay = LiquidGlass.buildCard(c, cardAccent, radii, false, false);
         glassOverlay.setAlpha(110); // light frosted sheen over the artwork
 
+        addBacking(c, frame, art);
+
         ImageView img = new ImageView(c);
-        img.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        img.setScaleType(ImageView.ScaleType.FIT_CENTER);
         img.setImageDrawable(art);
         // Only the welcome/hero artwork animates; other slots stay static to save GPU/CPU.
         // Animations run only while attached and only when the user enabled motion.

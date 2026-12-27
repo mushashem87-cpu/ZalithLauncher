@@ -1,5 +1,6 @@
 package com.movtery.zalithlauncher.feature.cutscene;
 
+import android.widget.ImageView;
 import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.Context;
@@ -155,6 +156,18 @@ public final class LaunchCutscene {
             glow.setBackground(light);
             glow.setScaleY(0.42f);
             root.addView(glow, new FrameLayout.LayoutParams(glowSize, glowSize, Gravity.CENTER));
+            // the chosen theme's character, shown whole behind the title
+            ImageView hero = new ImageView(activity);
+            hero.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            hero.setImageDrawable(com.movtery.zalithlauncher.feature.theme.ThemeCardArt.load(activity,
+                    ThemeManager.getStyle(activity), "welcome"));
+            hero.setAlpha(0.55f);
+            hero.setScaleX(1.15f);
+            hero.setScaleY(1.15f);
+            hero.animate().scaleX(1f).scaleY(1f).setDuration(TITLE_IN + TITLE_HOLD).start();
+            root.addView(hero, new FrameLayout.LayoutParams(-1, -1));
+            root.addView(new BurstView(activity, accent, TITLE_IN + TITLE_HOLD + TITLE_OUT),
+                    new FrameLayout.LayoutParams(-1, -1));
 
             final LinearLayout column = new LinearLayout(activity);
             column.setOrientation(LinearLayout.VERTICAL);
@@ -279,7 +292,7 @@ public final class LaunchCutscene {
         overlay.addView(view, new FrameLayout.LayoutParams(-1, -1));
 
         TextView skip = new TextView(activity);
-        skip.setText("SKIP  \u25B6\u25B6");
+        skip.setText("SKIP");
         skip.setTextColor(Color.WHITE);
         skip.setTextSize(13);
         skip.setPadding((int) (18 * density), (int) (9 * density), (int) (18 * density), (int) (9 * density));

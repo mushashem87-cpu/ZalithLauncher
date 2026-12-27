@@ -17,6 +17,7 @@ class InstallableAdapter(
     private var completedTasksCount = 0
 
     private val mainHandler = Handler(Looper.getMainLooper())
+    var onProgress: ((done: Int, total: Int) -> Unit)? = null
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val binding = ItemInstallableBinding.inflate(LayoutInflater.from(parent.context), parent, false)
@@ -67,7 +68,11 @@ class InstallableAdapter(
     @Synchronized
     private fun updateTaskCount(index: Int) {
         completedTasksCount++
-        updateUI { notifyItemChanged(index) }
+        val done = completedTasksCount
+        updateUI {
+            notifyItemChanged(index)
+            onProgress?.invoke(done, items.size)
+        }
 
         if (completedTasksCount >= itemCount) {
             updateUI { listener.onAllTasksCompleted() }
