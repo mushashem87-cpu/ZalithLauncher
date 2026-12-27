@@ -85,7 +85,7 @@ public final class ThemedHome {
         edition.setLetterSpacing(0.08f);
         edition.setPadding(dp(8), 0, dp(8), dp(12));
         list.addView(edition);
-        for (int id : new int[]{VERSIONS, DOWNLOAD, ACCOUNTS, SETTINGS, WALLPAPERS, THEMES, CONTROLS, CLIPS, MORE})
+        for (int id : new int[]{VERSIONS, DOWNLOAD, ACCOUNTS, SETTINGS, THEMES, CONTROLS, CLIPS, MORE})
             list.addView(item(id, true), new LinearLayout.LayoutParams(MATCH, dp(36)));
         side.addView(scroll(list));
         View nav = ThemeCardArt.wrapWithArt(c, side, style, ThemeCardArt.SLOT_SIDEBAR,
@@ -232,7 +232,7 @@ public final class ThemedHome {
 
         LinearLayout bar = cardWithAccent(CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_SIDEBAR));
         bar.setOrientation(LinearLayout.HORIZONTAL);
-        for (int id : new int[]{VERSIONS, DOWNLOAD, WALLPAPERS, CLIPS, THEMES, CONTROLS, SETTINGS, MORE})
+        for (int id : new int[]{VERSIONS, DOWNLOAD, CLIPS, THEMES, CONTROLS, SETTINGS, MORE})
             bar.addView(item(id, false), new LinearLayout.LayoutParams(dp(74), dp(44)));
         HorizontalScrollView hs = new HorizontalScrollView(c);
         hs.addView(bar);
@@ -248,7 +248,7 @@ public final class ThemedHome {
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.addView(text("CLOUD LAUNCHER  ", 13, true));
-        for (int id : new int[]{VERSIONS, DOWNLOAD, ACCOUNTS, WALLPAPERS, THEMES, SETTINGS, MORE})
+        for (int id : new int[]{VERSIONS, DOWNLOAD, ACCOUNTS, THEMES, SETTINGS, MORE})
             bar.addView(item(id, true), new LinearLayout.LayoutParams(WRAP, dp(30)));
         HorizontalScrollView hs = new HorizontalScrollView(c);
         hs.setFillViewport(true);
@@ -280,7 +280,7 @@ public final class ThemedHome {
         LinearLayout page = row();
         LinearLayout side = cardWithAccent(CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_SIDEBAR));
         LinearLayout list = column();
-        for (int id : new int[]{VERSIONS, DOWNLOAD, ACCOUNTS, WALLPAPERS, SETTINGS, MORE}) {
+        for (int id : new int[]{VERSIONS, DOWNLOAD, ACCOUNTS, SETTINGS, MORE}) {
             TextView t = item(id, false);
             t.setText(RAIL_BADGES[id]);
             t.setTextSize(10);

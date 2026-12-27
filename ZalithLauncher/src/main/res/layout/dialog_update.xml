@@ -5,24 +5,33 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:minWidth="@dimen/dialog_min_width"
+    android:background="@drawable/bg_glass_card"
     android:orientation="vertical"
-    android:padding="@dimen/_12sdp">
+    android:padding="@dimen/_14sdp">
 
-    <TextView
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:singleLine="true"
-        android:text="@string/update_dialog_title"
-        android:textSize="@dimen/_14ssp"
-        android:textStyle="bold" />
+        android:layout_gravity="center_horizontal"
+        android:background="@drawable/bg_glass_pill_active"
+        android:paddingHorizontal="@dimen/_16sdp"
+        android:paddingVertical="@dimen/_5sdp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:singleLine="true"
+            android:text="@string/update_dialog_title"
+            android:textColor="#8FE8FF"
+            android:textSize="@dimen/_13ssp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/text_scroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginVertical="@dimen/_8sdp"
-        android:layout_marginHorizontal="@dimen/_2sdp"
+        android:layout_marginVertical="@dimen/_10sdp"
         android:layout_weight="1">
 
         <LinearLayout
@@ -36,66 +45,93 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/_8sdp"
-                android:textSize="@dimen/_13sdp"
-                android:textStyle="bold"
                 android:gravity="center_horizontal"
+                android:textColor="#FFFFFF"
+                android:textSize="@dimen/_13ssp"
+                android:textStyle="bold"
                 android:visibility="gone"
                 tools:text="New Update!" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/_6sdp"
                 android:orientation="horizontal">
 
                 <TextView
                     android:id="@+id/version_name"
                     android:layout_width="0dp"
-                    android:layout_weight="1"
                     android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/_4sdp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_glass_chip"
+                    android:gravity="center"
+                    android:padding="@dimen/_6sdp"
                     android:singleLine="true"
-                    tools:text="Version Name!"/>
+                    android:textColor="#8FE8FF"
+                    android:textStyle="bold"
+                    tools:text="v1.0.0" />
 
                 <TextView
                     android:id="@+id/update_time"
                     android:layout_width="0dp"
-                    android:layout_weight="1"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_4sdp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_glass_chip"
+                    android:gravity="center"
+                    android:padding="@dimen/_6sdp"
                     android:singleLine="true"
-                    tools:text="Update Time!"/>
-
+                    android:textColor="#EAF9FF"
+                    tools:text="2026-12-28" />
             </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/_8sdp"
                 android:orientation="horizontal">
 
                 <TextView
                     android:id="@+id/file_size"
                     android:layout_width="0dp"
-                    android:layout_weight="1"
                     android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/_4sdp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_glass_chip"
+                    android:gravity="center"
+                    android:padding="@dimen/_6sdp"
                     android:singleLine="true"
-                    tools:text="File Size!"/>
+                    android:textColor="#EAF9FF"
+                    tools:text="42 MB" />
 
                 <TextView
                     android:id="@+id/version_type"
                     android:layout_width="0dp"
-                    android:layout_weight="1"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_4sdp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_glass_chip"
+                    android:gravity="center"
+                    android:padding="@dimen/_6sdp"
                     android:singleLine="true"
-                    tools:text="Version Type!"/>
-
+                    android:textColor="#8FE8FF"
+                    tools:text="Release" />
             </LinearLayout>
 
-            <WebView
-                android:id="@+id/description"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_4sdp"
-                android:background="@android:color/transparent"
-                android:singleLine="true"
-                tools:ignore="WebViewLayout" />
+                android:background="@drawable/bg_glass_chip"
+                android:padding="@dimen/_6sdp">
+
+                <WebView
+                    android:id="@+id/description"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@android:color/transparent"
+                    tools:ignore="WebViewLayout" />
+            </LinearLayout>
 
         </LinearLayout>
 
@@ -109,26 +145,33 @@
         <com.movtery.zalithlauncher.ui.view.AnimButton
             android:id="@+id/cancel_button"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="@dimen/_2sdp"
+            android:layout_height="@dimen/_34sdp"
+            android:layout_marginEnd="@dimen/_4sdp"
             android:layout_weight="1"
-            android:text="@android:string/cancel" />
+            android:background="@drawable/bg_glass_pill"
+            android:text="@android:string/cancel"
+            android:textColor="#EAF9FF" />
 
         <com.movtery.zalithlauncher.ui.view.AnimButton
             android:id="@+id/ignore_button"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/_2sdp"
+            android:layout_height="@dimen/_34sdp"
+            android:layout_marginHorizontal="@dimen/_4sdp"
             android:layout_weight="1"
-            android:text="@string/update_dialog_ignore" />
+            android:background="@drawable/bg_glass_pill"
+            android:text="@string/update_dialog_ignore"
+            android:textColor="#B8D9E6" />
 
         <com.movtery.zalithlauncher.ui.view.AnimButton
             android:id="@+id/update_button"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/_2sdp"
+            android:layout_height="@dimen/_34sdp"
+            android:layout_marginStart="@dimen/_4sdp"
             android:layout_weight="1"
-            android:text="@string/update_dialog_yes" />
+            android:background="@drawable/bg_glass_accent_button"
+            android:text="@string/update_dialog_yes"
+            android:textColor="#06121F"
+            android:textStyle="bold" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>
 

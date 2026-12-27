@@ -6,8 +6,8 @@
     <color name="t2_background_app_error">#3A040B</color>
     <color name="t2_background_overlay">#310E12</color>
     <color name="t2_background_status_bar">#0B0204</color>
-    <color name="t2_background_menu_top">#260509</color>
-    <color name="t2_background_menu_top_error">#640814</color>
+    <color name="t2_background_menu_top">#061222</color>
+    <color name="t2_background_menu_top_error">#0D2A42</color>
     <color name="t2_background_menu_element">#630E19</color>
     <color name="t2_background_ripple_effect">#8B1F2E</color>
     <color name="t2_button_background">#230E11</color>

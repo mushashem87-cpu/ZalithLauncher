@@ -5,35 +5,44 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginVertical="@dimen/_4sdp"
-    android:paddingVertical="@dimen/_12sdp"
-    android:background="@drawable/background_item"
+    android:background="@drawable/bg_glass_pill"
+    android:paddingHorizontal="@dimen/_10sdp"
+    android:paddingVertical="@dimen/_10sdp"
     app:ripple_for_constraint="true">
 
-    <com.google.android.material.imageview.ShapeableImageView
-        android:id="@+id/image"
-        android:layout_width="@dimen/_30sdp"
-        android:layout_height="@dimen/_30sdp"
-        android:layout_marginStart="@dimen/_15sdp"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_menu_custom_controls"
+    <FrameLayout
+        android:id="@+id/icon_frame"
+        android:layout_width="@dimen/_34sdp"
+        android:layout_height="@dimen/_34sdp"
+        android:background="@drawable/bg_glass_pill_active"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:strokeColor="@android:color/transparent"
-        app:shapeAppearanceOverlay="@style/RoundedCornersImageView" />
+        app:layout_constraintTop_toTopOf="parent">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/image"
+            android:layout_width="@dimen/_22sdp"
+            android:layout_height="@dimen/_22sdp"
+            android:layout_gravity="center"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_menu_custom_controls"
+            app:tint="#8FE8FF"
+            app:strokeColor="@android:color/transparent"
+            app:shapeAppearanceOverlay="@style/RoundedCornersImageView" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/title"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/_15sdp"
+        android:layout_marginHorizontal="@dimen/_10sdp"
         android:singleLine="true"
         android:text="Control Name"
-        android:textSize="@dimen/_14sdp"
+        android:textColor="#FFFFFF"
+        android:textSize="@dimen/_13ssp"
         android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintEnd_toStartOf="@+id/info_button"
-        app:layout_constraintStart_toEndOf="@+id/image"
+        app:layout_constraintStart_toEndOf="@+id/icon_frame"
         app:layout_constraintTop_toTopOf="parent"
         tools:ignore="HardcodedText" />
 
@@ -41,10 +50,11 @@
         android:id="@+id/desc"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_centerVertical="true"
+        android:layout_marginTop="@dimen/_2sdp"
         android:maxLines="2"
         android:text="@string/controls_info_no_info"
-        android:textSize="@dimen/_12sdp"
+        android:textColor="#B8D9E6"
+        android:textSize="@dimen/_10ssp"
         app:layout_constraintEnd_toEndOf="@+id/title"
         app:layout_constraintStart_toStartOf="@+id/title"
         app:layout_constraintTop_toBottomOf="@+id/title" />
@@ -53,22 +63,27 @@
         android:id="@+id/info_layout"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/_2sdp"
+        android:layout_marginTop="@dimen/_3sdp"
         android:orientation="horizontal"
         app:flexDirection="row"
         app:flexWrap="wrap"
         app:alignItems="flex_start"
         app:justifyContent="flex_start"
-        app:layout_constraintTop_toBottomOf="@+id/desc"
+        app:layout_constraintEnd_toEndOf="@+id/desc"
         app:layout_constraintStart_toStartOf="@+id/desc"
-        app:layout_constraintEnd_toEndOf="@+id/desc"/>
+        app:layout_constraintTop_toBottomOf="@+id/desc" />
 
     <com.movtery.zalithlauncher.ui.view.AnimButton
         android:id="@+id/info_button"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="@dimen/_15sdp"
+        android:layout_height="@dimen/_30sdp"
+        android:background="@drawable/bg_glass_accent_button"
+        android:minWidth="@dimen/_64sdp"
+        android:paddingHorizontal="@dimen/_10sdp"
         android:text="@string/controls_info_view"
+        android:textColor="#06121F"
+        android:textSize="@dimen/_10ssp"
+        android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />

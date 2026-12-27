@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "source": "cloud-launcher-ultimate.html",
+  "uiAssetPath": "cloud_ui/cloud_launcher_ui.html",
+  "themeCount": 8,
+  "capeCount": 8,
+  "themes": [
+    {
+      "id": "jinwoo",
+      "name": "Jinwoo",
+      "accent": "#8b5cf6",
+      "particle": "rise"
+    },
+    {
+      "id": "gojo",
+      "name": "Gojo",
+      "accent": "#38bdf8",
+      "particle": "orb"
+    },
+    {
+      "id": "2b",
+      "name": "2B",
+      "accent": "#d6d3c4",
+      "particle": "snow"
+    },
+    {
+      "id": "boa",
+      "name": "Boa",
+      "accent": "#f472b6",
+      "particle": "petal"
+    },
+    {
+      "id": "killua",
+      "name": "Killua",
+      "accent": "#60a5fa",
+      "particle": "spark"
+    },
+    {
+      "id": "makima",
+      "name": "Makima",
+      "accent": "#f87171",
+      "particle": "petal"
+    },
+    {
+      "id": "raiden",
+      "name": "Raiden",
+      "accent": "#c084fc",
+      "particle": "spark"
+    },
+    {
+      "id": "sukuna",
+      "name": "Sukuna",
+      "accent": "#ef4444",
+      "particle": "rise"
+    }
+  ],
+  "versions": [
+    "1.21.11",
+    "1.21.4",
+    "1.20.1",
+    "1.19.4",
+    "1.16.5",
+    "1.8.9"
+  ],
+  "renderers": [
+    "Cloud Glues",
+    "Cloud Ultra",
+    "GL4ES",
+    "VirGL",
+    "Zink",
+    "Freedreno",
+    "Panfrost"
+  ]
+}

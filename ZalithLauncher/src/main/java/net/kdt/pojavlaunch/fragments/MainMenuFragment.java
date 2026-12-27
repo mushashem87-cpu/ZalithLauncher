@@ -210,12 +210,17 @@ public class MainMenuFragment extends FragmentWithAnim {
             case 2: clickActivity(R.id.download_button); break;
             case 3: binding.viewAccount.getRoot().performClick(); break;
             case 4: clickActivity(R.id.setting_button); break;
-            case 5: ZHTools.swapFragmentWithAnim(this, com.movtery.zalithlauncher.ui.fragment.CustomBackgroundFragment.class,
-                    com.movtery.zalithlauncher.ui.fragment.CustomBackgroundFragment.TAG, null); break;
+            case 5:
+                // Wallpaper system disabled by Cloud Launcher Ultimate update
+                android.widget.Toast.makeText(requireContext(), "Themes manage backgrounds automatically", android.widget.Toast.LENGTH_SHORT).show();
+                break;
             case 6: new com.movtery.zalithlauncher.feature.recorder.ClipsDialog(requireActivity()).show(); break;
             case 7: binding.themesButton.performClick(); break;
             case 8: binding.customControlButton.performClick(); break;
-            case 10: picturePicker.launch("image/*"); break;
+            case 10:
+                // Picture card is locked to the active theme artwork (no arbitrary user image)
+                android.widget.Toast.makeText(requireContext(), "Card picture is locked to active theme", android.widget.Toast.LENGTH_SHORT).show();
+                break;
             default:
                 com.movtery.zalithlauncher.feature.theme.ThemedHome.more(requireContext(),
                         new String[]{"Cloud Pro Code", "Themes", "Controls", "Skin Wardrobe", "Open game folder", "Install .jar", "Install .jar (custom args)",

@@ -66,6 +66,7 @@ public class ApiHandler {
             conn = UrlManager.createHttpConnection(new URL(url));
             conn.setRequestMethod("GET");
             conn.setRequestProperty("Accept", "application/json");
+            conn.setRequestProperty("User-Agent", "CloudLauncher/1.0 (Android; ZalithLauncher)");
             addHeaders(conn, headers);
             int status = conn.getResponseCode();
             if (status == HttpURLConnection.HTTP_NOT_FOUND) {

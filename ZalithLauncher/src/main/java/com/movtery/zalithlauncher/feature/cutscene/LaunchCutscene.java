@@ -306,6 +306,45 @@ public final class LaunchCutscene {
         lp.setMargins(0, 0, (int) (36 * density), (int) (18 * density));
         overlay.addView(skip, lp);
 
+        // Integrated Cloud Core // Setup glass badge bar (Java 8 / 17 / 21 / 25)
+        LinearLayout coreBar = new LinearLayout(activity);
+        coreBar.setOrientation(LinearLayout.HORIZONTAL);
+        coreBar.setGravity(Gravity.CENTER_VERTICAL);
+        coreBar.setPadding((int) (14 * density), (int) (7 * density), (int) (14 * density), (int) (7 * density));
+        GradientDrawable coreBg = new GradientDrawable();
+        coreBg.setColor(0x88061224);
+        coreBg.setCornerRadius(24 * density);
+        coreBg.setStroke((int) Math.max(1, density), (0x77 << 24) | (accent & 0x00FFFFFF));
+        coreBar.setBackground(coreBg);
+
+        TextView coreTitle = new TextView(activity);
+        coreTitle.setText("CLOUD CORE  ");
+        coreTitle.setTextColor(accent);
+        coreTitle.setTextSize(11);
+        coreTitle.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+        coreTitle.setLetterSpacing(0.12f);
+        coreBar.addView(coreTitle);
+
+        for (String jv : new String[]{"J8", "J17", "J21", "J25"}) {
+            TextView chip = new TextView(activity);
+            chip.setText(jv);
+            chip.setTextColor(0xFFEAF9FF);
+            chip.setTextSize(10);
+            chip.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+            chip.setPadding((int) (8 * density), (int) (3 * density), (int) (8 * density), (int) (3 * density));
+            GradientDrawable cBg = new GradientDrawable();
+            cBg.setColor(0x440D2A42);
+            cBg.setCornerRadius(12 * density);
+            cBg.setStroke((int) Math.max(1, density), 0x44BFEFFF);
+            chip.setBackground(cBg);
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-2, -2);
+            clp.setMargins((int) (4 * density), 0, 0, 0);
+            coreBar.addView(chip, clp);
+        }
+        FrameLayout.LayoutParams coreLp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        coreLp.setMargins(0, (int) (18 * density), 0, 0);
+        overlay.addView(coreBar, coreLp);
+
         // if the activity goes away mid-way, release the queue and do not keep the screen referenced
         overlay.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override

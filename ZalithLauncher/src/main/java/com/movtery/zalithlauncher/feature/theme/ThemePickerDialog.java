@@ -47,7 +47,7 @@ public final class ThemePickerDialog {
             root.addView(title);
 
             TextView hint = new TextView(activity);
-            hint.setText("Select a theme to update all launcher screens and wallpaper.");
+            hint.setText("Select a theme to update all launcher screens and liquid glass accent.");
             hint.setTextColor(0xB3FFFFFF);
             hint.setTextSize(12);
             hint.setPadding(0, dp(activity, 2), 0, dp(activity, 10));

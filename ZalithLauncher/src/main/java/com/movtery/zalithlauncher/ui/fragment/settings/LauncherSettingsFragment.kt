@@ -126,19 +126,8 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
             R.array.launcher_theme_names, R.array.launcher_theme_values
         ).setRequiresReboot()
 
-        BaseSettingsWrapper(
-            context,
-            binding.customBackgroundLayout
-        ) {
-            parentFragment?.apply {
-                ZHTools.swapFragmentWithAnim(
-                    this,
-                    CustomBackgroundFragment::class.java,
-                    CustomBackgroundFragment.TAG,
-                    null
-                )
-            }
-        }
+        // Wallpaper system removed: hide custom background entry cleanly
+        binding.customBackgroundLayout.visibility = android.view.View.GONE
 
         SwitchSettingsWrapper(
             context,
