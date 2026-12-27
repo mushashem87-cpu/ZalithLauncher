@@ -52,16 +52,51 @@ public class MainMenuFragment extends FragmentWithAnim {
     private final androidx.activity.result.ActivityResultLauncher<String> picturePicker = registerForActivityResult(
             new androidx.activity.result.contract.ActivityResultContracts.GetContent(), uri -> {
                 if (uri == null || getContext() == null) return;
-                try (java.io.InputStream in = requireContext().getContentResolver().openInputStream(uri);
-                     java.io.OutputStream out = new java.io.FileOutputStream(new java.io.File(requireContext().getFilesDir(), "home_picture"))) {
-                    byte[] buffer = new byte[32 * 1024];
-                    int n;
-                    while ((n = in.read(buffer)) > 0) out.write(buffer, 0, n);
+                java.io.File target = new java.io.File(requireContext().getFilesDir(), "home_picture");
+                java.io.File temp = new java.io.File(target.getPath() + ".part");
+                try {
+                    try (java.io.InputStream in = requireContext().getContentResolver().openInputStream(uri);
+                         java.io.OutputStream out = new java.io.FileOutputStream(temp)) {
+                        byte[] buffer = new byte[32 * 1024];
+                        int n;
+                        while ((n = in.read(buffer)) != -1) out.write(buffer, 0, n);
+                    }
+                    if (temp.length() == 0 || !temp.renameTo(target)) throw new java.io.IOException("save failed");
                 } catch (Throwable t) {
+                    temp.delete();
                     Toast.makeText(requireContext(), "Could not open this picture", Toast.LENGTH_SHORT).show();
                 }
                 requireActivity().recreate();
             });
+
+    private com.movtery.zalithlauncher.utils.skin.SkinManagerDialog skinManagerDialog;
+    private final androidx.activity.result.ActivityResultLauncher<String> skinPicker = registerForActivityResult(
+            new androidx.activity.result.contract.ActivityResultContracts.GetContent(), uri -> {
+                if (uri != null && skinManagerDialog != null) skinManagerDialog.onSkinPicked(uri);
+            });
+
+    private final androidx.activity.result.ActivityResultLauncher<String> worldPicker = registerForActivityResult(
+            new androidx.activity.result.contract.ActivityResultContracts.GetContent(), uri -> {
+                if (uri == null || getActivity() == null) return;
+                java.io.File gameDir = currentGameDir();
+                if (gameDir == null) {
+                    Toast.makeText(requireContext(), "Select an installed version first", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                com.movtery.zalithlauncher.cloud.CloudExtras.importWorld(requireActivity(), uri, gameDir);
+            });
+
+    /** Reflection keeps this independent of the Version class signature. */
+    private java.io.File currentGameDir() {
+        try {
+            Version version = VersionsManager.INSTANCE.getCurrentVersion();
+            if (version == null) return null;
+            Object dir = version.getClass().getMethod("getGameDir").invoke(version);
+            return dir instanceof java.io.File ? (java.io.File) dir : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
 
     public MainMenuFragment() {
         super(R.layout.fragment_launcher);
@@ -119,6 +154,31 @@ public class MainMenuFragment extends FragmentWithAnim {
 
         buildThemedHome();
         refreshCurrentVersion();
+        binding.getRoot().post(() -> com.movtery.zalithlauncher.feature.cutscene.LaunchCutscene.runWhenFinished(() -> {
+            if (!isAdded() || getActivity() == null) return;
+            com.movtery.zalithlauncher.feature.theme.ThemePackageManager.installMissingBundled(
+                    requireContext(),
+                    new com.movtery.zalithlauncher.feature.theme.ThemePackageManager.Listener() {
+                        @Override public void onProgress(int percent, String stage) {
+                            // Quiet first-run setup: no blocking download screen or forced dialog.
+                        }
+                        @Override public void onComplete(boolean success, String message) {
+                            if (!isAdded() || getActivity() == null) return;
+                            android.content.Context context = requireContext();
+                            int selected = com.movtery.zalithlauncher.feature.theme.ThemeManager.getStyle(context);
+                            if (!com.movtery.zalithlauncher.feature.theme.ThemePackageManager.isInstalled(context, selected)) {
+                                selected = -1;
+                                for (int i = 0; i < com.movtery.zalithlauncher.feature.theme.ThemeManager.NAMES.length; i++) {
+                                    if (com.movtery.zalithlauncher.feature.theme.ThemePackageManager.isInstalled(context, i)) {
+                                        selected = i;
+                                        break;
+                                    }
+                                }
+                            }
+                            if (selected >= 0) com.movtery.zalithlauncher.feature.theme.ThemeManager.select(getActivity(), selected);
+                        }
+                    });
+        }));
     }
 
     private void buildThemedHome() {
@@ -152,14 +212,38 @@ public class MainMenuFragment extends FragmentWithAnim {
             case 10: picturePicker.launch("image/*"); break;
             default:
                 com.movtery.zalithlauncher.feature.theme.ThemedHome.more(requireContext(),
-                        new String[]{"Cloud Pro Code", "Themes", "Controls", "Open game folder", "Install .jar", "Install .jar (custom args)",
-                                "Share logs", "About", "Manage current version"},
+                        new String[]{"Cloud Pro Code", "Themes", "Controls", "Skin Wardrobe", "Open game folder", "Install .jar", "Install .jar (custom args)",
+                                "Share logs", "About", "Manage current version", "Replay Intro Cutscene",
+                                com.movtery.zalithlauncher.feature.cutscene.LaunchCutscene.isEnabled(requireContext())
+                                        ? "Intro on startup: ON" : "Intro on startup: OFF",
+                                "Cloud Capes", "Fake Tier & FPS", "Import World (.zip)", "Fix Worlds"},
                         new Runnable[]{() -> com.movtery.zalithlauncher.feature.cloudmenu.CloudSetupCodeDialog.show(requireActivity()), binding.themesButton::performClick, binding.customControlButton::performClick,
+                                () -> {
+                                    skinManagerDialog = new com.movtery.zalithlauncher.utils.skin.SkinManagerDialog(
+                                            requireActivity(), () -> skinPicker.launch("image/*"));
+                                    skinManagerDialog.show();
+                                },
                                 binding.openMainDirButton::performClick, binding.installJarButton::performClick,
                                 binding.installJarButton::performLongClick, binding.shareLogsButton::performClick,
                                 binding.aboutButton::performClick, () -> {
                             if (VersionsManager.INSTANCE.getCurrentVersion() != null) binding.managerProfileButton.performClick();
-                        }});
+                        }, () -> com.movtery.zalithlauncher.feature.cutscene.LaunchCutscene.replay(requireActivity()),
+                                () -> {
+                                    boolean on = !com.movtery.zalithlauncher.feature.cutscene.LaunchCutscene.isEnabled(requireContext());
+                                    com.movtery.zalithlauncher.feature.cutscene.LaunchCutscene.setEnabled(requireContext(), on);
+                                    Toast.makeText(requireContext(), on ? "Intro cutscene ON" : "Intro cutscene OFF", Toast.LENGTH_SHORT).show();
+                                },
+                                () -> com.movtery.zalithlauncher.cloud.CloudExtras.showCapes(requireActivity()),
+                                () -> com.movtery.zalithlauncher.cloud.CloudExtras.showFakeTier(requireActivity()),
+                                () -> worldPicker.launch("application/zip"),
+                                () -> {
+                                    java.io.File gameDir = currentGameDir();
+                                    if (gameDir == null) {
+                                        Toast.makeText(requireContext(), "Select an installed version first", Toast.LENGTH_SHORT).show();
+                                    } else {
+                                        com.movtery.zalithlauncher.cloud.CloudExtras.fixWorlds(requireActivity(), gameDir, true);
+                                    }
+                                }});
         }
     }
 
@@ -219,6 +303,8 @@ public class MainMenuFragment extends FragmentWithAnim {
         super.onStart();
         EventBus.getDefault().register(this);
         setTopBar(View.GONE);
+        java.io.File gameDir = currentGameDir();
+        if (gameDir != null) com.movtery.zalithlauncher.cloud.CloudExtras.fixWorlds(requireActivity(), gameDir, false);
     }
 
     @Override

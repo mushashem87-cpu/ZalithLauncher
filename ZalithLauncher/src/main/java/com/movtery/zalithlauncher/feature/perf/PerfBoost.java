@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.content.Context;
 import android.os.Build;
 import android.os.PowerManager;
-import android.os.PerformanceHintManager;
 import android.os.Process;
 import android.view.Display;
 import android.view.MotionEvent;
@@ -13,11 +12,14 @@ import android.view.WindowManager;
 
 import com.movtery.zalithlauncher.setting.AllSettings;
 
+import java.util.Map;
+import java.util.WeakHashMap;
+
 /**
  * "Smooth Mode" (default ON, switch in Cloud Menu > FPS Boost).
  * Everything here is a request to Android and is wrapped in try/catch: it can never crash the game.
  *  1. highest screen refresh rate of the current resolution (90 / 120 / 144 Hz phones)
- *  2. sustained performance mode (steady CPU/GPU clocks, less thermal stutter) when the phone supports it
+ *  2. sustained performance mode only when the user enables it in Video settings (it caps peak clocks)
  *  3. high priority for the UI thread
  *  4. unbuffered touch dispatch: camera/touch events arrive at the raw touch rate, not once per frame
  */
@@ -31,32 +33,33 @@ public final class PerfBoost {
             Window window = activity.getWindow();
             boolean on = AllSettings.getSmoothMode().getValue();
             boolean userSustained = AllSettings.getSustainedPerformance().getValue();
-            setSustained(activity, window, on || userSustained);
+            // Sustained mode caps clocks to delay throttling, so it lowers peak FPS:
+            // only the user's own Video setting turns it on, Smooth Mode never forces it.
+            setSustained(activity, window, userSustained);
             setRefreshRate(activity, window, on);
-            if (on) {
-                try {
+            try {
+                if (on) {
+                    if (!priorityCaptured) {
+                        originalUiPriority = Process.getThreadPriority(Process.myTid());
+                        priorityCaptured = true;
+                    }
                     Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_DISPLAY);
-                    pinBigCores(activity);
-                } catch (Throwable ignored) {
+                } else if (priorityCaptured) {
+                    Process.setThreadPriority(originalUiPriority);
+                    priorityCaptured = false;
                 }
+            } catch (Throwable ignored) {
             }
         } catch (Throwable ignored) {
         }
     }
 
 
-    private static Object sHintSession;
-
-    private static void pinBigCores(Context context) {
-        if (Build.VERSION.SDK_INT < 31 || sHintSession != null) return;
-        try {
-            PerformanceHintManager phm = context.getSystemService(PerformanceHintManager.class);
-            if (phm != null) {
-                sHintSession = phm.createHintSession(new int[]{Process.myTid()}, 8_333_333L);
-            }
-        } catch (Throwable ignored) {
-        }
-    }
+    // Preserve and restore the calling (launcher UI) thread priority. This does not
+    // pin CPU cores or claim to reprioritize Minecraft's separate renderer thread.
+    private static int originalUiPriority;
+    private static boolean priorityCaptured;
+    private static final Map<Window, int[]> ORIGINAL_DISPLAY_PREFERENCES = new WeakHashMap<>();
 
     /** Call for the first touch of a gesture (ACTION_DOWN). */
     public static void onTouchDown(Window window, MotionEvent event) {
@@ -84,12 +87,23 @@ public final class PerfBoost {
         try {
             WindowManager.LayoutParams lp = window.getAttributes();
             if (!enable) {
-                if (lp.preferredDisplayModeId != 0 || lp.preferredRefreshRate != 0f) {
-                    lp.preferredDisplayModeId = 0;
-                    lp.preferredRefreshRate = 0f;
+                int[] original;
+                synchronized (ORIGINAL_DISPLAY_PREFERENCES) {
+                    original = ORIGINAL_DISPLAY_PREFERENCES.remove(window);
+                }
+                if (original != null) {
+                    lp.preferredDisplayModeId = original[0];
+                    lp.preferredRefreshRate = Float.intBitsToFloat(original[1]);
                     window.setAttributes(lp);
                 }
                 return;
+            }
+            synchronized (ORIGINAL_DISPLAY_PREFERENCES) {
+                if (!ORIGINAL_DISPLAY_PREFERENCES.containsKey(window)) {
+                    ORIGINAL_DISPLAY_PREFERENCES.put(window, new int[]{
+                            lp.preferredDisplayModeId, Float.floatToIntBits(lp.preferredRefreshRate)
+                    });
+                }
             }
             Display display = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
                     ? activity.getDisplay()

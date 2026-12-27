@@ -67,7 +67,12 @@ class ModChecker {
     /**
      * 检查所有模组，并对一些已知的模组进行判断
      */
-    fun check(context: Context, modInfoList: List<ModInfo>, executeTask: (ModCheckResult?) -> Unit) {
+    fun check(
+        context: Context,
+        modInfoList: List<ModInfo>,
+        compatibilityFindings: List<ModCompatibilityScanner.Finding>,
+        executeTask: (ModCheckResult?) -> Unit
+    ) {
         runCatching {
             val modCheckSettings = mutableMapOf<AllModCheckSettings, Pair<String, String>>()
 
@@ -185,7 +190,7 @@ class ModChecker {
                 }
             }
 
-            showResultDialog(context, modCheckSettings) {
+            showResultDialog(context, modCheckSettings, compatibilityFindings) {
                 executeTask(modResult)
             }
         }.onFailure { e ->
@@ -197,15 +202,27 @@ class ModChecker {
     private fun showResultDialog(
         context: Context,
         modCheckSettings: MutableMap<AllModCheckSettings, Pair<String, String>>,
+        compatibilityFindings: List<ModCompatibilityScanner.Finding>,
         executeTask: () -> Unit
     ) {
-        val messages = modCheckSettings
+        val existingWarnings = modCheckSettings
             .mapNotNull { (setting, valuePair) ->
                 if (setting.unit.getValue() != valuePair.first) valuePair.second else null
             }.withIndex()
             .joinToString("\r\n\r\n") {
                 "${it.index + 1}. ${it.value}"
             }
+
+        val compatibilityMessage = if (compatibilityFindings.isEmpty()) "" else {
+            val rows = compatibilityFindings.mapIndexed { index, finding ->
+                val severity = if (finding.severity == ModCompatibilityScanner.Severity.HIGH) "HIGH" else "NOTICE"
+                "${index + 1}. [$severity] ${finding.title}\n${finding.detail}"
+            }.joinToString("\r\n\r\n")
+            "CLOUD COMPATIBILITY SCAN\r\nThese are advisory findings only. Cloud will not edit or disable your mods, and you can still continue launching.\r\n\r\n$rows"
+        }
+        val messages = listOf(existingWarnings, compatibilityMessage)
+            .filter { it.isNotBlank() }
+            .joinToString("\r\n\r\n━━━━━━━━━━━━━━━━━━━━\r\n\r\n")
 
         if (messages.isEmpty()) {
             executeTask()

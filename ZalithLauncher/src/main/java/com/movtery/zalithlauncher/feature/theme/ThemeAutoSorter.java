@@ -29,8 +29,8 @@ public final class ThemeAutoSorter {
     // Theme index 0..7 keywords matching ThemeManager.NAMES
     private static final String[][] THEME_KEYWORDS = {
             {"jinwoo", "jin-woo", "jin_woo", "solo", "beru", "monarch", "shadow-king"},       // 0: Sung Jin-Woo
-            {"sukuna", "ryomen", "jogo", "curses", "malevolent"},                             // 1: Ryomen Sukuna
-            {"gojo", "satoru", "hollow", "infinity", "jjk"},                                  // 2: Gojo Satoru
+            {"gojo", "satoru", "hollow", "infinity", "jjk"},                                  // 1: Gojo Satoru
+            {"sukuna", "ryomen", "jogo", "curses", "malevolent"},                             // 2: Ryomen Sukuna
             {"killua", "zoldyck", "godspeed", "hxh", "hunter-x"},                             // 3: Killua Zoldyck
             {"raiden", "shogun", "magatsu", "eternity", "engulfing", "genshin"},              // 4: Raiden Shogun
             {"makima", "chainsaw", "control-devil"},                                          // 5: Makima
@@ -184,13 +184,18 @@ public final class ThemeAutoSorter {
     }
 
     public static boolean isSlotDownloaded(Context context, int themeIdx, String slotKey) {
-        int num = themeIdx + 1;
+        int num = ThemeManager.assetNumberForStyle(themeIdx);
         if ("main".equals(slotKey)) {
-            String name = (themeIdx < BuiltinWallpapers.FILE_NAMES.length)
-                    ? BuiltinWallpapers.FILE_NAMES[themeIdx]
-                    : ("Cloud " + num + " " + ThemeManager.NAMES[themeIdx] + ".mp4");
+            File packaged = ThemePackageManager.getMainWallpaperFile(context, themeIdx);
+            if (packaged != null && packaged.isFile() && packaged.length() > 1024) return true;
+            String name = BuiltinWallpapers.getFileNameForStyle(themeIdx);
             File f = new File(PathManager.DIR_BACKGROUND, name);
-            return f.isFile() && f.length() > 1024;
+            if (f.isFile() && f.length() > 1024) return true;
+            for (String e : MEDIA_EXTS) {
+                File own = new File(PathManager.DIR_BACKGROUND, "Cloud " + num + " " + ThemeManager.NAMES[themeIdx] + e);
+                if (own.isFile() && own.length() > 1024) return true;
+            }
+            return false;
         }
         File dir = new File(context.getFilesDir(), "theme_cards");
         for (String e : MEDIA_EXTS) {
@@ -201,13 +206,13 @@ public final class ThemeAutoSorter {
     }
 
     private static File targetFile(Context context, int themeIdx, String slotKey, String ext) {
-        int num = themeIdx + 1;
+        int num = ThemeManager.assetNumberForStyle(themeIdx);
         if ("main".equals(slotKey)) {
             File bgDir = PathManager.DIR_BACKGROUND;
             if (!bgDir.exists()) //noinspection ResultOfMethodCallIgnored
                 bgDir.mkdirs();
             String safeName = (themeIdx < BuiltinWallpapers.FILE_NAMES.length)
-                    ? BuiltinWallpapers.FILE_NAMES[themeIdx]
+                    ? BuiltinWallpapers.getFileNameForStyle(themeIdx)
                     : ("Cloud " + num + " " + ThemeManager.NAMES[themeIdx] + ext);
             return new File(bgDir, safeName);
         }
@@ -221,7 +226,7 @@ public final class ThemeAutoSorter {
                                      int themeIdx, String slotKey, String ext) {
         File dest = targetFile(context, themeIdx, slotKey, ext);
         if (!"main".equals(slotKey)) {
-            int num = themeIdx + 1;
+            int num = ThemeManager.assetNumberForStyle(themeIdx);
             File cardDir = dest.getParentFile();
             if (cardDir != null) {
                 for (String oldExt : MEDIA_EXTS) {
@@ -233,11 +238,18 @@ public final class ThemeAutoSorter {
                 }
             }
         }
-        try (InputStream in = srcFile != null ? new FileInputStream(srcFile) : srcStream;
-             FileOutputStream out = new FileOutputStream(dest)) {
-            byte[] buf = new byte[16 * 1024];
-            int n;
-            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+        // Write beside the target first, so a failed copy keeps the old file.
+        File tmp = new File(dest.getPath() + ".part");
+        try (InputStream in = srcFile != null ? new FileInputStream(srcFile) : srcStream) {
+            try (FileOutputStream out = new FileOutputStream(tmp)) {
+                byte[] buf = new byte[16 * 1024];
+                int n;
+                while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+            }
+            if (!tmp.renameTo(dest)) {
+                tmp.delete();
+                return false;
+            }
             if ("main".equals(slotKey) && themeIdx == ThemeManager.getStyle(context)) {
                 Map<BackgroundType, String> map = new EnumMap<>(BackgroundType.class);
                 for (BackgroundType t : BackgroundType.values()) map.put(t, dest.getName());
@@ -245,6 +257,7 @@ public final class ThemeAutoSorter {
             }
             return true;
         } catch (Throwable ignored) {
+            tmp.delete();
             return false;
         }
     }

@@ -1,0 +1,89 @@
+{
+  "categories": [
+    {
+      "id": "2026-drops",
+      "title": "2026 drops",
+      "versions": [
+        {
+          "id": "26.1",
+          "type": "RELEASE",
+          "name": "26.1",
+          "description": "2026 release entry",
+          "artwork": "cloud/versions/2026.png"
+        },
+        {
+          "id": "26w05a",
+          "type": "SNAPSHOT",
+          "name": "26w05a",
+          "description": "2026 development snapshot",
+          "artwork": "cloud/versions/2026.png"
+        }
+      ]
+    },
+    {
+      "id": "tricky-trials",
+      "title": "Tricky Trials",
+      "versions": [
+        {
+          "id": "1.21",
+          "type": "RELEASE",
+          "name": "1.21",
+          "description": "Tricky Trials release",
+          "artwork": "cloud/versions/tricky_trials.png"
+        },
+        {
+          "id": "24w18a",
+          "type": "SNAPSHOT",
+          "name": "24w18a",
+          "description": "Tricky Trials snapshot",
+          "artwork": "cloud/versions/tricky_trials.png"
+        }
+      ]
+    },
+    {
+      "id": "trails-tales",
+      "title": "Trails & Tales",
+      "versions": [
+        {
+          "id": "1.20.1",
+          "type": "RELEASE",
+          "name": "1.20.1",
+          "description": "Trails & Tales release",
+          "artwork": "cloud/versions/trails_tales.png"
+        },
+        {
+          "id": "23w14a",
+          "type": "SNAPSHOT",
+          "name": "23w14a",
+          "description": "Trails & Tales snapshot",
+          "artwork": "cloud/versions/trails_tales.png"
+        }
+      ]
+    },
+    {
+      "id": "classic-releases",
+      "title": "Classic Releases",
+      "versions": [
+        {
+          "id": "1.16.5",
+          "type": "RELEASE",
+          "name": "1.16.5",
+          "description": "Classic Java release",
+          "artwork": "cloud/versions/classic.png"
+        },
+        {
+          "id": "20w14infinite",
+          "type": "APRIL FOOLS",
+          "name": "20w14infinite",
+          "description": "April Fools special release",
+          "artwork": "cloud/versions/classic.png"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    "RELEASE",
+    "SNAPSHOT",
+    "APRIL FOOLS"
+  ]
+}

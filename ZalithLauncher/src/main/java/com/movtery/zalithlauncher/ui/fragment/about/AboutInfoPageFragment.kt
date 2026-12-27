@@ -34,6 +34,9 @@ class AboutInfoPageFragment() : Fragment(R.layout.fragment_about_info_page) {
             tiktokButton.setOnClickListener {
                 ZHTools.openLink(requireActivity(), "https://www.tiktok.com/@cloudflareiq")
             }
+            cryogenicRepositoryButton.setOnClickListener {
+                ZHTools.openLink(requireActivity(), "https://github.com/RussoViller/Cryogenic-Launcher")
+            }
         }
     }
 }

@@ -14,6 +14,7 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.view.inputmethod.EditorInfo;
 import android.webkit.CookieManager;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.URLUtil;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -34,6 +35,7 @@ import com.movtery.zalithlauncher.utils.path.PathManager;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -225,8 +227,9 @@ public final class ThemeBrowserDialog {
             ws.setSupportZoom(true);
             ws.setBuiltInZoomControls(true);
             ws.setDisplayZoomControls(false);
-            ws.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
-            ws.setUserAgentString(ws.getUserAgentString());
+            ws.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+            ws.setAllowFileAccess(false);
+            ws.setAllowContentAccess(false);
 
             webView.setWebChromeClient(new WebChromeClient() {
                 @Override
@@ -238,10 +241,20 @@ public final class ThemeBrowserDialog {
 
             webView.setWebViewClient(new WebViewClient() {
                 @Override
+                public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                    // Weak phones may kill the renderer; close the browser instead of the whole app.
+                    try {
+                        dialog.dismiss();
+                    } catch (Throwable ignored) {
+                    }
+                    return true;
+                }
+
+                @Override
                 public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                     Uri u = request.getUrl();
                     String scheme = u.getScheme() == null ? "" : u.getScheme().toLowerCase(Locale.ROOT);
-                    if (scheme.equals("http") || scheme.equals("https")) {
+                    if (scheme.equals("https")) {
                         String path = u.getPath() == null ? "" : u.getPath().toLowerCase(Locale.ROOT);
                         if (isDirectMediaPath(path)) {
                             confirmAndDownload(activity, u.toString(), null, targetTheme[0], targetSlot[0]);
@@ -284,6 +297,7 @@ public final class ThemeBrowserDialog {
             dialog.setOnDismissListener(d -> {
                 try {
                     webView.stopLoading();
+                    root.removeView(webView);
                     webView.destroy();
                 } catch (Throwable ignored) {
                 }
@@ -297,7 +311,7 @@ public final class ThemeBrowserDialog {
                 w.setLayout(width, height);
             }
             dialog.show();
-            if (initialUrl != null && !initialUrl.trim().isEmpty()) {
+            if (initialUrl != null && initialUrl.trim().toLowerCase(Locale.ROOT).startsWith("https://")) {
                 webView.loadUrl(initialUrl.trim());
             } else {
                 String startQuery = ThemeManager.NAMES[targetTheme[0]];
@@ -336,6 +350,12 @@ public final class ThemeBrowserDialog {
     private static void confirmAndDownload(final Activity activity, final String url,
                                            final String contentDisposition,
                                            final int themeIdx, final int slotIdx) {
+        if (themeIdx < 0 || themeIdx >= ThemeManager.NAMES.length ||
+                slotIdx < 0 || slotIdx >= SLOT_LABELS.length ||
+                url == null || !url.toLowerCase(Locale.ROOT).startsWith("https://")) {
+            Toast.makeText(activity, "Only valid HTTPS media links are supported.", Toast.LENGTH_SHORT).show();
+            return;
+        }
         final String guessed = URLUtil.guessFileName(url, contentDisposition, null);
         String title = "Download to " + ThemeManager.NAMES[themeIdx] + " (" + SLOT_LABELS[slotIdx] + ")?";
         String[] options = {
@@ -360,9 +380,10 @@ public final class ThemeBrowserDialog {
 
         new Thread(() -> {
             File tmp = null;
+            HttpURLConnection conn = null;
             try {
                 String ext = extractExt(guessedName, url);
-                int num = themeIdx + 1;
+                int num = ThemeManager.assetNumberForStyle(themeIdx);
                 String slotKey = SLOT_KEYS[slotIdx];
 
                 File dest;
@@ -371,7 +392,7 @@ public final class ThemeBrowserDialog {
                     File bgDir = PathManager.DIR_BACKGROUND;
                     if (!bgDir.exists()) bgDir.mkdirs();
                     String safeName = (themeIdx < BuiltinWallpapers.FILE_NAMES.length)
-                            ? BuiltinWallpapers.FILE_NAMES[themeIdx]
+                            ? BuiltinWallpapers.getFileNameForStyle(themeIdx)
                             : ("Cloud " + num + " " + ThemeManager.NAMES[themeIdx] + ext);
                     if (!safeName.toLowerCase(Locale.ROOT).endsWith(ext) && ext.equals(".mp4")) {
                         safeName = safeName + ".mp4";
@@ -391,34 +412,58 @@ public final class ThemeBrowserDialog {
                     dest = new File(cardDir, "t" + num + "_" + slotKey + ext);
                 }
 
-                tmp = new File(dest.getParentFile(), dest.getName() + ".part");
+                tmp = File.createTempFile("dl_", ".part", dest.getParentFile());
+                // Redirects are followed by hand: HTTPS on every hop, and only that hop's cookies.
                 URL u = new URL(url);
-                HttpURLConnection conn = (HttpURLConnection) u.openConnection();
-                conn.setInstanceFollowRedirects(true);
-                conn.setConnectTimeout(15000);
-                conn.setReadTimeout(45000);
-                conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Android) CloudLauncher");
-                String cookie = CookieManager.getInstance().getCookie(url);
-                if (cookie != null) conn.setRequestProperty("Cookie", cookie);
-                conn.connect();
-
-                int code = conn.getResponseCode();
+                int code;
+                for (int hop = 0; ; hop++) {
+                    if (!"https".equalsIgnoreCase(u.getProtocol())) throw new IOException("HTTPS is required.");
+                    conn = (HttpURLConnection) u.openConnection();
+                    conn.setInstanceFollowRedirects(false);
+                    conn.setConnectTimeout(15000);
+                    conn.setReadTimeout(45000);
+                    conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Android) CloudLauncher");
+                    String cookie = CookieManager.getInstance().getCookie(u.toString());
+                    if (cookie != null) conn.setRequestProperty("Cookie", cookie);
+                    code = conn.getResponseCode();
+                    if (code != 301 && code != 302 && code != 303 && code != 307 && code != 308) break;
+                    String next = conn.getHeaderField("Location");
+                    if (next == null || hop >= 5) throw new IOException("Too many or invalid redirects.");
+                    u = new URL(u, next);
+                    conn.disconnect();
+                }
                 if (code < 200 || code >= 300) {
-                    throw new RuntimeException("HTTP " + code);
+                    throw new IOException("HTTP " + code);
+                }
+                String type = conn.getContentType();
+                if (type != null && type.toLowerCase(Locale.ROOT).startsWith("text/html")) {
+                    throw new IOException("This link is a web page, not a media file.");
+                }
+                final long maxBytes = 100L * 1024L * 1024L;
+                if (conn.getContentLength() > maxBytes) {
+                    throw new IOException("Media file exceeds 100 MB.");
                 }
 
                 try (InputStream in = conn.getInputStream();
                      FileOutputStream out = new FileOutputStream(tmp)) {
                     byte[] buf = new byte[16 * 1024];
                     int n;
-                    while ((n = in.read(buf)) > 0) {
+                    long total = 0;
+                    while ((n = in.read(buf)) != -1) {
+                        if (n == 0) continue;
+                        total += n;
+                        if (total > maxBytes) throw new IOException("Media file exceeds 100 MB.");
                         out.write(buf, 0, n);
                     }
+                    out.getFD().sync();
                 }
-                if (dest.exists()) //noinspection ResultOfMethodCallIgnored
-                    dest.delete();
-                if (!tmp.renameTo(dest)) {
-                    throw new RuntimeException("Save failed");
+                try {
+                    java.nio.file.Files.move(tmp.toPath(), dest.toPath(),
+                            java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                            java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+                } catch (Exception moveError) {
+                    java.nio.file.Files.move(tmp.toPath(), dest.toPath(),
+                            java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                 }
 
                 if (isMain) {
@@ -428,6 +473,7 @@ public final class ThemeBrowserDialog {
                 }
 
                 main.post(() -> {
+                    if (activity.isFinishing() || activity.isDestroyed()) return;
                     Toast.makeText(activity,
                             "Saved to " + ThemeManager.NAMES[themeIdx] + " (" + SLOT_LABELS[slotIdx] + ")!",
                             Toast.LENGTH_LONG).show();
@@ -442,6 +488,8 @@ public final class ThemeBrowserDialog {
                 main.post(() -> Toast.makeText(activity,
                         "Download failed: " + t.getMessage(),
                         Toast.LENGTH_LONG).show());
+            } finally {
+                if (conn != null) conn.disconnect();
             }
         }).start();
     }

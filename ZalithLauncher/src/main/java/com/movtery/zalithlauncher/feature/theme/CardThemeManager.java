@@ -6,7 +6,7 @@ import android.content.SharedPreferences;
 /**
  * Per-card independent theme manager for ThemedHome.
  * Allows Main Background, Play Button, Version Card, Account Card, and Sidebar/Panel
- * to each use a different theme/accent color from the 15 Cloud & Anime themes.
+ * to each use a different theme/accent color from the 8 Cloud & Anime themes.
  */
 public final class CardThemeManager {
     public static final int SLOT_BG = 0;

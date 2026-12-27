@@ -4,7 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 /**
- * User choices for recording, replay buffer, audio, zero-copy capture, and voice clip.
+ * User choices for recording, replay buffer, audio, GPU-side capture, and voice clip.
  */
 public final class RecordingSettings {
     public static final int PRESET_CUSTOM = 0;

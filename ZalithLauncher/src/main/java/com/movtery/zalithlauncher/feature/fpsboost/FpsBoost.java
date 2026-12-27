@@ -35,6 +35,8 @@ public final class FpsBoost {
             File backup = new File(gameDir, BACKUP_NAME);
             if (preset == OFF) {
                 if (backup.exists()) restore(options, backup);
+                restoreAuxiliaryConfig(gameDir, "sodium-options.json");
+                restoreAuxiliaryConfig(gameDir, "immediatelyfast.json");
                 return;
             }
             if (!options.exists()) return; // needs one earlier launch so the game has written its options
@@ -172,56 +174,152 @@ public final class FpsBoost {
     }
 
 
+    private static File configFile(File gameDir, String name) {
+        return new File(new File(gameDir, "config"), name);
+    }
+
+    private static void backupConfigOnce(File file) {
+        try {
+            File backup = new File(file.getParentFile(), file.getName() + ".cloud_backup");
+            if (!backup.exists() && file.isFile()) {
+                java.nio.file.Files.copy(file.toPath(), backup.toPath());
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void restoreAuxiliaryConfig(File gameDir, String name) {
+        try {
+            File file = configFile(gameDir, name);
+            File backup = new File(file.getParentFile(), file.getName() + ".cloud_backup");
+            if (!backup.isFile() || !file.isFile()) return;
+
+            org.json.JSONObject original = new org.json.JSONObject(
+                    new String(java.nio.file.Files.readAllBytes(backup.toPath()), StandardCharsets.UTF_8));
+            org.json.JSONObject current = new org.json.JSONObject(
+                    new String(java.nio.file.Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8));
+
+            if ("sodium-options.json".equals(name)) {
+                restoreNestedKeys(current, original, "quality", new String[]{
+                        "weather_quality", "leaves_quality", "enable_vignette", "cloud_quality"
+                });
+                restoreNestedKeys(current, original, "performance", new String[]{
+                        "use_block_face_culling", "use_fog_occlusion", "use_entity_culling",
+                        "animate_only_visible_textures", "use_no_error_g_l_context", "always_defer_chunk_updates"
+                });
+            } else if ("immediatelyfast.json".equals(name)) {
+                restoreKeys(current, original, new String[]{
+                        "font_atlas_resizing", "map_atlas_generation", "hud_batching",
+                        "fast_text_lookup", "fast_buffer_upload"
+                });
+            }
+
+            // Preserve every unrelated setting the user or another mod changed while the preset was active.
+            writeJsonAtomically(file, current);
+            //noinspection ResultOfMethodCallIgnored
+            backup.delete();
+        } catch (Throwable ignored) {
+            // Keep the backup on disk when parsing/writing fails so the user's original settings remain recoverable.
+        }
+    }
+
+    private static void restoreNestedKeys(org.json.JSONObject current, org.json.JSONObject original,
+                                          String objectKey, String[] keys) throws Exception {
+        org.json.JSONObject currentChild = current.optJSONObject(objectKey);
+        org.json.JSONObject originalChild = original.optJSONObject(objectKey);
+        if (currentChild == null || originalChild == null) return;
+        restoreKeys(currentChild, originalChild, keys);
+    }
+
+    private static void restoreKeys(org.json.JSONObject current, org.json.JSONObject original,
+                                    String[] keys) throws Exception {
+        for (String key : keys) {
+            if (original.has(key)) current.put(key, original.get(key));
+        }
+    }
+
+    private static void writeJsonAtomically(File file, org.json.JSONObject root) throws Exception {
+        File temp = new File(file.getParentFile(), file.getName() + ".cloud_tmp");
+        java.nio.file.Files.write(temp.toPath(), root.toString(2).getBytes(StandardCharsets.UTF_8));
+        try {
+            java.nio.file.Files.move(temp.toPath(), file.toPath(),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                    java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+        } catch (Exception ignored) {
+            java.nio.file.Files.move(temp.toPath(), file.toPath(),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        }
+    }
+
     private static void tuneImmediatelyFast(File gameDir) {
         try {
-            File cfgDir = new File(gameDir, "config");
-            if (!cfgDir.exists()) return;
-            File ifFile = new File(cfgDir, "immediatelyfast.json");
-            if (!ifFile.exists()) return;
-            String raw = new String(java.nio.file.Files.readAllBytes(ifFile.toPath()), java.nio.charset.StandardCharsets.UTF_8);
-            org.json.JSONObject root = new org.json.JSONObject(raw);
-            root.put("font_atlas_resizing", true);
-            root.put("map_atlas_generation", true);
-            root.put("hud_batching", true);
-            root.put("fast_text_lookup", true);
-            root.put("fast_buffer_upload", true);
-            root.put("experimental_disable_error_checking", true);
-            java.nio.file.Files.write(ifFile.toPath(), root.toString(2).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            File ifFile = configFile(gameDir, "immediatelyfast.json");
+            if (!ifFile.isFile()) return;
+            org.json.JSONObject root = new org.json.JSONObject(
+                    new String(java.nio.file.Files.readAllBytes(ifFile.toPath()), StandardCharsets.UTF_8));
+            String[] keys = {"font_atlas_resizing", "map_atlas_generation", "hud_batching", "fast_text_lookup", "fast_buffer_upload"};
+            boolean changed = false;
+            for (String key : keys) {
+                // Only adjust options this installed mod version actually knows.
+                if (root.has(key) && !root.optBoolean(key, false)) {
+                    root.put(key, true);
+                    changed = true;
+                }
+            }
+            if (changed) {
+                backupConfigOnce(ifFile);
+                writeJsonAtomically(ifFile, root);
+            }
         } catch (Throwable ignored) {
         }
     }
 
     private static void tuneSodiumOptions(File gameDir) {
         try {
-            File cfgDir = new File(gameDir, "config");
-            File sodiumFile = new File(cfgDir, "sodium-options.json");
-            if (!sodiumFile.exists()) return;
-            String raw = new String(java.nio.file.Files.readAllBytes(sodiumFile.toPath()), java.nio.charset.StandardCharsets.UTF_8);
-            org.json.JSONObject root = new org.json.JSONObject(raw);
+            File sodiumFile = configFile(gameDir, "sodium-options.json");
+            if (!sodiumFile.isFile()) return;
+            org.json.JSONObject root = new org.json.JSONObject(
+                    new String(java.nio.file.Files.readAllBytes(sodiumFile.toPath()), StandardCharsets.UTF_8));
+            boolean changed = false;
             org.json.JSONObject quality = root.optJSONObject("quality");
-            if (quality == null) { quality = new org.json.JSONObject(); root.put("quality", quality); }
-            quality.put("weather_quality", "FAST");
-            quality.put("leaves_quality", "FAST");
-            quality.put("enable_vignette", false);
-            quality.put("cloud_quality", "OFF");
-
+            if (quality != null) {
+                changed |= putIfPresent(quality, "weather_quality", "FAST");
+                changed |= putIfPresent(quality, "leaves_quality", "FAST");
+                changed |= putIfPresent(quality, "enable_vignette", false);
+                changed |= putIfPresent(quality, "cloud_quality", "OFF");
+            }
             org.json.JSONObject perf = root.optJSONObject("performance");
-            if (perf == null) { perf = new org.json.JSONObject(); root.put("performance", perf); }
-            perf.put("use_block_face_culling", true);
-            perf.put("use_fog_occlusion", true);
-            perf.put("use_entity_culling", true);
-            perf.put("animate_only_visible_textures", true);
-            perf.put("use_no_error_g_l_context", true);
-            perf.put("always_defer_chunk_updates", true);
-
-            java.nio.file.Files.write(sodiumFile.toPath(), root.toString(2).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            if (perf != null) {
+                changed |= putIfPresent(perf, "use_block_face_culling", true);
+                changed |= putIfPresent(perf, "use_fog_occlusion", true);
+                changed |= putIfPresent(perf, "use_entity_culling", true);
+                changed |= putIfPresent(perf, "animate_only_visible_textures", true);
+                changed |= putIfPresent(perf, "use_no_error_g_l_context", true);
+                changed |= putIfPresent(perf, "always_defer_chunk_updates", true);
+            }
+            if (changed) {
+                backupConfigOnce(sodiumFile);
+                writeJsonAtomically(sodiumFile, root);
+            }
         } catch (Throwable ignored) {
         }
+    }
+
+    private static boolean putIfPresent(org.json.JSONObject object, String key, Object value) throws org.json.JSONException {
+        if (!object.has(key)) return false;
+        if (value instanceof String && ((String) value).equals(object.optString(key))) return false;
+        if (value instanceof Boolean && ((Boolean) value) == object.optBoolean(key)) return false;
+        object.put(key, value);
+        return true;
     }
 
 
     private static void restore(File options, File backup) throws IOException {
         if (!options.exists()) {
+            // If Minecraft deleted options.txt while the preset was active, recreate the
+            // saved original subset rather than throwing the backup away.
+            List<String> savedLines = readLines(backup);
+            writeLines(options, savedLines);
             backup.delete();
             return;
         }

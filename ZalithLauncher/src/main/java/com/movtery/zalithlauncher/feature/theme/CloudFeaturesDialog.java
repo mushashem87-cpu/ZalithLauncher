@@ -7,6 +7,7 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.text.InputType;
 import android.view.Gravity;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -16,16 +17,23 @@ import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.os.Handler;
+import android.os.Looper;
 
 import androidx.appcompat.widget.SwitchCompat;
 
+import com.google.gson.JsonObject;
+import com.movtery.zalithlauncher.feature.download.utils.PlatformUtils;
 import com.movtery.zalithlauncher.R;
 import com.movtery.zalithlauncher.feature.recorder.RecordingSettings;
 import com.movtery.zalithlauncher.feature.renderer.RendererBenchmark;
 
+import java.util.HashMap;
+
+
 /**
  * Outside-of-game settings hub for all Cloud Launcher features:
- * Themes/Presets, Recording & Replay, Zero-Copy, Audio, Voice Clip, Virtual Keyboard,
+ * Themes/Presets, Recording & Replay, GPU Surface Capture, Audio, Voice Clip, Virtual Keyboard,
  * Auto Renderer Benchmark, and optional CurseForge API Key.
  */
 public final class CloudFeaturesDialog {
@@ -126,19 +134,25 @@ public final class CloudFeaturesDialog {
             });
             content.addView(vertical);
 
-            SwitchCompat zeroCopy = makeSwitch(activity, "Zero-Copy Native Capture (gl_bridge)", rec.zeroCopy, accent);
+            SwitchCompat zeroCopy = makeSwitch(activity, "GPU Surface Capture (GL Bridge)", rec.zeroCopy, accent);
             zeroCopy.setOnCheckedChangeListener((b, c) -> {
                 rec.zeroCopy = c;
                 rec.save(activity);
             });
             content.addView(zeroCopy);
 
-            SwitchCompat recAudio = makeSwitch(activity, "Capture Internal Game Audio", rec.recordAudio, accent);
+            SwitchCompat recAudio = makeSwitch(activity, "Capture Microphone Audio (optional)", rec.recordAudio, accent);
             recAudio.setOnCheckedChangeListener((b, c) -> {
                 rec.recordAudio = c;
                 rec.save(activity);
             });
             content.addView(recAudio);
+            TextView recAudioNote = new TextView(activity);
+            recAudioNote.setText("Uses Android microphone input when enabled. Internal playback capture needs a separate Android screen-capture consent flow.");
+            recAudioNote.setTextColor(0x99FFFFFF);
+            recAudioNote.setTextSize(10);
+            recAudioNote.setPadding(dp(activity, 4), 0, dp(activity, 4), dp(activity, 6));
+            content.addView(recAudioNote);
 
             SwitchCompat mixMic = makeSwitch(activity, "Mix Mic Into Video Recording",
                     voiceSp.getBoolean("mix_recording", true), accent);
@@ -235,6 +249,8 @@ public final class CloudFeaturesDialog {
             content.addView(cfLabel);
 
             EditText cfInput = new EditText(activity);
+            cfInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+            cfInput.setSingleLine(true);
             cfInput.setText(getCurseForgeKey(activity));
             cfInput.setHint("Paste custom CurseForge API key (optional)");
             cfInput.setHintTextColor(0x77FFFFFF);
@@ -257,6 +273,44 @@ public final class CloudFeaturesDialog {
                 Toast.makeText(activity, "CurseForge key updated", Toast.LENGTH_SHORT).show();
             });
             content.addView(saveCf, sclp);
+
+            TextView testCf = makeBtn(activity, "Test CurseForge Connection", accent, true);
+            LinearLayout.LayoutParams testCfLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            testCfLp.topMargin = dp(activity, 6);
+            testCf.setOnClickListener(v -> {
+                testCf.setEnabled(false);
+                testCf.setAlpha(0.65f);
+                new Thread(() -> {
+                    String result;
+                    try {
+                        HashMap<String, Object> params = new HashMap<>();
+                        params.put("gameId", 432);
+                        params.put("classId", 6);
+                        params.put("pageSize", 1);
+                        params.put("index", 0);
+                        params.put("searchFilter", "");
+                        JsonObject response = PlatformUtils.Companion.createCurseForgeApi()
+                                .get("mods/search", params, JsonObject.class);
+                        if (response != null && response.has("data") && response.get("data").isJsonArray()) {
+                            result = "CurseForge connection OK";
+                        } else {
+                            result = "CurseForge responded, but returned an invalid payload";
+                        }
+                    } catch (Throwable error) {
+                        String message = error.getMessage() == null ? "Unknown error" : error.getMessage();
+                        if (message.length() > 160) message = message.substring(0, 160);
+                        result = "CurseForge test failed: " + message;
+                    }
+                    final String display = result;
+                    new Handler(Looper.getMainLooper()).post(() -> {
+                        testCf.setEnabled(true);
+                        testCf.setAlpha(1f);
+                        Toast.makeText(activity, display, Toast.LENGTH_LONG).show();
+                    });
+                }, "Cloud-CurseForge-Test").start();
+            });
+            content.addView(testCf, testCfLp);
 
             ScrollView scroll = new ScrollView(activity);
             scroll.addView(content);

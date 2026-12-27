@@ -13,6 +13,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InterruptedIOException;
+import java.net.SocketTimeoutException;
 import java.io.OutputStream;
 import java.io.UnsupportedEncodingException;
 import java.net.HttpURLConnection;
@@ -59,29 +60,61 @@ public class ApiHandler {
     }
 
     public static String getRaw(Map<String, String> headers, String url) {
-        Logging.d("ApiHandler", url);
+        Logging.d("ApiHandler", safeEndpoint(url));
         HttpURLConnection conn = null;
         try {
             conn = UrlManager.createHttpConnection(new URL(url));
+            conn.setRequestMethod("GET");
+            conn.setRequestProperty("Accept", "application/json");
             addHeaders(conn, headers);
-            InputStream inputStream = new BufferedInputStream(conn.getInputStream());
-            String data = Tools.read(inputStream);
+            int status = conn.getResponseCode();
+            if (status == HttpURLConnection.HTTP_NOT_FOUND) {
+                Logging.d("ApiHandler", "HTTP 404: " + safeEndpoint(url));
+                return null;
+            }
 
-            inputStream.close();
-            conn.disconnect();
-            return data;
-        } catch (FileNotFoundException e) {
-            Logging.d("ApiHandler", "File Not Found! " + Tools.printToString(e));
-            return null;
-        } catch(InterruptedIOException e) {
-            Logging.d("ApiHandler", "The connection has been interrupted, or has been canceled.\n" + Tools.printToString(e));
+            InputStream stream = (status >= 200 && status < 300)
+                    ? conn.getInputStream() : conn.getErrorStream();
+            String body = "";
+            if (stream != null) {
+                try (InputStream input = new BufferedInputStream(stream)) {
+                    body = Tools.read(input);
+                }
+            }
+            if (status < 200 || status >= 300) {
+                String detail = body == null ? "" : body.trim();
+                if (detail.length() > 360) detail = detail.substring(0, 360);
+                String retryAfter = conn.getHeaderField("Retry-After");
+                String message = "HTTP " + status + " from " + safeEndpoint(url)
+                        + (status == 401 || status == 403 ? " (check the CurseForge API key / access)" : "")
+                        + (status == 429 ? " (rate limited" + (retryAfter == null ? "; retry later" : "; Retry-After=" + retryAfter) + ")" : "")
+                        + (detail.isEmpty() ? "" : ": " + detail);
+                Logging.e("ApiHandler", message);
+                throw new IOException(message);
+            }
+            return body;
+        } catch (SocketTimeoutException e) {
+            // A subclass of InterruptedIOException, but not a cancellation: report it as an error.
+            Logging.e("ApiHandler", "Timed out: " + safeEndpoint(url));
+            throw new RuntimeException(e);
+        } catch (InterruptedIOException e) {
+            Logging.d("ApiHandler", "The connection has been interrupted, or has been canceled.");
+            Thread.currentThread().interrupt();
             return null;
         } catch (Exception e) {
             Logging.e("ApiHandler", Tools.printToString(e));
-            if (conn != null) {
-                conn.disconnect();
-            }
             throw new RuntimeException(e);
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
+    }
+
+    private static String safeEndpoint(String url) {
+        try {
+            URL parsed = new URL(url);
+            return parsed.getHost() + parsed.getPath();
+        } catch (Exception ignored) {
+            return "CurseForge endpoint";
         }
     }
 

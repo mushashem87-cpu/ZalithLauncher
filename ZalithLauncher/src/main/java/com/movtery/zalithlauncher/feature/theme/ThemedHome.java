@@ -17,7 +17,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-/** Home screen layouts of the 15 Cloud Launcher themes (7 core + 8 anime girls). */
+/** Home screen layouts shared by the 8 Cloud Launcher themes. */
 public final class ThemedHome {
     public interface Actions {
         void home(int id);
@@ -47,15 +47,11 @@ public final class ThemedHome {
         style = ThemeManager.getStyle(c);
         accent = ThemeManager.accent(c);
         neon = style == 2 || style == 6 || style == 9;
-        int[] families = {0, 1, 2, 3, 1, 0, 2, 0, 1, 2, 3, 0, 1, 2, 3};
-        int family = families[Math.min(style, families.length - 1)];
         root = new FrameLayout(c);
         if (account.getParent() != null) ((ViewGroup) account.getParent()).removeView(account);
-        if (neon) neonBar(account);
-        else if (family == 1) dock(account);
-        else if (family == 3) rail(account);
-        else sidebar(account);
-        if (style == 4 || style == 5 || style == 8 || style == 12) mirror();
+        // Keep navigation and launch controls in consistent positions across themes.
+        // Theme selection changes art, accent and card treatment, never the user's muscle memory.
+        sidebar(account);
         animateIn();
     }
 
@@ -69,37 +65,139 @@ public final class ThemedHome {
 
     // ---- layouts ----
 
+    /**
+     * Cloud's primary landscape dashboard. The selected profile, loader and Play action
+     * deliberately live in one launch console so the user never has to hunt across cards.
+     * Existing Actions are reused; this class does not launch or install anything itself.
+     */
     private void sidebar(View account) {
         LinearLayout page = row();
         LinearLayout side = cardWithAccent(CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_SIDEBAR));
         LinearLayout list = column();
-        TextView brand = text("Cloud Launcher", 14, true);
-        brand.setPadding(dp(8), dp(2), dp(8), dp(6));
+        TextView brand = text("CLOUD LAUNCHER", 13, true);
+        brand.setLetterSpacing(0.08f);
+        brand.setPadding(dp(8), dp(3), dp(8), dp(9));
         list.addView(brand);
+        TextView edition = text("JAVA EDITION  /  ANDROID", 8, false);
+        edition.setLetterSpacing(0.08f);
+        edition.setPadding(dp(8), 0, dp(8), dp(12));
+        list.addView(edition);
         for (int id : new int[]{VERSIONS, DOWNLOAD, ACCOUNTS, SETTINGS, WALLPAPERS, THEMES, CONTROLS, CLIPS, MORE})
-            list.addView(item(id, true), new LinearLayout.LayoutParams(MATCH, dp(34)));
+            list.addView(item(id, true), new LinearLayout.LayoutParams(MATCH, dp(36)));
         side.addView(scroll(list));
         add(page, ThemeCardArt.wrapWithArt(c, side, style, ThemeCardArt.SLOT_SIDEBAR,
-                CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_SIDEBAR), corners(false)), dp(156), MATCH, 0);
+                CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_SIDEBAR), corners(false)), dp(158), MATCH, 0);
 
-        LinearLayout left = column(), right = column();
-        LinearLayout current = versionCard("MINECRAFT VERSION", true);
-        LinearLayout welcome = card();
-        welcome.addView(text("Welcome back,", 11, false));
-        welcome.addView(text("Minecraft Java", 26, true));
-        welcome.addView(text("HIGH FPS  |  REPLAY READY", 10, true));
-        add(left, ThemeCardArt.wrapWithArt(c, welcome, style, ThemeCardArt.SLOT_WELCOME, accent, corners(false)), MATCH, 0, 1);
-        add(left, picture(), MATCH, 0, 1);
-        add(right, ThemeCardArt.wrapWithArt(c, current, style, ThemeCardArt.SLOT_VERSION,
-                CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_VERSION), corners(false)), MATCH, 0, 1);
+        LinearLayout main = column();
+        LinearLayout launch = launchConsole();
+        add(main, ThemeCardArt.wrapWithArt(c, launch, style, ThemeCardArt.SLOT_WELCOME,
+                CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_PLAY), corners(false)), MATCH, 0, 1.08f);
+
+        LinearLayout lower = row();
+        add(lower, picture(), 0, MATCH, 1.12f);
         LinearLayout acc = cardWithAccent(CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_ACCOUNT));
-        acc.addView(text("ACCOUNT", 10, true));
-        acc.addView(account, new LinearLayout.LayoutParams(WRAP, WRAP));
-        add(right, ThemeCardArt.wrapWithArt(c, acc, style, ThemeCardArt.SLOT_ACCOUNT,
-                CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_ACCOUNT), corners(false)), MATCH, 0, 1);
-        add(page, left, 0, MATCH, 3);
-        add(page, right, 0, MATCH, 2);
+        acc.addView(text("ACTIVE ACCOUNT", 10, true));
+        TextView accountHint = text("Your identity across every world", 9, false);
+        accountHint.setPadding(0, dp(2), 0, dp(7));
+        acc.addView(accountHint);
+        acc.addView(account, new LinearLayout.LayoutParams(MATCH, WRAP));
+        TextView manage = text("MANAGE ACCOUNT  →", 10, true);
+        manage.setGravity(Gravity.CENTER);
+        manage.setPadding(dp(6), dp(8), dp(6), dp(8));
+        manage.setOnClickListener(v -> actions.home(ACCOUNTS));
+        if (LiquidGlass.isEnabled(c)) {
+            manage.setBackground(LiquidGlass.buildPill(c,
+                    CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_ACCOUNT), corners(true), false));
+            LiquidGlass.attachPressSpring(manage);
+        }
+        acc.addView(manage, new LinearLayout.LayoutParams(MATCH, dp(34)));
+        add(lower, ThemeCardArt.wrapWithArt(c, acc, style, ThemeCardArt.SLOT_ACCOUNT,
+                CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_ACCOUNT), corners(false)), 0, MATCH, .88f);
+        add(main, lower, MATCH, 0, 1f);
+
+        TextView status = text("CLOUD SYSTEM  •  JAVA EDITION  •  READY WHEN YOU ARE", 8, false);
+        status.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
+        status.setPadding(0, dp(2), dp(8), 0);
+        add(main, status, MATCH, dp(20), 0);
+        add(page, main, 0, MATCH, 1);
         root.addView(page, MATCH, MATCH);
+    }
+
+    private LinearLayout launchConsole() {
+        LinearLayout panel = cardWithAccent(CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_VERSION));
+        panel.setPadding(dp(18), dp(14), dp(18), dp(14));
+
+        TextView eyebrow = text("WELCOME BACK  /  CLOUD LAUNCH SYSTEM", 9, true);
+        eyebrow.setLetterSpacing(0.16f);
+        eyebrow.setTextColor(blend(accent, Color.WHITE, .28f));
+        panel.addView(eyebrow);
+
+        TextView title = text("MINECRAFT JAVA", 25, true);
+        title.setLetterSpacing(0.025f);
+        title.setPadding(0, dp(3), 0, 0);
+        panel.addView(title);
+
+        TextView tagline = text("YOUR NEXT WORLD IS ONE TAP AWAY", 9, true);
+        tagline.setLetterSpacing(0.12f);
+        tagline.setTextColor(0xD9FFFFFF);
+        tagline.setPadding(0, dp(2), 0, dp(10));
+        panel.addView(tagline);
+
+        LinearLayout profile = row();
+        profile.setGravity(Gravity.CENTER_VERTICAL);
+        profile.setPadding(0, dp(7), 0, dp(5));
+        versionIcon = new ImageView(c);
+        versionIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(48), dp(48));
+        iconLp.setMarginEnd(dp(12));
+        profile.addView(versionIcon, iconLp);
+
+        LinearLayout details = column();
+        TextView section = text("SELECTED GAME PROFILE", 8, true);
+        section.setLetterSpacing(0.12f);
+        section.setTextColor(0xBFFFFFFF);
+        details.addView(section);
+        versionName = text("Select a Minecraft version", 15, true);
+        versionName.setSingleLine(true);
+        versionName.setEllipsize(TextUtils.TruncateAt.END);
+        versionInfo = text("Choose a version and loader to begin", 10, false);
+        versionInfo.setSingleLine(true);
+        versionInfo.setEllipsize(TextUtils.TruncateAt.END);
+        details.addView(versionName);
+        details.addView(versionInfo);
+        add(profile, details, 0, WRAP, 1);
+
+        TextView change = text("CHANGE  →", 9, true);
+        change.setGravity(Gravity.CENTER);
+        change.setPadding(dp(8), dp(8), dp(8), dp(8));
+        change.setOnClickListener(v -> actions.home(VERSIONS));
+        change.setBackground(LiquidGlass.isEnabled(c)
+                ? LiquidGlass.buildPill(c, CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_VERSION), corners(true), false)
+                : accentBackground(CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_VERSION)));
+        LinearLayout.LayoutParams changeLp = new LinearLayout.LayoutParams(dp(86), dp(36));
+        changeLp.setMarginStart(dp(8));
+        profile.addView(change, changeLp);
+        panel.addView(profile);
+
+        LinearLayout bottom = row();
+        bottom.setGravity(Gravity.CENTER_VERTICAL);
+        TextView ready = text("●  CURRENT PROFILE", 9, true);
+        ready.setTextColor(blend(accent, Color.WHITE, .35f));
+        add(bottom, ready, 0, WRAP, 1);
+        TextView play = play();
+        LinearLayout.LayoutParams playLp = new LinearLayout.LayoutParams(dp(156), dp(42));
+        playLp.setMarginStart(dp(10));
+        bottom.addView(play, playLp);
+        panel.addView(bottom);
+        return panel;
+    }
+
+    private Drawable accentBackground(int color) {
+        GradientDrawable background = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{alpha(blend(color, Color.WHITE, .12f), 75), alpha(color, 36)});
+        background.setCornerRadii(corners(true));
+        background.setStroke(dp(1), alpha(color, 180));
+        return background;
     }
 
     private void dock(View account) {
@@ -218,6 +316,7 @@ public final class ThemedHome {
     }
 
     private void animateIn() {
+        if (!ThemeManager.isAnimated(c)) return;
         LinearLayout page = (LinearLayout) root.getChildAt(0);
         for (int i = 0; i < page.getChildCount(); i++) {
             View v = page.getChildAt(i);
@@ -233,7 +332,7 @@ public final class ThemedHome {
         }
     }
 
-    /** Outline corner radii per theme (15 themes): {topLeft, topRight, bottomRight, bottomLeft}. */
+    /** Outline corner radii per theme: {topLeft, topRight, bottomRight, bottomLeft}. */
     private float[] corners(boolean button) {
         int[][] shapes = {
                 {16, 16, 16, 16}, {4, 24, 4, 24}, {4, 4, 4, 4}, {26, 26, 26, 26},
@@ -265,7 +364,8 @@ public final class ThemedHome {
                 d = android.graphics.ImageDecoder.decodeDrawable(android.graphics.ImageDecoder.createSource(file),
                         (decoder, info, source) -> decoder.setTargetSampleSize(
                                 Math.max(1, info.getSize().getWidth() / 900)));
-                if (d instanceof android.graphics.drawable.Animatable) ((android.graphics.drawable.Animatable) d).start();
+                // Custom picture artwork is rendered as a still preview in the home card;
+                // only the dedicated welcome hero is allowed to animate.
             } else if (file.isFile()) d = Drawable.createFromPath(file.getPath());
         } catch (Throwable ignored) {
         }

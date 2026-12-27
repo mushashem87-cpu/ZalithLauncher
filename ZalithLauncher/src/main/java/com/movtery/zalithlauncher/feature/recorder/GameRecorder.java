@@ -1,5 +1,7 @@
 package com.movtery.zalithlauncher.feature.recorder;
 
+import android.app.ActivityManager;
+import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Rect;
@@ -57,8 +59,6 @@ public class GameRecorder {
         }
     }
 
-    private static final long MAX_RING_BYTES = 160L * 1024L * 1024L;
-
     private final View source;
     private final File outFile;
     private final int srcWidth;
@@ -66,6 +66,7 @@ public class GameRecorder {
     private final int fps;
     private final long replayWindowMs;
     private final int maxBitrate;
+    private final long maxRingBytes;
 
     private int encWidth;
     private int encHeight;
@@ -88,6 +89,7 @@ public class GameRecorder {
     public static native void nativeSetRecorderSurface(Surface surface);
     public static native void nativeClearRecorderSurface();
     public static native boolean nativeIsZeroCopyActive();
+    public static native int nativeGetRecorderFrameCount();
 
     private static boolean safeIsZeroCopyActive() {
         try {
@@ -97,7 +99,18 @@ public class GameRecorder {
         }
     }
 
+    private static int safeGetZeroCopyFrameCount() {
+        try {
+            return Math.max(0, nativeGetRecorderFrameCount());
+        } catch (Throwable ignored) {
+            return 0;
+        }
+    }
+
     private volatile boolean zeroCopyAttached = false;
+    private boolean zeroCopyEnabled = true;
+    private boolean audioCaptureEnabled = false;
+    private boolean preferHevc = false;
     private final java.util.concurrent.atomic.AtomicBoolean uiCopyBusy = new java.util.concurrent.atomic.AtomicBoolean(false);
     private volatile boolean running = false;
     private volatile int framesDrawn = 0;
@@ -126,6 +139,7 @@ public class GameRecorder {
         this.fps = fps;
         this.replayWindowMs = replayWindowMs;
         this.maxBitrate = maxBitrate;
+        this.maxRingBytes = replayWindowMs > 0 ? resolveReplayMemoryBudget(source) : 0L;
         this.frameIntervalMs = Math.max(1, 1000L / fps);
     }
 
@@ -148,6 +162,21 @@ public class GameRecorder {
     /** Record only the centre 9:16 area of the screen. Must be called before start(). */
     public void setVerticalCrop(boolean vertical) {
         this.verticalCrop = vertical;
+    }
+
+    /** Enables the optional microphone/device audio path. Off by default for privacy and lower overhead. */
+    public void setAudioCaptureEnabled(boolean enabled) {
+        this.audioCaptureEnabled = enabled;
+    }
+
+    /** Prefer H.264 when low encoder overhead matters; HEVC is preferred for quality presets. */
+    public void setPreferHevc(boolean prefer) {
+        this.preferHevc = prefer;
+    }
+
+    /** Enables EGL-side GPU framebuffer capture, avoiding a CPU PixelCopy readback. PixelCopy remains the automatic fallback. */
+    public void setZeroCopyEnabled(boolean enabled) {
+        this.zeroCopyEnabled = enabled;
     }
 
     /** Centre crop with 9:16 aspect inside a w x h source, or null when no crop is wanted. */
@@ -183,15 +212,32 @@ public class GameRecorder {
         return replayWindowMs > 0;
     }
 
+    /** Bound the encoded replay ring to a conservative fraction of device memory. */
+    private static long resolveReplayMemoryBudget(View source) {
+        final long mb = 1024L * 1024L;
+        try {
+            Context context = source.getContext();
+            ActivityManager manager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+            if (manager == null) return 48L * mb;
+            ActivityManager.MemoryInfo info = new ActivityManager.MemoryInfo();
+            manager.getMemoryInfo(info);
+            long total = info.totalMem;
+            long baseline = total <= 3L * 1024L * mb ? 40L * mb
+                    : total <= 6L * 1024L * mb ? 72L * mb : 112L * mb;
+            long availableLimit = Math.max(20L * mb, info.availMem / 4L);
+            return Math.max(20L * mb, Math.min(baseline, availableLimit));
+        } catch (Throwable ignored) {
+            return 48L * mb;
+        }
+    }
+
     private static int align(int value, int alignment) {
         if (alignment <= 1) alignment = 2;
         int v = value - (value % alignment);
         return Math.max(v, alignment);
     }
 
-    /**
-     * Tries HEVC first (better quality for the same bitrate), then H.264.
-     */
+    /** Selects codec order based on the preset, then falls back to the other supported encoder. */
     public void start() throws IOException {
         if (!isReplayMode() && outFile != null) {
             File parent = outFile.getParentFile();
@@ -199,7 +245,9 @@ public class GameRecorder {
             if (outFile.exists()) outFile.delete();
         }
 
-        String[] mimes = {MediaFormat.MIMETYPE_VIDEO_HEVC, MediaFormat.MIMETYPE_VIDEO_AVC};
+        String[] mimes = preferHevc
+                ? new String[]{MediaFormat.MIMETYPE_VIDEO_HEVC, MediaFormat.MIMETYPE_VIDEO_AVC}
+                : new String[]{MediaFormat.MIMETYPE_VIDEO_AVC, MediaFormat.MIMETYPE_VIDEO_HEVC};
         Exception lastError = null;
 
         for (String mime : mimes) {
@@ -273,9 +321,11 @@ public class GameRecorder {
 
         if (!isReplayMode()) {
             muxer = new MediaMuxer(outFile.getAbsolutePath(), MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
-            audioCapturer = new GameAudioCapturer();
-            if (!audioCapturer.start(null, muxer, muxerLock, () -> muxerStarted)) {
-                audioCapturer = null;
+            if (audioCaptureEnabled) {
+                audioCapturer = new GameAudioCapturer();
+                if (!audioCapturer.start(null, muxer, muxerLock, () -> muxerStarted)) {
+                    audioCapturer = null;
+                }
             }
         }
         bitmap = Bitmap.createBitmap(encWidth, encHeight, Bitmap.Config.ARGB_8888);
@@ -283,7 +333,7 @@ public class GameRecorder {
 
         running = true;
         startUptime = SystemClock.uptimeMillis();
-        if (source instanceof SurfaceView && !verticalCrop && inputSurface != null) {
+        if (zeroCopyEnabled && source instanceof SurfaceView && !verticalCrop && inputSurface != null) {
             try {
                 nativeSetRecorderSurface(inputSurface);
                 zeroCopyAttached = true;
@@ -305,8 +355,11 @@ public class GameRecorder {
         if (!running) return;
         final long t0 = SystemClock.uptimeMillis();
         if (zeroCopyAttached && safeIsZeroCopyActive()) {
-            framesDrawn++;
-            scheduleNext(t0);
+            // EGL swap hook already feeds every rendered frame directly to the encoder.
+            // Stop the PixelCopy polling thread instead of waking Java once per frame.
+            framesDrawn = Math.max(framesDrawn, safeGetZeroCopyFrameCount());
+            if (captureHandler != null) captureHandler.removeCallbacksAndMessages(null);
+            if (captureThread != null) captureThread.quitSafely();
             return;
         }
 
@@ -397,7 +450,7 @@ public class GameRecorder {
             while (ring.size() > 1 && s.ptsUs - ring.peekFirst().ptsUs > keepUs) {
                 ringBytes -= ring.pollFirst().data.length;
             }
-            while (ringBytes > MAX_RING_BYTES && ring.size() > 1) {
+            while (ringBytes > maxRingBytes && ring.size() > 1) {
                 ringBytes -= ring.pollFirst().data.length;
             }
         }
@@ -571,6 +624,7 @@ public class GameRecorder {
         if (!running) return;
         running = false;
         if (zeroCopyAttached) {
+            framesDrawn = Math.max(framesDrawn, safeGetZeroCopyFrameCount());
             zeroCopyAttached = false;
             try { nativeClearRecorderSurface(); } catch (Throwable ignored) {}
         }

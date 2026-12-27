@@ -24,6 +24,7 @@ static EGLDisplay g_EglDisplay;
 static ANativeWindow* g_recorderWindow = NULL;
 static EGLSurface g_recorderSurface = EGL_NO_SURFACE;
 static pthread_mutex_t g_recorderMutex = PTHREAD_MUTEX_INITIALIZER;
+static unsigned long g_recorderFramesCopied = 0;
 typedef void (*PFN_glBlitFramebuffer)(int, int, int, int, int, int, int, int, unsigned int, unsigned int);
 static PFN_glBlitFramebuffer g_glBlitFramebuffer = NULL;
 
@@ -41,6 +42,7 @@ JNIEXPORT void JNICALL Java_com_movtery_zalithlauncher_feature_recorder_GameReco
     if (surface != NULL) {
         g_recorderWindow = ANativeWindow_fromSurface(env, surface);
     }
+    g_recorderFramesCopied = 0;
     pthread_mutex_unlock(&g_recorderMutex);
 }
 
@@ -60,7 +62,19 @@ JNIEXPORT void JNICALL Java_com_movtery_zalithlauncher_feature_recorder_GameReco
 
 JNIEXPORT jboolean JNICALL Java_com_movtery_zalithlauncher_feature_recorder_GameRecorder_nativeIsZeroCopyActive(
         JNIEnv* env, jclass clazz) {
-    return (g_recorderSurface != EGL_NO_SURFACE) ? JNI_TRUE : JNI_FALSE;
+    pthread_mutex_lock(&g_recorderMutex);
+    jboolean active = (g_recorderSurface != EGL_NO_SURFACE && g_glBlitFramebuffer != NULL)
+            ? JNI_TRUE : JNI_FALSE;
+    pthread_mutex_unlock(&g_recorderMutex);
+    return active;
+}
+
+JNIEXPORT jint JNICALL Java_com_movtery_zalithlauncher_feature_recorder_GameRecorder_nativeGetRecorderFrameCount(
+        JNIEnv* env, jclass clazz) {
+    pthread_mutex_lock(&g_recorderMutex);
+    unsigned long frames = g_recorderFramesCopied;
+    pthread_mutex_unlock(&g_recorderMutex);
+    return frames > 2147483647UL ? 2147483647 : (jint) frames;
 }
 
 bool gl_init() {
@@ -242,7 +256,16 @@ void gl_swap_buffers() {
             }
             if (g_recorderSurface != EGL_NO_SURFACE) {
                 if (g_glBlitFramebuffer == NULL) {
-                    g_glBlitFramebuffer = (PFN_glBlitFramebuffer) dlsym(RTLD_DEFAULT, "glBlitFramebuffer");
+                    // GLES entry points are commonly exposed through eglGetProcAddress,
+                    // not necessarily through the process-wide dynamic symbol table.
+                    if (eglGetProcAddress_p != NULL) {
+                        g_glBlitFramebuffer = (PFN_glBlitFramebuffer)
+                                eglGetProcAddress_p("glBlitFramebuffer");
+                    }
+                    if (g_glBlitFramebuffer == NULL) {
+                        g_glBlitFramebuffer = (PFN_glBlitFramebuffer)
+                                dlsym(RTLD_DEFAULT, "glBlitFramebuffer");
+                    }
                 }
                 if (g_glBlitFramebuffer != NULL &&
                     eglMakeCurrent_p(g_EglDisplay, g_recorderSurface, currentBundle->surface, currentBundle->context)) {
@@ -252,7 +275,9 @@ void gl_swap_buffers() {
                     int dstH = ANativeWindow_getHeight(g_recorderWindow);
                     if (srcW > 0 && srcH > 0 && dstW > 0 && dstH > 0) {
                         g_glBlitFramebuffer(0, 0, srcW, srcH, 0, 0, dstW, dstH, 0x00004000u, 0x2600u);
-                        eglSwapBuffers_p(g_EglDisplay, g_recorderSurface);
+                        if (eglSwapBuffers_p(g_EglDisplay, g_recorderSurface) == EGL_TRUE) {
+                            g_recorderFramesCopied++;
+                        }
                     }
                     eglMakeCurrent_p(g_EglDisplay, currentBundle->surface, currentBundle->surface, currentBundle->context);
                 }

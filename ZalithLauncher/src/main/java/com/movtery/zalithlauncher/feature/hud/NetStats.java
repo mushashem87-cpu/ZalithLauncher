@@ -7,7 +7,7 @@ import java.net.Socket;
 import java.util.Locale;
 
 /**
- * Data for the HUD lines "Ping" and "Net".
+ * Data for the HUD lines "Internet RTT" and "Net".
  * - Ping = time to open a TCP connection to 1.1.1.1:443 (internet latency of the phone,
  *   NOT the ping of the Minecraft server).
  * - Net = download / upload speed of the whole phone, from TrafficStats.
@@ -64,9 +64,9 @@ public final class NetStats {
 
     public String pingText() {
         int p = pingMs;
-        if (p == PING_UNKNOWN) return "Ping: ...";
-        if (p == PING_FAILED) return "Ping: offline";
-        return "Ping: " + p + " ms";
+        if (p == PING_UNKNOWN) return "Internet RTT: ...";
+        if (p == PING_FAILED) return "Internet RTT: offline";
+        return "Internet RTT: " + p + " ms";
     }
 
     /** Call once per refresh. */

@@ -12,6 +12,7 @@ import com.kdt.mcgui.ProgressLayout;
 import com.movtery.zalithlauncher.R;
 import com.movtery.zalithlauncher.context.ContextExecutor;
 import com.movtery.zalithlauncher.feature.mod.parser.ModChecker;
+import com.movtery.zalithlauncher.feature.mod.parser.ModCompatibilityScanner;
 import com.movtery.zalithlauncher.feature.mod.parser.ModInfo;
 import com.movtery.zalithlauncher.feature.mod.parser.ModParser;
 import com.movtery.zalithlauncher.feature.mod.parser.ModParserListener;
@@ -63,11 +64,18 @@ public class ContextAwareDoneListener implements AsyncMinecraftDownloader.DoneLi
                 ProgressLayout.clearProgress(ProgressLayout.CHECKING_MODS);
                 if (modInfoList.isEmpty()) executeTask();
                 else {
-                    ContextExecutor.executeTaskWithAllContext(context -> new ModChecker().check(context, modInfoList, modCheckResult -> {
-                        mVersion.setModCheckResult(modCheckResult);
-                        executeTask();
-                        return null;
-                    }));
+                    // This callback runs on the parser task executor. Inspect mod manifests here,
+                    // before switching to the UI thread for the advisory pre-flight dialog.
+                    List<ModCompatibilityScanner.Finding> compatibilityFindings =
+                            ModCompatibilityScanner.scan(
+                                    new java.util.ArrayList<ModInfo>(modInfoList),
+                                    new java.io.File(ContextExecutor.getApplication().getCacheDir(), "cloud-mod-compatibility-v1.json"));
+                    ContextExecutor.executeTaskWithAllContext(context -> new ModChecker().check(
+                            context, modInfoList, compatibilityFindings, modCheckResult -> {
+                                mVersion.setModCheckResult(modCheckResult);
+                                executeTask();
+                                return null;
+                            }));
                 }
             }
         });

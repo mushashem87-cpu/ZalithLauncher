@@ -31,7 +31,8 @@ class CurseForgeCommonUtils {
         private const val ALGO_SHA_1 = 1
         private const val CURSEFORGE_MINECRAFT_GAME_ID = 432
         private const val CURSEFORGE_SEARCH_COUNT = 20
-        private const val CURSEFORGE_PAGINATION_SIZE = 500
+        private const val CURSEFORGE_PAGINATION_SIZE = 50
+        private const val CURSEFORGE_MAX_PAGINATION_INDEX = 10_000
         internal const val CURSEFORGE_MODPACK_CLASS_ID = 4471
         internal const val CURSEFORGE_MOD_CLASS_ID = 6
 
@@ -107,7 +108,7 @@ class CurseForgeCommonUtils {
             val allowModDistribution = dataObject.get("allowModDistribution")
             // Gson automatically casts null to false, which leans to issues
             // So, only check the distribution flag if it is non-null
-            if (!allowModDistribution.isJsonNull && !allowModDistribution.asBoolean) {
+            if (allowModDistribution != null && !allowModDistribution.isJsonNull && !allowModDistribution.asBoolean) {
                 Logging.i("CurseForgeCommonUtils", "Skipping project ${dataObject["name"].asString} because curseforge sucks")
                 return null
             }
@@ -227,24 +228,25 @@ class CurseForgeCommonUtils {
         internal fun getPaginatedData(api: ApiHandler, projectId: String): List<JsonObject> {
             val dataList: MutableList<JsonObject> = ArrayList()
             var index = 0
-            while (index != -1) {
+            while (index < CURSEFORGE_MAX_PAGINATION_INDEX) {
                 val params = HashMap<String, Any>()
                 params["index"] = index
                 params["pageSize"] = CURSEFORGE_PAGINATION_SIZE
 
                 val response = api.get("mods/$projectId/files", params, JsonObject::class.java)
-                val data = GsonJsonUtils.getJsonArraySafe(response, "data") ?: throw IOException("Invalid data!")
+                    ?: throw IOException("CurseForge returned an empty response at file offset $index")
+                val data = GsonJsonUtils.getJsonArraySafe(response, "data")
+                    ?: throw IOException("CurseForge response did not contain a valid data array")
+                if (data.size() == 0) break
 
                 for (i in 0 until data.size()) {
                     val fileInfo = data[i].asJsonObject
-                    if (fileInfo["isServerPack"].asBoolean) continue
+                    if (fileInfo.has("isServerPack") && fileInfo["isServerPack"].asBoolean) continue
                     dataList.add(fileInfo)
                 }
-                if (data.size() < CURSEFORGE_PAGINATION_SIZE) {
-                    index = -1
-                    continue
-                }
-                index += CURSEFORGE_PAGINATION_SIZE
+                // Advance by the number actually returned, not by the requested page size.
+                index += data.size()
+                if (data.size() < CURSEFORGE_PAGINATION_SIZE) break
             }
 
             return dataList

@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "packageFormat": "CloudThemePackage",
+  "requiredFiles": [
+    "main",
+    "sidebar",
+    "welcome",
+    "version",
+    "account",
+    "picture"
+  ],
+  "themes": [
+    {
+      "id": "jinwoo",
+      "name": "Sung Jin-Woo",
+      "subtitle": "Shadow Monarch",
+      "packageUrl": "https://github.com/mushashem87-cpu/cloud-themes/releases/download/v1/jinwoo.zip",
+      "sha256": "8c2fd30c87a41894ac0b206270ea14d4edd59d63b9d57b50c821343ea7d0103d",
+      "packageBytes": 1538632,
+      "resolution": "Main 1280×720 · Sidebar 720×406 · Other slots 720×406"
+    },
+    {
+      "id": "gojo",
+      "name": "Gojo Satoru",
+      "subtitle": "The Limitless",
+      "packageUrl": "https://github.com/mushashem87-cpu/cloud-themes/releases/download/v1/gojo.zip",
+      "sha256": "958c68abc1ebd7ab83409688f1c06f631c69eba397f9e212d514b22a5a93c948",
+      "packageBytes": 3248161,
+      "resolution": "Main 1280×720 · Sidebar 720×406 · Other slots 720×406"
+    },
+    {
+      "id": "sukuna",
+      "name": "Ryomen Sukuna",
+      "subtitle": "King of Curses",
+      "packageUrl": "https://github.com/mushashem87-cpu/cloud-themes/releases/download/v1/sukuna.zip",
+      "sha256": "6ed0d42a2f8e63336b1072adcd12ee339c25ba7a2da5bd135af27aea31e87a16",
+      "packageBytes": 1794986,
+      "resolution": "Main 1280×720 · Sidebar 720×406 · Other slots 720×406"
+    },
+    {
+      "id": "killua",
+      "name": "Killua Zoldyck",
+      "subtitle": "Godspeed Assassin",
+      "packageUrl": "https://github.com/mushashem87-cpu/cloud-themes/releases/download/v1/killua.zip",
+      "sha256": "7345275f77eb540f263188bd2c52f86458119864c9a5a4171e43b63c063bfb1f",
+      "packageBytes": 2338361,
+      "resolution": "Main 1280×720 · Sidebar 720×406 · Other slots 720×406"
+    },
+    {
+      "id": "raiden",
+      "name": "Raiden Shogun",
+      "subtitle": "Plane of Euthymia",
+      "packageUrl": "https://github.com/mushashem87-cpu/cloud-themes/releases/download/v1/raiden.zip",
+      "sha256": "333d915040bfc246d7ec8cad546bef93927cdd87c758e72f04c44b99442438d1",
+      "packageBytes": 1900308,
+      "resolution": "Main 1280×720 · Sidebar 720×406 · Other slots 720×406"
+    },
+    {
+      "id": "makima",
+      "name": "Makima",
+      "subtitle": "Control Devil",
+      "packageUrl": "https://github.com/mushashem87-cpu/cloud-themes/releases/download/v1/makima.zip",
+      "sha256": "77cd7c404d7c65963d7469060187615180039ba5c1101aeb8636a554af33b431",
+      "packageBytes": 1262575,
+      "resolution": "Main 1280×720 · Sidebar 720×1280 · Other slots 720×406"
+    },
+    {
+      "id": "2b",
+      "name": "2B",
+      "subtitle": "YoRHa No.2 Type B",
+      "packageUrl": "https://github.com/mushashem87-cpu/cloud-themes/releases/download/v1/2b.zip",
+      "sha256": "2e7d8cda1ffc5aa0ca67c417ce6568592ca49d8697c456b3869c6ec10ad7b4aa",
+      "packageBytes": 2046661,
+      "resolution": "Main 1280×720 · Sidebar 1080×1920 · Other slots 720×406"
+    },
+    {
+      "id": "boa",
+      "name": "Boa Hancock",
+      "subtitle": "Pirate Empress",
+      "packageUrl": "https://github.com/mushashem87-cpu/cloud-themes/releases/download/v1/boa.zip",
+      "sha256": "c58eca4bdd91b604b30fab47e2723c39dd6266e110fe96e48cde84b0e04805a0",
+      "packageBytes": 1454799,
+      "resolution": "Main 1280×720 · Sidebar 1080×2279 · Other slots 720×406"
+    }
+  ],
+  "packageLayout": {
+    "archive": "Direct HTTPS ZIP",
+    "manifest": "theme.json",
+    "manifestExample": {
+      "id": "jinwoo",
+      "name": "Sung Jin-Woo",
+      "files": {
+        "main": "main.mp4",
+        "sidebar": "sidebar.webp",
+        "welcome": "welcome.webp",
+        "version": "version.webp",
+        "account": "account.webp",
+        "picture": "picture.webp"
+      }
+    },
+    "notes": [
+      "packageUrl must be a direct HTTPS ZIP link, not a wallpaper webpage.",
+      "ZIP must contain theme.json and all six required files.",
+      "main supports MP4/WebM/PNG/JPG/WebP; other slots support WebP/GIF/PNG/JPG/JPEG/MP4/WebM.",
+      "Archive paths are validated; extraction is staged and committed only after validation."
+    ]
+  }
+}

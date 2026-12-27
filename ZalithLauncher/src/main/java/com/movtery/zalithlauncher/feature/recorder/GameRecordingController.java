@@ -210,6 +210,9 @@ public class GameRecordingController {
                 : new GameRecorder(src, out, size[0], size[1], settings.fps);
         r.setBitrate(settings.bitrateMbps * 1_000_000);
         r.setVerticalCrop(settings.vertical);
+        r.setZeroCopyEnabled(settings.zeroCopy);
+        r.setAudioCaptureEnabled(settings.recordAudio);
+        r.setPreferHevc(settings.preset == RecordingSettings.PRESET_QUALITY);
         return r;
     }
 
@@ -263,10 +266,13 @@ public class GameRecordingController {
     }
 
     private void startRecording() {
-        if (androidx.core.app.ActivityCompat.checkSelfPermission(activity, android.Manifest.permission.RECORD_AUDIO)
+        settings = RecordingSettings.load(activity);
+        if (settings.recordAudio && androidx.core.app.ActivityCompat.checkSelfPermission(activity, android.Manifest.permission.RECORD_AUDIO)
                 != android.content.pm.PackageManager.PERMISSION_GRANTED) {
             androidx.core.app.ActivityCompat.requestPermissions(
                     activity, new String[]{android.Manifest.permission.RECORD_AUDIO}, 7732);
+            toast("Allow microphone permission, then start recording again");
+            return;
         }
         View src = surfaceSupplier.get();
         if (src == null) {

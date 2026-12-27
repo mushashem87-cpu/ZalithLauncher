@@ -357,6 +357,7 @@ public class LauncherActivity extends BaseActivity {
 
         processFragment();
         processViews();
+        com.movtery.zalithlauncher.feature.cutscene.LaunchCutscene.maybePlay(this, savedInstanceState == null);
 
         mRequestNotificationPermissionLauncher = registerForActivityResult(
                 new ActivityResultContracts.RequestPermission(),
@@ -368,7 +369,7 @@ public class LauncherActivity extends BaseActivity {
                     }
                 }
         );
-        checkNotificationPermission();
+        com.movtery.zalithlauncher.feature.cutscene.LaunchCutscene.runWhenFinished(this::checkNotificationPermission);
 
         mNotificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
 
@@ -384,10 +385,11 @@ public class LauncherActivity extends BaseActivity {
         checkNotice();
 
         //检查已经下载后的包，或者检查更新
-        Task.runTask(() -> {
+        // waits for the intro so the update popup cannot cover it
+        com.movtery.zalithlauncher.feature.cutscene.LaunchCutscene.runWhenFinished(() -> Task.runTask(() -> {
             UpdateUtils.checkDownloadedPackage(this, false, true);
             return null;
-        }).execute();
+        }).execute());
     }
 
     private void processFragment() {

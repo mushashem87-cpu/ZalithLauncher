@@ -101,10 +101,14 @@ class CurseForgeModPackInstallHelper {
                     break
                 }
             }
-            if (primaryModLoader == null) primaryModLoader = minecraft.modLoaders[0]
-            val modLoaderId = primaryModLoader!!.id
+            if (primaryModLoader == null) primaryModLoader = minecraft.modLoaders.firstOrNull()
+            val modLoaderId = primaryModLoader?.id?.trim().orEmpty()
             val dashIndex = modLoaderId.indexOf('-')
-            val modLoaderName = modLoaderId.substring(0, dashIndex)
+            if (dashIndex <= 0 || dashIndex >= modLoaderId.lastIndex) {
+                Logging.i("CurseForgeModPackInstallHelper", "Unsupported or incomplete mod loader id: $modLoaderId")
+                return null
+            }
+            val modLoaderName = modLoaderId.substring(0, dashIndex).lowercase()
             val modLoaderVersion = modLoaderId.substring(dashIndex + 1)
             Logging.i("CurseForgeModPackInstallHelper",
                 StringUtils.insertSpace(modLoaderId, modLoaderName, modLoaderVersion)

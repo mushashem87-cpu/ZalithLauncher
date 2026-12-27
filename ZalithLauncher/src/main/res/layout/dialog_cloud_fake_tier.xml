@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="18dp"
+    android:background="?attr/colorSurface">
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Fake Tier &amp; Fake FPS"
+        android:textAppearance="?attr/textAppearanceHeadline6"
+        android:textColor="?attr/colorOnSurface" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingTop="14dp">
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:hint="Fake tier">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/fakeTierValue"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Vanilla" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <Space
+            android:layout_width="12dp"
+            android:layout_height="1dp" />
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:hint="FPS mode: OFF / FIXED / RANDOM">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/fakeFpsMode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="OFF" />
+        </com.google.android.material.textfield.TextInputLayout>
+    </LinearLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingTop="8dp">
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:hint="Fixed FPS">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/fakeFpsFixed"
+                android:inputType="number"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="1000" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <Space android:layout_width="8dp" android:layout_height="1dp" />
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:hint="Random min">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/fakeFpsMin"
+                android:inputType="number"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="1200" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <Space android:layout_width="8dp" android:layout_height="1dp" />
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:hint="Random max">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/fakeFpsMax"
+                android:inputType="number"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="1400" />
+        </com.google.android.material.textfield.TextInputLayout>
+    </LinearLayout>
+    <TextView
+        android:id="@+id/fakeFpsHudPreview"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="14dp"
+        android:text="HUD preview: FPS OFF"
+        android:textColor="?attr/colorPrimary"
+        android:textStyle="bold" />
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="8dp"
+        android:text="Fake FPS is visual HUD text only. Real FPS depends on JVM, MobileGlues, renderer and mods."
+        android:textColor="?attr/colorOnSurfaceVariant" />
+</LinearLayout>

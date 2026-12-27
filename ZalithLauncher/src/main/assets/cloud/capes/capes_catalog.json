@@ -1,0 +1,107 @@
+[
+  {
+    "id": "cape-01",
+    "title": "Crimson Cloud",
+    "image": "cloud/capes/cape_01.png",
+    "video": null,
+    "accent": "#A52A45"
+  },
+  {
+    "id": "cape-02",
+    "title": "Obsidian Edge",
+    "image": "cloud/capes/cape_02.png",
+    "video": null,
+    "accent": "#29232B"
+  },
+  {
+    "id": "cape-03",
+    "title": "Rose Circuit",
+    "image": "cloud/capes/cape_03.png",
+    "video": "cloud/capes/cape_03.mp4",
+    "accent": "#C34B72"
+  },
+  {
+    "id": "cape-04",
+    "title": "Stormline",
+    "image": "cloud/capes/cape_04.png",
+    "video": null,
+    "accent": "#536B83"
+  },
+  {
+    "id": "cape-05",
+    "title": "Ember Wing",
+    "image": "cloud/capes/cape_05.png",
+    "video": "cloud/capes/cape_05.mp4",
+    "accent": "#D45A32"
+  },
+  {
+    "id": "cape-06",
+    "title": "Frostbyte",
+    "image": "cloud/capes/cape_06.png",
+    "video": null,
+    "accent": "#70AFC7"
+  },
+  {
+    "id": "cape-07",
+    "title": "Void Bloom",
+    "image": "cloud/capes/cape_07.png",
+    "video": null,
+    "accent": "#78529B"
+  },
+  {
+    "id": "cape-08",
+    "title": "Solar Flare",
+    "image": "cloud/capes/cape_08.png",
+    "video": "cloud/capes/cape_08.mp4",
+    "accent": "#D9A441"
+  },
+  {
+    "id": "cape-09",
+    "title": "Verdant Pulse",
+    "image": "cloud/capes/cape_09.png",
+    "video": null,
+    "accent": "#4C936B"
+  },
+  {
+    "id": "cape-10",
+    "title": "Silver Current",
+    "image": "cloud/capes/cape_10.png",
+    "video": null,
+    "accent": "#9BA8B5"
+  },
+  {
+    "id": "cape-11",
+    "title": "Nightfall",
+    "image": "cloud/capes/cape_11.png",
+    "video": "cloud/capes/cape_11.mp4",
+    "accent": "#414B75"
+  },
+  {
+    "id": "cape-12",
+    "title": "Aurora Thread",
+    "image": "cloud/capes/cape_12.png",
+    "video": null,
+    "accent": "#4C9B9B"
+  },
+  {
+    "id": "cape-13",
+    "title": "Golden Sigil",
+    "image": "cloud/capes/cape_13.png",
+    "video": null,
+    "accent": "#C69A3C"
+  },
+  {
+    "id": "cape-14",
+    "title": "Phantom Grid",
+    "image": "cloud/capes/cape_14.png",
+    "video": "cloud/capes/cape_14.mp4",
+    "accent": "#6D5A87"
+  },
+  {
+    "id": "cape-15",
+    "title": "Cloud Sovereign",
+    "image": "cloud/capes/cape_15.png",
+    "video": null,
+    "accent": "#A52A45"
+  }
+]

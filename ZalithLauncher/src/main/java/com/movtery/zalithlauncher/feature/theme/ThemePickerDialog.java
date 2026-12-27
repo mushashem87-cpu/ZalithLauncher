@@ -17,7 +17,7 @@ import androidx.appcompat.widget.SwitchCompat;
 
 import com.movtery.zalithlauncher.R;
 
-/** Themes picker dialog: 7 Core + 8 Anime Girl themes, Card Mix, Presets, and Animated switch. */
+/** Themes picker dialog: 4 Core + 4 Anime themes, Card Mix, Presets, and Animated switch. */
 public final class ThemePickerDialog {
     private ThemePickerDialog() {
     }
@@ -91,7 +91,7 @@ public final class ThemePickerDialog {
             LinearLayout list = new LinearLayout(activity);
             list.setOrientation(LinearLayout.VERTICAL);
 
-            list.addView(sectionHeader(activity, "Core Themes (Jin-Woo / Sukuna / Gojo / Killua)", accent));
+            list.addView(sectionHeader(activity, "Core Themes (Jin-Woo / Gojo / Sukuna / Killua)", accent));
             for (int i = 0; i < 4; i++) {
                 list.addView(themeRow(activity, dialog, i, current));
             }
@@ -218,7 +218,15 @@ public final class ThemePickerDialog {
         nlp.setMarginStart(dp(activity, 12));
         row.addView(name, nlp);
 
-        if (index == current) {
+        boolean installed = ThemePackageManager.isInstalled(activity, index);
+        if (!installed) {
+            TextView sel = new TextView(activity);
+            sel.setText("Download");
+            sel.setTextColor(0xFFFFC36B);
+            sel.setTextSize(11);
+            sel.setTypeface(Typeface.DEFAULT_BOLD);
+            row.addView(sel);
+        } else if (index == current) {
             TextView sel = new TextView(activity);
             sel.setText("Active");
             sel.setTextColor(ThemeManager.ACCENTS[index]);
@@ -230,7 +238,8 @@ public final class ThemePickerDialog {
         row.setOnClickListener(v -> {
             CardThemeManager.resetMix(activity);
             dialog.dismiss();
-            ThemeManager.select(activity, index);
+            if (ThemePackageManager.isInstalled(activity, index)) ThemeManager.select(activity, index);
+            else ThemeStoreDialog.show(activity, index);
         });
         LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         rlp.topMargin = dp(activity, 6);
@@ -263,8 +272,9 @@ public final class ThemePickerDialog {
         Runnable[] runs = new Runnable[ThemeManager.NAMES.length];
         for (int i = 0; i < ThemeManager.NAMES.length; i++) {
             final int themeIdx = i;
-            items[i] = (i + 1) + ". " + ThemeManager.NAMES[i];
+            items[i] = (i + 1) + ". " + ThemeManager.NAMES[i] + (ThemePackageManager.isInstalled(activity, i) ? "" : " (Download first)");
             runs[i] = () -> {
+                if (!ThemePackageManager.isInstalled(activity, themeIdx)) { ThemeStoreDialog.show(activity, themeIdx); return; }
                 CardThemeManager.setSlotTheme(activity, slot, themeIdx);
                 if (slot == CardThemeManager.SLOT_BG) {
                     ThemeManager.select(activity, themeIdx);

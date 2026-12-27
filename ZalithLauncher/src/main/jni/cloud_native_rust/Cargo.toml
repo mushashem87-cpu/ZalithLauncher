@@ -1,0 +1,13 @@
+[package]
+name = "cloud_native_rust"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "cloud_native_rust"
+crate-type = ["staticlib", "cdylib"]
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
