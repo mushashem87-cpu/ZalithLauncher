@@ -31,11 +31,13 @@ public final class JavaSetupCutsceneView extends View {
     private final float[] runtimeProgress = {-1f, -1f, -1f, -1f};
     private float overallProgress;
     private boolean finished = false;
-    private final Runnable finishRunnable = () -> {
+    private final Runnable finishRunnable = this::finishNow;
+
+    private void finishNow() {
         if (finished) return;
         finished = true;
         if (onDone != null) onDone.run();
-    };
+    }
 
     public JavaSetupCutsceneView(Context context, Runnable onDone) {
         this(context, onDone, false);
