@@ -21,9 +21,10 @@ public final class ThemeRing {
     public static void show(Context c, Runnable unusedLegacyOpen) {
         if (c == null) return;
         if (c instanceof Activity && (((Activity) c).isFinishing() || ((Activity) c).isDestroyed())) return;
-        int count = ThemeManager.NAMES == null ? 0 : ThemeManager.NAMES.length;
+        int themes = ThemeManager.NAMES == null ? 0 : ThemeManager.NAMES.length;
         String[] ids = ThemePackageManager.idsForThemes();
-        if (ids != null && ids.length > 0) count = Math.min(count, ids.length);
+        if (ids != null && ids.length > 0) themes = Math.min(themes, ids.length);
+        final int count = themes; // used inside lambdas, must be final
         if (count <= 0) return;
 
         Dialog d = new Dialog(c, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
