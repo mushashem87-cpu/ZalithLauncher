@@ -9,6 +9,7 @@ import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Animatable;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
+import android.util.LruCache;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -47,26 +48,101 @@ public final class ThemeCardArt {
         return thread;
     });
     private static final Set<String> PENDING_POSTERS = ConcurrentHashMap.newKeySet();
+    private static final ExecutorService PRELOAD_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
+        Thread thread = new Thread(r, "Cloud-Theme-Preload");
+        thread.setPriority(Thread.NORM_PRIORITY + 1);
+        thread.setDaemon(true);
+        return thread;
+    });
+    private static final String[] ALL_SLOTS = {
+            SLOT_WELCOME, SLOT_SIDEBAR, SLOT_VERSION, SLOT_ACCOUNT, SLOT_PICTURE
+    };
+    // Keep decoded theme drawables hot in RAM so entering Home shows artwork immediately.
+    private static final LruCache<String, Drawable> MEMORY_CACHE = new LruCache<String, Drawable>(48) {
+        @Override protected int sizeOf(String key, Drawable value) {
+            return 1;
+        }
+    };
     private static final Map<View, Animatable> ACTIVE_ANIMATIONS = new WeakHashMap<>();
     private static final Object ANIMATION_LOCK = new Object();
+
+    /** Clears the in-memory artwork cache (call after installing/updating a theme pack). */
+    public static void clearCache() {
+        MEMORY_CACHE.evictAll();
+    }
+
+    /** Pre-decodes all 5 slots for the given theme on a background thread. */
+    public static void preloadThemeAsync(Context c, int themeIndex) {
+        if (c == null) return;
+        final Context app = c.getApplicationContext();
+        final int idx = themeIndex;
+        PRELOAD_EXECUTOR.execute(() -> {
+            for (String slot : ALL_SLOTS) {
+                try {
+                    String key = idx + ":" + slot;
+                    if (MEMORY_CACHE.get(key) == null) {
+                        Drawable d = loadUncached(app, idx, slot);
+                        if (d != null) MEMORY_CACHE.put(key, d);
+                    }
+                } catch (Throwable ignored) {}
+            }
+        });
+    }
 
     private ThemeCardArt() {
     }
 
     public static Drawable load(Context c, int themeIndex, String slot) {
-        if (c == null || slot == null || themeIndex < 0 || themeIndex >= ThemeManager.NAMES.length) return null;
-        int num = ThemeManager.assetNumberForStyle(themeIndex);
+        if (c == null || slot == null) return null;
+        String cacheKey = themeIndex + ":" + slot;
+        Drawable cached = MEMORY_CACHE.get(cacheKey);
+        if (cached != null) {
+            Drawable.ConstantState cs = cached.getConstantState();
+            return cs != null ? cs.newDrawable(c.getResources()).mutate() : cached;
+        }
+        Drawable loaded = loadUncached(c, themeIndex, slot);
+        if (loaded != null) MEMORY_CACHE.put(cacheKey, loaded);
+        return loaded;
+    }
 
-        // 0) Complete downloaded theme package (private app storage).
+    private static Drawable loadUncached(Context c, int themeIndex, String slot) {
+        String[] themeNames = ThemeManager.NAMES;
+        if (c == null || slot == null || themeNames == null
+                || themeIndex < 0 || themeIndex >= themeNames.length) return null;
+
+        int num;
+        try {
+            num = ThemeManager.assetNumberForStyle(themeIndex);
+        } catch (Throwable ignored) {
+            // The bundled artwork convention is t1..t8 in the same order as theme names.
+            num = themeIndex + 1;
+        }
+        if (num < 1) num = themeIndex + 1;
+
+        // 0) Complete downloaded theme package (private app storage). A missing or
+        // partially-installed package list must never prevent the bundled asset fallback.
         String[] packageExts = {".webp", ".gif", ".png", ".jpg", ".jpeg", ".mp4", ".webm"};
-        File packageDir = new File(ThemePackageManager.root(c), ThemePackageManager.idsForThemes()[themeIndex]);
-        for (String ext : packageExts) {
-            File packaged = new File(packageDir, slot + ext);
-            if (packaged.isFile() && packaged.length() > 512) {
-                Drawable d = (ext.equals(".mp4") || ext.equals(".webm"))
-                        ? loadCachedVideoPoster(packaged) : decodeFile(packaged);
-                if (d != null) return d;
+        try {
+            String[] themeIds = ThemePackageManager.idsForThemes();
+            Object rootValue = ThemePackageManager.root(c);
+            File packageRoot = rootValue instanceof File ? (File) rootValue
+                    : rootValue instanceof String && !((String) rootValue).trim().isEmpty()
+                    ? new File((String) rootValue) : null;
+            if (themeIds != null && themeIndex < themeIds.length
+                    && themeIds[themeIndex] != null && !themeIds[themeIndex].trim().isEmpty()
+                    && packageRoot != null) {
+                File packageDir = new File(packageRoot, themeIds[themeIndex]);
+                for (String ext : packageExts) {
+                    File packaged = new File(packageDir, slot + ext);
+                    if (packaged.isFile() && packaged.length() > 512) {
+                        Drawable d = (ext.equals(".mp4") || ext.equals(".webm"))
+                                ? loadCachedVideoPoster(packaged) : decodeFile(packaged);
+                        if (d != null) return d;
+                    }
+                }
             }
+        } catch (Throwable ignored) {
+            // Built-in artwork remains available even when package metadata is unavailable.
         }
 
         // 1) Check user-placed file in internal filesDir/theme_cards/
@@ -229,7 +305,7 @@ public final class ThemeCardArt {
         }
     }
 
-    /** A dimmed, filled copy behind a FIT_CENTER picture, so nothing is cut and no bars show. */
+    /** A dimmed CENTER_CROP backing keeps image cards full-bleed while preserving the foreground art. */
     static void addBacking(Context c, FrameLayout frame, Drawable art) {
         if (art.getConstantState() == null) return;
         ImageView back = new ImageView(c);
@@ -266,7 +342,7 @@ public final class ThemeCardArt {
         addBacking(c, frame, art);
 
         ImageView img = new ImageView(c);
-        img.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        img.setScaleType(ImageView.ScaleType.CENTER_CROP);
         img.setImageDrawable(art);
         // Only the welcome/hero artwork animates; other slots stay static to save GPU/CPU.
         // Animations run only while attached and only when the user enabled motion.

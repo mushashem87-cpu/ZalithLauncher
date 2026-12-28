@@ -24,11 +24,15 @@ public final class ThemedHome {
     }
 
     public static final int PLAY = 0, VERSIONS = 1, DOWNLOAD = 2, ACCOUNTS = 3, SETTINGS = 4,
-            WALLPAPERS = 5, CLIPS = 6, THEMES = 7, CONTROLS = 8, MORE = 9;
+            CAPES = 5, CLIPS = 6, THEMES = 7, CONTROLS = 8, FILES = 9;
+    /** @deprecated Kept only for source compatibility with older integrations. */
+    @Deprecated public static final int WALLPAPERS = CAPES;
+    /** @deprecated Kept only for source compatibility with older integrations. */
+    @Deprecated public static final int MORE = FILES;
     private static final String[] LABELS = {"Play", "Versions", "Download", "Account", "Settings",
-            "Wallpapers", "My Clips", "Themes", "Controls", "More"};
+            "Capes", "My Clips", "Themes", "Controls", "Files"};
     private static final String[] RAIL_BADGES = {"PLAY", "VER", "DL", "ACC", "SET",
-            "WALL", "CLIP", "THM", "CTRL", "MORE"};
+            "CAPE", "CLIP", "THM", "CTRL", "FILE"};
     private static final int MATCH = ViewGroup.LayoutParams.MATCH_PARENT;
     private static final int WRAP = ViewGroup.LayoutParams.WRAP_CONTENT;
 
@@ -44,7 +48,7 @@ public final class ThemedHome {
     public ThemedHome(Context context, View account, Actions a) {
         c = context;
         actions = id -> {
-            if (id == THEMES) ThemeRing.show(context, () -> a.home(THEMES));
+            if (id == THEMES) ThemeRing.show(context, () -> {});
             else a.home(id);
         };
         style = ThemeManager.getStyle(c);
@@ -85,7 +89,7 @@ public final class ThemedHome {
         edition.setLetterSpacing(0.08f);
         edition.setPadding(dp(8), 0, dp(8), dp(12));
         list.addView(edition);
-        for (int id : new int[]{VERSIONS, DOWNLOAD, ACCOUNTS, SETTINGS, THEMES, CONTROLS, CLIPS, MORE})
+        for (int id : new int[]{VERSIONS, DOWNLOAD, ACCOUNTS, SETTINGS, THEMES, CAPES, CONTROLS, CLIPS, FILES})
             list.addView(item(id, true), new LinearLayout.LayoutParams(MATCH, dp(36)));
         side.addView(scroll(list));
         View nav = ThemeCardArt.wrapWithArt(c, side, style, ThemeCardArt.SLOT_SIDEBAR,
@@ -151,7 +155,7 @@ public final class ThemedHome {
         profile.setGravity(Gravity.CENTER_VERTICAL);
         profile.setPadding(0, dp(7), 0, dp(5));
         versionIcon = new ImageView(c);
-        versionIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        versionIcon.setScaleType(ImageView.ScaleType.CENTER_CROP);
         LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(48), dp(48));
         iconLp.setMarginEnd(dp(12));
         profile.addView(versionIcon, iconLp);
@@ -232,7 +236,7 @@ public final class ThemedHome {
 
         LinearLayout bar = cardWithAccent(CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_SIDEBAR));
         bar.setOrientation(LinearLayout.HORIZONTAL);
-        for (int id : new int[]{VERSIONS, DOWNLOAD, CLIPS, THEMES, CONTROLS, SETTINGS, MORE})
+        for (int id : new int[]{VERSIONS, DOWNLOAD, CAPES, CLIPS, THEMES, CONTROLS, SETTINGS, FILES})
             bar.addView(item(id, false), new LinearLayout.LayoutParams(dp(74), dp(44)));
         HorizontalScrollView hs = new HorizontalScrollView(c);
         hs.addView(bar);
@@ -248,7 +252,7 @@ public final class ThemedHome {
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.addView(text("CLOUD LAUNCHER  ", 13, true));
-        for (int id : new int[]{VERSIONS, DOWNLOAD, ACCOUNTS, THEMES, SETTINGS, MORE})
+        for (int id : new int[]{VERSIONS, DOWNLOAD, ACCOUNTS, CAPES, THEMES, SETTINGS, FILES})
             bar.addView(item(id, true), new LinearLayout.LayoutParams(WRAP, dp(30)));
         HorizontalScrollView hs = new HorizontalScrollView(c);
         hs.setFillViewport(true);
@@ -268,7 +272,7 @@ public final class ThemedHome {
         add(page, middle, MATCH, 0, 1);
 
         LinearLayout tiles = row();
-        for (int id : new int[]{CLIPS, CONTROLS, ACCOUNTS, MORE}) {
+        for (int id : new int[]{CLIPS, CONTROLS, ACCOUNTS, FILES}) {
             View t = id == ACCOUNTS ? wrapCard(account) : tile(id);
             add(tiles, t, 0, dp(58), 1);
         }
@@ -280,7 +284,7 @@ public final class ThemedHome {
         LinearLayout page = row();
         LinearLayout side = cardWithAccent(CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_SIDEBAR));
         LinearLayout list = column();
-        for (int id : new int[]{VERSIONS, DOWNLOAD, ACCOUNTS, SETTINGS, MORE}) {
+        for (int id : new int[]{VERSIONS, DOWNLOAD, ACCOUNTS, CAPES, SETTINGS, FILES}) {
             TextView t = item(id, false);
             t.setText(RAIL_BADGES[id]);
             t.setTextSize(10);
@@ -378,7 +382,7 @@ public final class ThemedHome {
         if (d != null) {
             ImageView image = new ImageView(c);
             ThemeCardArt.addBacking(c, box, d);
-            image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            image.setScaleType(ImageView.ScaleType.CENTER_CROP);
             image.setImageDrawable(d);
             box.addView(image, MATCH, MATCH);
         } else {
@@ -452,7 +456,7 @@ public final class ThemedHome {
             if (id == VERSIONS) {
                 int vAcc = CardThemeManager.getSlotAccent(c, CardThemeManager.SLOT_VERSION);
                 t.setBackground(LiquidGlass.buildPill(c, vAcc, corners(true), true));
-            } else if (id == MORE) {
+            } else if (id == FILES) {
                 t.setBackground(LiquidGlass.buildPill(c, accent, corners(true), false));
             }
             LiquidGlass.attachPressSpring(t);
@@ -463,7 +467,7 @@ public final class ThemedHome {
             tint.setCornerRadii(corners(true));
             tint.setStroke(dp(1), alpha(vAcc, 210));
             t.setBackground(tint);
-        } else if (id == MORE) {
+        } else if (id == FILES) {
             GradientDrawable moreBg = new GradientDrawable();
             moreBg.setColor(0x20FFFFFF);
             moreBg.setCornerRadii(corners(true));
@@ -555,7 +559,12 @@ public final class ThemedHome {
                 Math.round(Color.blue(a) * (1 - t) + Color.blue(b) * t));
     }
 
+    /**
+     * Legacy compatibility hook. The old More popup is intentionally disabled;
+     * its destinations are exposed by the dedicated Home / Settings screens.
+     */
+    @Deprecated
     public static void more(Context c, String[] names, Runnable[] runs) {
-        ScreenThemeHelper.showMoreMenu(c, "More", names, runs);
+        // Deliberately no-op: do not resurrect the removed More popup.
     }
 }

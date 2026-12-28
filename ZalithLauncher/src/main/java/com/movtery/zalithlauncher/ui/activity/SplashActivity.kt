@@ -29,8 +29,17 @@ class SplashActivity : BaseActivity() {
     private lateinit var binding: ActivitySplashBinding
     private lateinit var installableAdapter: InstallableAdapter
     private val items: MutableList<InstallableItem> = ArrayList()
+    private var setupCutsceneView: com.movtery.zalithlauncher.feature.cutscene.JavaSetupCutsceneView? = null
+    private var setupCutsceneHost: android.view.ViewGroup? = null
+    private var pendingMainNavigation = false
+    private var mainNavigationStarted = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        com.movtery.zalithlauncher.feature.theme.ThemeManager.apply(this)
+        com.movtery.zalithlauncher.feature.theme.ThemeCardArt.preloadThemeAsync(
+            applicationContext,
+            com.movtery.zalithlauncher.feature.theme.ThemeManager.getSavedStyleFast(applicationContext)
+        )
         super.onCreate(savedInstanceState)
 
         initItems()
@@ -47,9 +56,15 @@ class SplashActivity : BaseActivity() {
             val percent = if (total > 0) done * 100 / total else 0
             binding.splashPercent.text = "$percent%"
             binding.splashProgress.progress = percent
+            setupCutsceneView?.setOverallProgress(percent)
         }
         com.movtery.zalithlauncher.feature.unpack.UnpackJreTask.onBytes = { name, percent ->
-            runOnUiThread { binding.splashPercent.text = "$name  $percent%" }
+            runOnUiThread {
+                if (!isFinishing && !isDestroyed) {
+                    binding.splashPercent.text = "$name  $percent%"
+                    setupCutsceneView?.setRuntimeProgress(name, percent)
+                }
+            }
         }
         binding.recyclerView.apply {
             layoutManager = LinearLayoutManager(this@SplashActivity)
@@ -135,7 +150,7 @@ class SplashActivity : BaseActivity() {
         }
         items.sort()
         installableAdapter = InstallableAdapter(items) {
-            toMain()
+            completeSetupAndLaunch()
         }
     }
     
@@ -146,11 +161,71 @@ class SplashActivity : BaseActivity() {
         }.execute()
 
         binding.startButton.isClickable = true
+        // Auto-start unpacking immediately so the user does not stall on the setup screen
+        if (!isStarted) {
+            isStarted = true
+            binding.splashText.setText(R.string.splash_screen_installing)
+            showNativeSetupCutscene()
+            installableAdapter.startAllTasks()
+        }
     }
 
-    private fun toMain() {
+    private fun showNativeSetupCutscene() {
+        if (setupCutsceneView != null || isFinishing || isDestroyed) return
+        val host = findViewById<android.view.ViewGroup>(android.R.id.content) ?: return
+        lateinit var cutscene: com.movtery.zalithlauncher.feature.cutscene.JavaSetupCutsceneView
+        cutscene = com.movtery.zalithlauncher.feature.cutscene.JavaSetupCutsceneView(
+            this,
+            {
+                if (setupCutsceneView === cutscene) setupCutsceneView = null
+                if (setupCutsceneHost === host) setupCutsceneHost = null
+                if (cutscene.parent === host) host.removeView(cutscene)
+                getSharedPreferences("cloud_cutscene", MODE_PRIVATE).edit()
+                    .putBoolean("java_setup_seen", true).apply()
+                if (pendingMainNavigation) launchMain()
+            },
+            true
+        )
+        setupCutsceneView = cutscene
+        setupCutsceneHost = host
+        host.addView(
+            cutscene,
+            android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
+        host.bringChildToFront(cutscene)
+    }
+
+    private fun completeSetupAndLaunch() {
+        if (mainNavigationStarted || pendingMainNavigation) return
+        pendingMainNavigation = true
+        val cutscene = setupCutsceneView
+        if (cutscene != null) {
+            cutscene.complete()
+        } else {
+            launchMain()
+        }
+    }
+
+    private fun launchMain() {
+        if (mainNavigationStarted || isFinishing || isDestroyed) return
+        mainNavigationStarted = true
         startActivity(Intent(this, LauncherActivity::class.java))
         finish()
+    }
+
+    override fun onDestroy() {
+        val cutscene = setupCutsceneView
+        if (cutscene != null && cutscene.parent === setupCutsceneHost) {
+            setupCutsceneHost?.removeView(cutscene)
+        }
+        setupCutsceneView = null
+        setupCutsceneHost = null
+        // Do not leave a static unpack callback retaining this Activity instance.
+        com.movtery.zalithlauncher.feature.unpack.UnpackJreTask.onBytes = { _, _ -> }
+        super.onDestroy()
     }
 
     companion object {

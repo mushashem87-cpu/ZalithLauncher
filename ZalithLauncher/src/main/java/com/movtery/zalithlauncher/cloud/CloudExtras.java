@@ -1,7 +1,12 @@
 package com.movtery.zalithlauncher.cloud;
 
 import android.app.Activity;
-import android.app.AlertDialog;
+import android.app.Dialog;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.view.ViewGroup;
+import android.widget.Button;
 import android.content.Context;
 import android.database.Cursor;
 import android.graphics.BitmapFactory;
@@ -36,6 +41,57 @@ public final class CloudExtras {
         Toast.makeText(a.getApplicationContext(), message, Toast.LENGTH_LONG).show();
     }
 
+    private static int dp(Activity a, int value) {
+        return (int) (value * a.getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    private static Dialog glassDialog(Activity a, String title) {
+        Dialog d = new Dialog(a);
+        LinearLayout box = new LinearLayout(a);
+        box.setId(0x00c10ad2);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(a, 20), dp(a, 18), dp(a, 20), dp(a, 14));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Color.rgb(10, 24, 43));
+        bg.setCornerRadius(dp(a, 22));
+        bg.setStroke(dp(a, 1), Color.rgb(143, 232, 255));
+        box.setBackground(bg);
+        TextView heading = new TextView(a);
+        heading.setText(title);
+        heading.setTextColor(Color.rgb(143, 232, 255));
+        heading.setTextSize(18);
+        heading.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        heading.setPadding(0, 0, 0, dp(a, 12));
+        box.addView(heading);
+        d.setContentView(box);
+        d.setCancelable(true);
+        return d;
+    }
+
+    private static Button glassButton(Activity a, String text) {
+        Button b = new Button(a);
+        b.setText(text);
+        b.setAllCaps(false);
+        b.setTextColor(Color.rgb(235, 249, 255));
+        b.setTextSize(14);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Color.rgb(18, 43, 65));
+        bg.setCornerRadius(dp(a, 14));
+        bg.setStroke(dp(a, 1), Color.rgb(143, 232, 255));
+        b.setBackground(bg);
+        return b;
+    }
+
+    private static void showGlass(Dialog d, Activity a) {
+        d.show();
+        if (d.getWindow() != null) {
+            d.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+            d.getWindow().setLayout((int) (a.getResources().getDisplayMetrics().widthPixels * 0.88f),
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+    }
+
+
     public static void showCapes(Activity activity) {
         new Thread(() -> {
             try {
@@ -53,11 +109,31 @@ public final class CloudExtras {
                         CloudCape cape = capes.get(i);
                         names[i] = cape.getTitle() + (cape.getId().equals(selected) ? "  (selected)" : "");
                     }
-                    new AlertDialog.Builder(activity)
-                            .setTitle("Cloud Capes (preview)")
-                            .setItems(names, (d, which) -> previewCape(activity, capes.get(which)))
-                            .setNegativeButton("Close", null)
-                            .show();
+                    Dialog d = glassDialog(activity, "Cloud Capes (preview)");
+                    LinearLayout content = (LinearLayout) d.findViewById(0x00c10ad2);
+                    ScrollView listScroll = new ScrollView(activity);
+                    LinearLayout list = new LinearLayout(activity);
+                    list.setOrientation(LinearLayout.VERTICAL);
+                    for (int i = 0; i < names.length; i++) {
+                        final int which = i;
+                        Button item = glassButton(activity, names[i]);
+                        item.setOnClickListener(v -> {
+                            d.dismiss();
+                            previewCape(activity, capes.get(which));
+                        });
+                        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(activity, 46));
+                        lp.bottomMargin = dp(activity, 8);
+                        list.addView(item, lp);
+                    }
+                    listScroll.addView(list);
+                    content.addView(listScroll, new LinearLayout.LayoutParams(-1,
+                            Math.min(dp(activity, 280), names.length * dp(activity, 56))));
+                    Button close = glassButton(activity, "Close");
+                    close.setOnClickListener(v -> d.dismiss());
+                    LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-1, dp(activity, 46));
+                    cp.topMargin = dp(activity, 6);
+                    content.addView(close, cp);
+                    showGlass(d, activity);
                 });
             } catch (Throwable t) {
                 activity.runOnUiThread(() -> toast(activity, "Could not load capes"));
@@ -70,27 +146,47 @@ public final class CloudExtras {
         image.setImageBitmap(BitmapFactory.decodeFile(cape.getCachedImage().getAbsolutePath()));
         image.setAdjustViewBounds(true);
         image.setMaxHeight((int) (180 * activity.getResources().getDisplayMetrics().density));
-        new AlertDialog.Builder(activity)
-                .setTitle(cape.getTitle())
-                .setMessage("Launcher preview only. Capes are not visible in-game.")
-                .setView(image)
-                .setPositiveButton("Select", (d, w) -> {
-                    activity.getSharedPreferences("cloud_cape", Context.MODE_PRIVATE)
-                            .edit().putString("id", cape.getId()).apply();
-                    toast(activity, cape.getTitle() + " selected");
-                })
-                .setNegativeButton("Back", (d, w) -> showCapes(activity))
-                .show();
+        Dialog d = glassDialog(activity, cape.getTitle());
+        LinearLayout content = (LinearLayout) d.findViewById(0x00c10ad2);
+        TextView msg = new TextView(activity);
+        msg.setText("Launcher preview only. Capes are not visible in-game.");
+        msg.setTextColor(Color.rgb(200, 224, 240));
+        msg.setTextSize(13);
+        msg.setPadding(0, 0, 0, dp(activity, 10));
+        content.addView(msg);
+        content.addView(image);
+        LinearLayout actions = new LinearLayout(activity);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(0, dp(activity, 46), 1);
+        ap.topMargin = dp(activity, 12);
+        Button back = glassButton(activity, "Back");
+        back.setOnClickListener(v -> { d.dismiss(); showCapes(activity); });
+        Button select = glassButton(activity, "Select");
+        select.setOnClickListener(v -> {
+            d.dismiss();
+            activity.getSharedPreferences("cloud_cape", Context.MODE_PRIVATE)
+                    .edit().putString("id", cape.getId()).apply();
+            toast(activity, cape.getTitle() + " selected");
+        });
+        actions.addView(back, ap);
+        LinearLayout.LayoutParams ap2 = new LinearLayout.LayoutParams(0, dp(activity, 46), 1);
+        ap2.topMargin = dp(activity, 12);
+        ap2.leftMargin = dp(activity, 8);
+        actions.addView(select, ap2);
+        content.addView(actions);
+        showGlass(d, activity);
     }
 
     private static EditText field(Activity a, LinearLayout box, String label, String value, boolean number) {
         TextView title = new TextView(a);
         title.setText(label);
+        title.setTextColor(Color.rgb(143, 232, 255));
         box.addView(title);
         EditText input = new EditText(a);
         input.setSingleLine(true);
         if (number) input.setInputType(InputType.TYPE_CLASS_NUMBER);
         input.setText(value);
+        input.setTextColor(Color.rgb(235, 249, 255));
         box.addView(input);
         return input;
     }
@@ -130,21 +226,35 @@ public final class CloudExtras {
 
         ScrollView scroll = new ScrollView(activity);
         scroll.addView(box);
-        new AlertDialog.Builder(activity)
-                .setTitle("Fake Tier & FPS")
-                .setView(scroll)
-                .setPositiveButton("Save", (d, w) -> {
-                    FakeFpsConfig next = new FakeFpsConfig(
-                            FakeFpsMode.values()[mode.getSelectedItemPosition()],
-                            number(fixed, 1000), number(min, 1200), number(max, 1400));
-                    String name = tier.getText().toString().trim();
-                    if (name.isEmpty()) name = "Vanilla";
-                    FakeTierManager.INSTANCE.save(activity, next, name);
-                    int fps = FakeTierManager.INSTANCE.previewHudFps(next);
-                    toast(activity, "Preview: " + name + (fps < 0 ? "" : " | " + fps + " FPS"));
-                })
-                .setNegativeButton("Close", null)
-                .show();
+        note.setTextColor(Color.rgb(200, 224, 240));
+        Dialog d = glassDialog(activity, "Fake Tier & FPS");
+        LinearLayout content = (LinearLayout) d.findViewById(0x00c10ad2);
+        content.addView(scroll, new LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        LinearLayout actions = new LinearLayout(activity);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(0, dp(activity, 46), 1);
+        lp1.topMargin = dp(activity, 12);
+        LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(0, dp(activity, 46), 1);
+        lp2.topMargin = dp(activity, 12);
+        lp2.leftMargin = dp(activity, 8);
+        Button close = glassButton(activity, "Close");
+        close.setOnClickListener(v -> d.dismiss());
+        Button save = glassButton(activity, "Save");
+        save.setOnClickListener(v -> {
+            d.dismiss();
+            FakeFpsConfig next = new FakeFpsConfig(
+                    FakeFpsMode.values()[mode.getSelectedItemPosition()],
+                    number(fixed, 1000), number(min, 1200), number(max, 1400));
+            String name = tier.getText().toString().trim();
+            if (name.isEmpty()) name = "Vanilla";
+            FakeTierManager.INSTANCE.save(activity, next, name);
+            int fps = FakeTierManager.INSTANCE.previewHudFps(next);
+            toast(activity, "Preview: " + name + (fps < 0 ? "" : " | " + fps + " FPS"));
+        });
+        actions.addView(close, lp1);
+        actions.addView(save, lp2);
+        content.addView(actions);
+        showGlass(d, activity);
     }
 
     private static final java.util.concurrent.atomic.AtomicBoolean FIXING =
@@ -209,11 +319,21 @@ public final class CloudExtras {
             activity.runOnUiThread(() -> {
                 if (!alive(activity)) return;
                 if (manual) {
-                    new AlertDialog.Builder(activity)
-                            .setTitle("Fix Worlds")
-                            .setMessage(text)
-                            .setPositiveButton("OK", null)
-                            .show();
+                    Dialog d = glassDialog(activity, "Fix Worlds");
+                    LinearLayout content = (LinearLayout) d.findViewById(0x00c10ad2);
+                    ScrollView sv = new ScrollView(activity);
+                    TextView tv = new TextView(activity);
+                    tv.setText(text);
+                    tv.setTextColor(Color.rgb(235, 249, 255));
+                    tv.setTextSize(13);
+                    sv.addView(tv);
+                    content.addView(sv, new LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT));
+                    Button ok = glassButton(activity, "OK");
+                    ok.setOnClickListener(v -> d.dismiss());
+                    LinearLayout.LayoutParams op = new LinearLayout.LayoutParams(-1, dp(activity, 46));
+                    op.topMargin = dp(activity, 12);
+                    content.addView(ok, op);
+                    showGlass(d, activity);
                 } else if (count > 0) {
                     toast(activity, "Fixed " + count + " world folder(s)");
                 }

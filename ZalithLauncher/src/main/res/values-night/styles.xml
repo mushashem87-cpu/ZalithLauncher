@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <style name="AppTheme" parent="@style/Theme.AppCompat.NoActionBar">
         <item name="windowNoTitle">true</item>
         <item name="windowActionBar">false</item>
         <item name="android:windowFullscreen">true</item>
         <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowBackground">@drawable/splash_window_bg</item>
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31">@color/cloudflare_splash_bg</item>
+        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/cloudflare_splash_logo</item>
+
         <item name="android:statusBarColor">@color/background_status_bar</item>
         <item name="android:navigationBarColor">@color/background_app</item>
         <item name="android:scrollbarThumbHorizontal">@color/background_menu_element</item>
@@ -24,9 +28,9 @@
         <item name="cl_menu_bar">@color/menu_bar</item>
         <item name="cl_menu_overlay">@color/menu_overlay</item>
         <item name="cl_menu_progress">@color/menu_progress</item>
-        <item name="cl_accent">#FF7C3AED</item>
-        <item name="cl_accent_glow">#4D7C3AED</item>
-        <item name="cl_accent_rim">#B37C3AED</item>
+        <item name="cl_accent">#8FE8FF</item>
+        <item name="cl_accent_glow">#4D8FE8FF</item>
+        <item name="cl_accent_rim">#B38FE8FF</item>
         <item name="cl_background_item">@color/background_item</item>
         <item name="cl_background_item_selected">@color/background_item_selected</item>
         <item name="cl_background_item_disabled">@color/background_item_disabled</item>

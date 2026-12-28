@@ -158,7 +158,7 @@ public final class LaunchCutscene {
             root.addView(glow, new FrameLayout.LayoutParams(glowSize, glowSize, Gravity.CENTER));
             // the chosen theme's character, shown whole behind the title
             ImageView hero = new ImageView(activity);
-            hero.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            hero.setScaleType(ImageView.ScaleType.CENTER_CROP);
             hero.setImageDrawable(com.movtery.zalithlauncher.feature.theme.ThemeCardArt.load(activity,
                     ThemeManager.getStyle(activity), "welcome"));
             hero.setAlpha(0.55f);
@@ -285,7 +285,7 @@ public final class LaunchCutscene {
             closed[0] = true;
             if (back[0] != null) back[0].remove();
             content.removeView(overlay);
-            showWelcomeOverHome(activity, content, accent, LaunchCutscene::finishQueue);
+            showSetupThenMontage(activity, content, accent, LaunchCutscene::finishQueue);
         };
 
         CutsceneView view = new CutsceneView(activity, skin, accent, slim, closeWithTitle);
@@ -305,45 +305,6 @@ public final class LaunchCutscene {
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.END);
         lp.setMargins(0, 0, (int) (36 * density), (int) (18 * density));
         overlay.addView(skip, lp);
-
-        // Integrated Cloud Core // Setup glass badge bar (Java 8 / 17 / 21 / 25)
-        LinearLayout coreBar = new LinearLayout(activity);
-        coreBar.setOrientation(LinearLayout.HORIZONTAL);
-        coreBar.setGravity(Gravity.CENTER_VERTICAL);
-        coreBar.setPadding((int) (14 * density), (int) (7 * density), (int) (14 * density), (int) (7 * density));
-        GradientDrawable coreBg = new GradientDrawable();
-        coreBg.setColor(0x88061224);
-        coreBg.setCornerRadius(24 * density);
-        coreBg.setStroke((int) Math.max(1, density), (0x77 << 24) | (accent & 0x00FFFFFF));
-        coreBar.setBackground(coreBg);
-
-        TextView coreTitle = new TextView(activity);
-        coreTitle.setText("CLOUD CORE  ");
-        coreTitle.setTextColor(accent);
-        coreTitle.setTextSize(11);
-        coreTitle.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
-        coreTitle.setLetterSpacing(0.12f);
-        coreBar.addView(coreTitle);
-
-        for (String jv : new String[]{"J8", "J17", "J21", "J25"}) {
-            TextView chip = new TextView(activity);
-            chip.setText(jv);
-            chip.setTextColor(0xFFEAF9FF);
-            chip.setTextSize(10);
-            chip.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
-            chip.setPadding((int) (8 * density), (int) (3 * density), (int) (8 * density), (int) (3 * density));
-            GradientDrawable cBg = new GradientDrawable();
-            cBg.setColor(0x440D2A42);
-            cBg.setCornerRadius(12 * density);
-            cBg.setStroke((int) Math.max(1, density), 0x44BFEFFF);
-            chip.setBackground(cBg);
-            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-2, -2);
-            clp.setMargins((int) (4 * density), 0, 0, 0);
-            coreBar.addView(chip, clp);
-        }
-        FrameLayout.LayoutParams coreLp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-        coreLp.setMargins(0, (int) (18 * density), 0, 0);
-        overlay.addView(coreBar, coreLp);
 
         // if the activity goes away mid-way, release the queue and do not keep the screen referenced
         overlay.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
@@ -366,4 +327,174 @@ public final class LaunchCutscene {
 
         back[0] = onBack(activity, closeSkip);
     }
+
+    private static void showOverlayView(Activity activity, ViewGroup content, View view, String skipLabel, Runnable onNext) {
+        final float dp = activity.getResources().getDisplayMetrics().density;
+        final FrameLayout wrap = new FrameLayout(activity);
+        wrap.setElevation(98 * dp);
+        wrap.setClickable(true);
+        wrap.setBackgroundColor(0xFF02040E);
+        wrap.addView(view, new FrameLayout.LayoutParams(-1, -1));
+
+        TextView skip = new TextView(activity);
+        skip.setText(skipLabel);
+        skip.setTextColor(Color.WHITE);
+        skip.setTextSize(12);
+        skip.setTypeface(Typeface.DEFAULT_BOLD);
+        skip.setPadding((int) (18 * dp), (int) (9 * dp), (int) (18 * dp), (int) (9 * dp));
+        GradientDrawable sBg = new GradientDrawable();
+        sBg.setColor(0xAA081830);
+        sBg.setCornerRadius(20 * dp);
+        sBg.setStroke((int) dp, 0x88BFEFFF);
+        skip.setBackground(sBg);
+        FrameLayout.LayoutParams slp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.END);
+        slp.bottomMargin = (int) (16 * dp);
+        slp.rightMargin = (int) (16 * dp);
+        wrap.addView(skip, slp);
+
+        final boolean[] closed = {false};
+        final Runnable finish = () -> {
+            if (closed[0]) return;
+            closed[0] = true;
+            content.removeView(wrap);
+            onNext.run();
+        };
+        skip.setOnClickListener(v -> finish.run());
+        content.addView(wrap, new ViewGroup.LayoutParams(-1, -1));
+    }
+
+    private static void showSetupThenMontage(Activity activity, ViewGroup content, int accent, Runnable onDone) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()
+                || content == null) {
+            onDone.run();
+            return;
+        }
+
+        final Runnable[] playMontage = new Runnable[1];
+        playMontage[0] = () -> {
+            if (activity.isFinishing() || activity.isDestroyed()) {
+                onDone.run();
+                return;
+            }
+
+            final boolean[] done = {false};
+            final OnBackPressedCallback[] back = {null};
+            final FrameLayout wrap = new FrameLayout(activity);
+            float dp = activity.getResources().getDisplayMetrics().density;
+            wrap.setElevation(99 * dp);
+            wrap.setClickable(true);
+            wrap.setFocusable(true);
+            wrap.setBackgroundColor(0xFF02030A);
+
+            final Runnable finishMontage = () -> {
+                if (done[0]) return;
+                done[0] = true;
+                if (back[0] != null) back[0].remove();
+                if (wrap.getParent() instanceof ViewGroup) {
+                    ((ViewGroup) wrap.getParent()).removeView(wrap);
+                }
+                onDone.run();
+            };
+
+            ThemeMontageCutsceneView montage = new ThemeMontageCutsceneView(activity, finishMontage);
+            wrap.addView(montage, new FrameLayout.LayoutParams(-1, -1));
+
+            TextView skip = new TextView(activity);
+            skip.setText("SKIP");
+            skip.setTextColor(Color.WHITE);
+            skip.setTextSize(12);
+            skip.setTypeface(Typeface.DEFAULT_BOLD);
+            skip.setPadding((int) (18 * dp), (int) (9 * dp), (int) (18 * dp), (int) (9 * dp));
+            GradientDrawable sBg = new GradientDrawable();
+            sBg.setColor(0xAA081830);
+            sBg.setCornerRadius(20 * dp);
+            sBg.setStroke((int) Math.max(1, dp), 0x88BFEFFF);
+            skip.setBackground(sBg);
+            FrameLayout.LayoutParams slp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.END);
+            slp.bottomMargin = (int) (16 * dp);
+            slp.rightMargin = (int) (16 * dp);
+            wrap.addView(skip, slp);
+            skip.setOnClickListener(v -> finishMontage.run());
+
+            wrap.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                @Override public void onViewAttachedToWindow(View v) {
+                }
+
+                @Override public void onViewDetachedFromWindow(View v) {
+                    if (!done[0]) {
+                        done[0] = true;
+                        if (back[0] != null) back[0].remove();
+                        onDone.run();
+                    }
+                }
+            });
+
+            content.addView(wrap, new ViewGroup.LayoutParams(-1, -1));
+            back[0] = onBack(activity, finishMontage);
+        };
+
+        boolean setupSeen = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getBoolean("java_setup_seen", false);
+        if (!setupSeen) {
+            final boolean[] setupDone = {false};
+            final OnBackPressedCallback[] setupBack = {null};
+            final FrameLayout wrap = new FrameLayout(activity);
+            float dp = activity.getResources().getDisplayMetrics().density;
+            wrap.setElevation(99 * dp);
+            wrap.setClickable(true);
+            wrap.setFocusable(true);
+            wrap.setBackgroundColor(0xFF020816);
+
+            final Runnable next = () -> {
+                if (setupDone[0]) return;
+                setupDone[0] = true;
+                if (setupBack[0] != null) setupBack[0].remove();
+                activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                        .putBoolean("java_setup_seen", true).apply();
+                if (wrap.getParent() instanceof ViewGroup) {
+                    ((ViewGroup) wrap.getParent()).removeView(wrap);
+                }
+                playMontage[0].run();
+            };
+
+            JavaSetupCutsceneView setupView = new JavaSetupCutsceneView(activity, next);
+            wrap.addView(setupView, new FrameLayout.LayoutParams(-1, -1));
+
+            TextView skip = new TextView(activity);
+            skip.setText("SKIP");
+            skip.setTextColor(Color.WHITE);
+            skip.setTextSize(12);
+            skip.setTypeface(Typeface.DEFAULT_BOLD);
+            skip.setPadding((int) (18 * dp), (int) (9 * dp), (int) (18 * dp), (int) (9 * dp));
+            GradientDrawable sBg = new GradientDrawable();
+            sBg.setColor(0xAA081830);
+            sBg.setCornerRadius(20 * dp);
+            sBg.setStroke((int) Math.max(1, dp), 0x88BFEFFF);
+            skip.setBackground(sBg);
+            FrameLayout.LayoutParams slp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.END);
+            slp.bottomMargin = (int) (16 * dp);
+            slp.rightMargin = (int) (16 * dp);
+            wrap.addView(skip, slp);
+            skip.setOnClickListener(v -> next.run());
+
+            wrap.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                @Override public void onViewAttachedToWindow(View v) {
+                }
+
+                @Override public void onViewDetachedFromWindow(View v) {
+                    if (!setupDone[0]) {
+                        setupDone[0] = true;
+                        if (setupBack[0] != null) setupBack[0].remove();
+                        onDone.run();
+                    }
+                }
+            });
+
+            content.addView(wrap, new ViewGroup.LayoutParams(-1, -1));
+            setupBack[0] = onBack(activity, next);
+        } else {
+            playMontage[0].run();
+        }
+    }
+
 }

@@ -349,6 +349,11 @@ public class LauncherActivity extends BaseActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        com.movtery.zalithlauncher.feature.theme.ThemeManager.apply(this);
+        com.movtery.zalithlauncher.feature.theme.ThemeCardArt.preloadThemeAsync(
+                getApplicationContext(),
+                com.movtery.zalithlauncher.feature.theme.ThemeManager.getSavedStyleFast(getApplicationContext())
+        );
         super.onCreate(savedInstanceState);
         com.movtery.zalithlauncher.feature.background.BuiltinWallpapers.installAndApplyDefaultOnce(this);
 

@@ -49,6 +49,7 @@ public final class ThemeManager {
     // Logical #2 (Gojo) still uses physical theme folder/file #3; logical #3 (Sukuna) uses #2.
     private static final int[] PHYSICAL_THEME_NUMBERS = {1, 3, 2, 4, 5, 6, 7, 8};
     private static final String KEY_ORDER_MIGRATED = "theme_order_jinwoo_gojo_sukuna_v2";
+    private static volatile int sCachedStyle = -1;
 
     private ThemeManager() {
     }
@@ -85,15 +86,23 @@ public final class ThemeManager {
         return c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    public static int getStyle(Context c) {
+    /** Fast, zero-disk-JSON lookup so the saved theme applies immediately on frame 1. */
+    public static int getSavedStyleFast(Context c) {
+        int cached = sCachedStyle;
+        if (cached >= 0 && cached < OVERLAYS.length) return cached;
         try {
             ensureThemeOrderMigration(c);
             int s = prefs(c).getInt(KEY_STYLE, 0);
-            if (s < 0 || s >= OVERLAYS.length) return 0;
-            return ThemePackageManager.isInstalled(c, s) ? s : 0;
+            if (s < 0 || s >= OVERLAYS.length) s = 0;
+            sCachedStyle = s;
+            return s;
         } catch (Throwable t) {
             return 0;
         }
+    }
+
+    public static int getStyle(Context c) {
+        return getSavedStyleFast(c);
     }
 
     public static int accent(Context c) {
@@ -133,7 +142,9 @@ public final class ThemeManager {
                 return;
             }
             ensureThemeOrderMigration(activity);
+            sCachedStyle = style;
             prefs(activity).edit().putInt(KEY_STYLE, style).apply();
+            ThemeCardArt.preloadThemeAsync(activity.getApplicationContext(), style);
             applyWallpaperFor(activity, style);
         } catch (Throwable ignored) {
         }
@@ -145,9 +156,11 @@ public final class ThemeManager {
 
     public static void applyStyleSilent(Context context, int style) {
         try {
-            if (style < 0 || style >= OVERLAYS.length || !ThemePackageManager.isInstalled(context, style)) return;
+            if (style < 0 || style >= OVERLAYS.length) return;
             ensureThemeOrderMigration(context);
+            sCachedStyle = style;
             prefs(context).edit().putInt(KEY_STYLE, style).apply();
+            ThemeCardArt.preloadThemeAsync(context.getApplicationContext(), style);
             applyWallpaperFor(context, style);
         } catch (Throwable ignored) {
         }

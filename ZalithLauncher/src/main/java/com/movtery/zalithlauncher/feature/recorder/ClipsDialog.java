@@ -23,7 +23,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 import android.widget.VideoView;
 
-import androidx.appcompat.app.AlertDialog;
 
 import com.movtery.zalithlauncher.feature.notify.ClipNotice;
 import com.movtery.zalithlauncher.utils.path.PathManager;
@@ -64,11 +63,7 @@ public class ClipsDialog {
         for (int i = 0; i < list.length; i++) {
             labels[i] = list[i].getName() + "   " + String.format(Locale.US, "%.1f MB", list[i].length() / (1024.0 * 1024.0));
         }
-        new AlertDialog.Builder(activity)
-                .setTitle("My Clips")
-                .setItems(labels, (d, which) -> openClip(list[which]))
-                .setNegativeButton("Close", null)
-                .show();
+        RecorderGlassDialog.choose(activity, "My Clips", labels, which -> openClip(list[which]));
     }
 
     private static long durationMs(File f) {
@@ -235,17 +230,13 @@ public class ClipsDialog {
         });
 
         Button delete = button("Delete this clip");
-        delete.setOnClickListener(v -> new AlertDialog.Builder(activity)
-                .setTitle("Delete clip?")
-                .setMessage(file.getName())
-                .setPositiveButton("Delete", (d, w) -> {
+        delete.setOnClickListener(v -> RecorderGlassDialog.confirm(activity, "Delete clip?",
+                file.getName(), "Delete", "Cancel", () -> {
                     //noinspection ResultOfMethodCallIgnored
                     file.delete();
                     dialog.dismiss();
                     Toast.makeText(activity, "Clip deleted", Toast.LENGTH_SHORT).show();
-                })
-                .setNegativeButton("Cancel", null)
-                .show());
+                }));
         Button close = button("Close");
         close.setOnClickListener(v -> dialog.dismiss());
         side.addView(play);

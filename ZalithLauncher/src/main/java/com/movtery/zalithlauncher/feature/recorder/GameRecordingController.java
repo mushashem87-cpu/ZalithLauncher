@@ -9,7 +9,6 @@ import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
 
 import com.movtery.zalithlauncher.R;
 import com.movtery.zalithlauncher.feature.notify.ClipNotice;
@@ -54,7 +53,7 @@ public class GameRecordingController {
     private GameRecorder recorder;
     private GameRecorder replay;
     private long startedAt;
-    private AlertDialog dialog;
+    private android.app.Dialog dialog;
     private File pendingFile;
     private boolean stopping = false;
 
@@ -319,22 +318,16 @@ public class GameRecordingController {
         double mb = file.length() / (1024.0 * 1024.0);
         String msg = "Duration: " + formatTime(durationMs / 1000)
                 + "\nSize: " + String.format(Locale.US, "%.1f", mb) + " MB";
-        dialog = new AlertDialog.Builder(activity)
-                .setTitle("Save video?")
-                .setMessage(msg)
-                .setCancelable(false)
-                .setPositiveButton("Save", (d, which) -> {
-                    File saved = finalizeFile(file, "Cloud_");
-                    pendingFile = null;
-                    if (saved != null) ClipNotice.show(activity, "Video saved", "recordings/" + saved.getName());
-                    else toast("Could not save the video");
-                })
-                .setNegativeButton("Delete", (d, which) -> {
-                    file.delete();
-                    pendingFile = null;
-                    toast("Video deleted");
-                })
-                .show();
+        dialog = RecorderGlassDialog.confirm(activity, "Save video?", msg, "Save", "Delete", () -> {
+            File saved = finalizeFile(file, "Cloud_");
+            pendingFile = null;
+            if (saved != null) ClipNotice.show(activity, "Video saved", "recordings/" + saved.getName());
+            else toast("Could not save the video");
+        }, () -> {
+            file.delete();
+            pendingFile = null;
+            toast("Video deleted");
+        });
     }
 
     private File finalizeFile(File tmp, String prefix) {

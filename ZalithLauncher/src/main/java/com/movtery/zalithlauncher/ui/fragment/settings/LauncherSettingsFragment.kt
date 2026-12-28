@@ -65,6 +65,27 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
                     bottomMargin = (10 * resources.displayMetrics.density).toInt()
                 }
                 container.addView(cloudBtn, 0, lp)
+
+                val fakeTierBtn = android.widget.TextView(context).apply {
+                    text = "Fake Tier & FPS Preview"
+                    setTextColor(android.graphics.Color.WHITE)
+                    textSize = 14f
+                    setTypeface(android.graphics.Typeface.DEFAULT_BOLD)
+                    gravity = android.view.Gravity.CENTER
+                    val d = resources.displayMetrics.density
+                    setPadding((14 * d).toInt(), (11 * d).toInt(), (14 * d).toInt(), (11 * d).toInt())
+                    background = com.movtery.zalithlauncher.feature.theme.ScreenThemeHelper.accentButton(context, accent, 12)
+                    setOnClickListener {
+                        com.movtery.zalithlauncher.cloud.CloudExtras.showFakeTier(requireActivity())
+                    }
+                }
+                val fakeLp = android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    bottomMargin = (10 * resources.displayMetrics.density).toInt()
+                }
+                container.addView(fakeTierBtn, 1, fakeLp)
             }
         } catch (_: Throwable) {
         }
@@ -126,8 +147,19 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
             R.array.launcher_theme_names, R.array.launcher_theme_values
         ).setRequiresReboot()
 
-        // Wallpaper system removed: hide custom background entry cleanly
-        binding.customBackgroundLayout.visibility = android.view.View.GONE
+        BaseSettingsWrapper(
+            context,
+            binding.customBackgroundLayout
+        ) {
+            parentFragment?.apply {
+                ZHTools.swapFragmentWithAnim(
+                    this,
+                    CustomBackgroundFragment::class.java,
+                    CustomBackgroundFragment.TAG,
+                    null
+                )
+            }
+        }
 
         SwitchSettingsWrapper(
             context,
